@@ -1,0 +1,16 @@
+name: Day 3 · Tantrum
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/tantrum/**", ".github/workflows/day03-tantrum.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: tantrum
+      product: Tantrum
+      tag: day-03
+      title: "Day 3 · Tantrum"

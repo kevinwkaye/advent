@@ -1,0 +1,66 @@
+# Reusable: builds one JUCE plugin from plugins/<dir> for Windows (x64) and Linux ARM64,
+# then publishes the zips on a GitHub Release.
+name: plugin-build
+on:
+  workflow_call:
+    inputs:
+      dir:      { type: string, required: true }   # e.g. tantrum
+      product:  { type: string, required: true }   # e.g. Tantrum
+      tag:      { type: string, required: true }   # e.g. day-03
+      title:    { type: string, required: true }   # release title
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake -S plugins/${{ inputs.dir }} -B build -G "Visual Studio 17 2022" -A x64
+      - name: Build
+        run: cmake --build build --config Release --target ${{ inputs.product }}_VST3 ${{ inputs.product }}_Standalone --parallel
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item -Recurse "build/${{ inputs.product }}_artefacts/Release/VST3/${{ inputs.product }}.vst3" out/
+          Copy-Item "build/${{ inputs.product }}_artefacts/Release/Standalone/${{ inputs.product }}.exe" out/
+          Compress-Archive -Path out/* -DestinationPath "${{ inputs.product }}-Windows-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: "${{ inputs.product }}-Windows-x64.zip" }
+
+  linux-arm64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev
+      - name: Configure
+        run: cmake -S plugins/${{ inputs.dir }} -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --target ${{ inputs.product }}_VST3 ${{ inputs.product }}_Standalone --parallel
+      - name: Package
+        run: |
+          mkdir out
+          cp -r "build/${{ inputs.product }}_artefacts/Release/VST3/${{ inputs.product }}.vst3" out/
+          cp "build/${{ inputs.product }}_artefacts/Release/Standalone/${{ inputs.product }}" out/
+          (cd out && zip -r "../${{ inputs.product }}-Linux-ARM64.zip" .)
+      - uses: actions/upload-artifact@v4
+        with: { name: linux-arm64, path: "${{ inputs.product }}-Linux-ARM64.zip" }
+
+  release:
+    needs: [windows, linux-arm64]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.title }}
+          body: "Advent calendar plugin. Windows: copy the .vst3 folder into C:\\Program Files\\Common Files\\VST3. Pi / Linux ARM64: copy it into ~/.vst3. Each zip also has a standalone app."
+          files: dist/*.zip
+          make_latest: true
