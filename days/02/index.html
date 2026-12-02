@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Ear Worm · Day 2</title>
+<meta name="description" content="An earworm has got loose. Feed it the right answers. Use your ears.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0f1c;--panel:#171a2e;--panel2:#1f2340;--line:#2c3157;--text:#f1e8d6;--muted:#9ea4c8;--gold:#e8b44a;--good:#56d48b;--bad:#ff5d5d}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -5%,#2a2050 0%,transparent 70%),#0d0f1c;color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overscroll-behavior:none}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 30px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.back:hover{color:var(--text)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;margin:6px 0 0;font-size:clamp(30px,5vw,48px);line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+.bar{display:flex;align-items:center;gap:10px;margin:12px 0 8px;flex-wrap:wrap}
+.lvl{font-weight:700}
+.q{color:var(--muted)}
+.prog{margin-left:auto;display:flex;gap:4px}
+.prog i{width:14px;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--good)}
+.stagewrap{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);background:#111428}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.say{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;border:1px solid var(--line);padding:8px 14px;border-radius:12px;font-size:15px;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.say.show{opacity:1}
+.say.good{border-color:var(--good)}
+.say.bad{border-color:var(--bad)}
+.controls{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.hint{color:var(--muted);font-size:13px}
+.pad{display:none;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,52px);gap:6px;justify-content:center;margin:12px auto 0}
+.pad button{background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;font-size:22px}
+.pad .u{grid-column:2}
+.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+@media (pointer:coarse){.pad{display:grid}}
+.overlay{position:fixed;inset:0;background:rgba(5,6,14,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:linear-gradient(180deg,#22264a,#171a30);border:1px solid var(--line);border-radius:18px;max-width:520px;width:100%;padding:22px;box-shadow:0 30px 80px rgba(0,0,0,.6);text-align:center}
+.modal h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:32px;margin:4px 0 8px}
+.modal p{color:var(--muted);line-height:1.5;margin:8px 0}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.modal ul{text-align:left;color:var(--muted);line-height:1.6;padding-left:20px;margin:8px 0}
+.modal ul b{color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:#0e1022;border-radius:10px;padding:10px}
+.stats b{display:block;font-size:22px;color:var(--gold)}
+.big{font-size:50px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <a class="back" href="../../">← Back to the calendar</a>
+      <h1><small>Day 2</small>Ear Worm</h1>
+    </div>
+    <div class="hud">
+      <span class="pill">Score <b id="score">0</b></span>
+      <span class="pill">Lives <b id="lives">❤❤❤</b></span>
+      <span class="pill">Best <b id="best">0</b></span>
+    </div>
+  </div>
+  <div class="bar">
+    <span class="lvl" id="lvl"></span><span class="q" id="qtext"></span>
+    <div class="prog" id="prog"></div>
+  </div>
+  <div class="stagewrap">
+    <canvas id="cv" width="800" height="560" aria-label="Ear Worm game"></canvas>
+    <div class="say" id="say"></div>
+  </div>
+  <div class="controls">
+    <button class="btn" id="again" type="button">🔊 Hear it again</button>
+    <button class="btn" id="pause" type="button">Pause</button>
+    <button class="btn" id="mute" type="button">Sound on</button>
+    <span class="hint">Arrow keys or WASD to steer. Space to hear it again. P to pause.</span>
+  </div>
+  <div class="pad" id="pad">
+    <button class="u" data-d="0,-1" aria-label="up">▲</button>
+    <button class="l" data-d="-1,0" aria-label="left">◀</button>
+    <button class="d" data-d="0,1" aria-label="down">▼</button>
+    <button class="r" data-d="1,0" aria-label="right">▶</button>
+  </div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div class="big">🪱🎅</div>
+    <h2>Ear Worm</h2>
+    <p>An earworm has got loose in the calendar. It only eats correct answers.</p>
+    <p>Listen to the sound, then steer the worm into the right label. Wrong answers shrink it. Walls hurt. Five rounds, and they get meaner:</p>
+    <ul>
+      <li><b>Up or down?</b> A gentle warm-up.</li>
+      <li><b>Intervals</b>, the friendly ones.</li>
+      <li><b>All the intervals</b>, including the Devil's.</li>
+      <li><b>Chords</b>, by flavour.</li>
+      <li><b>Name that pedal.</b> You should be good at this one.</li>
+    </ul>
+    <p style="font-size:13px">Sound essential. Headphones recommended. Dignity optional.</p>
+    <div class="row"><button class="btn primary" id="start" type="button">Release the worm</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="lvup" hidden>
+  <div class="modal">
+    <div class="big" id="lvEmoji">🎉</div>
+    <h2 id="lvTitle">Round cleared</h2>
+    <p id="lvText"></p>
+    <div class="row"><button class="btn primary" id="lvGo" type="button">Next round</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="modal">
+    <div class="big" id="overEmoji">🪦</div>
+    <h2 id="overTitle">The worm has turned</h2>
+    <p id="overText"></p>
+    <div class="stats">
+      <div><b id="sScore">0</b>score</div>
+      <div><b id="sAcc">0%</b>ears</div>
+      <div><b id="sLen">0</b>worm length</div>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="retry" type="button">Go again</button>
+      <a class="btn" href="../../" style="text-decoration:none">Back to the calendar</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+// ----------------------------------------------------------------- audio
+let ac, master, soundOn = store.get('ew.sound', true);
+function actx(){ if(!ac){ ac=new (window.AudioContext||window.webkitAudioContext)(); master=ac.createGain(); master.gain.value=soundOn?.9:0;
+  const lim=ac.createDynamicsCompressor(); lim.threshold.value=-8; lim.ratio.value=12; master.connect(lim).connect(ac.destination);} if(ac.state==='suspended') ac.resume(); return ac; }
+const cache={};
+function pluck(midi, bright=0.5){
+  const a=actx(), k=midi+'_'+bright; if(cache[k]) return cache[k];
+  const sr=a.sampleRate, f=440*Math.pow(2,(midi-69)/12), len=Math.floor(sr*1.8), b=a.createBuffer(1,len,sr), y=b.getChannelData(0);
+  const P=Math.max(2,Math.round(sr/f)); let last=0;
+  for(let i=0;i<P;i++){ const x=Math.random()*2-1; last=last*bright+x*(1-bright); y[i]=last; }
+  for(let i=P;i<len;i++) y[i]=0.996*0.5*(y[i-P]+y[i-P+1]);
+  for(let i=len-3000;i<len;i++) y[i]*=(len-i)/3000;
+  return cache[k]=b;
+}
+let voices=[];
+function hush(){ voices.forEach(v=>{try{v.stop();}catch{}}); voices=[]; }
+function note(midi, t, dest, gain=.8, dur=1.6){ const a=actx(); const s=a.createBufferSource(); s.buffer=pluck(midi); const g=a.createGain(); g.gain.value=gain; s.connect(g).connect(dest||master); s.start(t); s.stop(t+dur); voices.push(s); }
+function strum(notes, t, dest, gain=.45){ notes.forEach((m,i)=>note(m, t+i*.025, dest, gain, 2.2)); }
+function curve(fn,n=2048){const c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=fn(x);}return c;}
+function blip(good){ if(!soundOn) return; const a=actx(), t=a.currentTime;
+  (good?[72,76,79,84]:[52,51]).forEach((m,i)=>{ const o=a.createOscillator(), g=a.createGain(); o.type=good?'triangle':'sawtooth'; o.frequency.value=440*Math.pow(2,(m-69)/12);
+    g.gain.setValueAtTime(.0001,t+i*.07); g.gain.exponentialRampToValueAtTime(good?.18:.12,t+i*.07+.01); g.gain.exponentialRampToValueAtTime(.0001,t+i*.07+(good?.25:.35));
+    o.connect(g).connect(master); o.start(t+i*.07); o.stop(t+i*.07+.4); }); }
+
+// pedals for round 5 (each returns {i,o})
+const PFX = {
+  'Fuzz': a=>{ const i=a.createGain(); i.gain.value=30; const s=a.createWaveShaper(); s.curve=curve(x=>Math.sign(x)*(1-Math.exp(-Math.abs(x)*4))); const l=a.createBiquadFilter(); l.type='lowpass'; l.frequency.value=3000; const o=a.createGain(); o.gain.value=.2; i.connect(s).connect(l).connect(o); return {i,o}; },
+  'Delay': a=>{ const i=a.createGain(), o=a.createGain(); const d=a.createDelay(2); d.delayTime.value=.3; const fb=a.createGain(); fb.gain.value=.55; i.connect(o); i.connect(d); d.connect(fb).connect(d); const w=a.createGain(); w.gain.value=.7; d.connect(w).connect(o); return {i,o}; },
+  'Chorus': a=>{ const i=a.createGain(), o=a.createGain(); const d=a.createDelay(.05); d.delayTime.value=.02; const l=a.createOscillator(); l.frequency.value=1.1; const g=a.createGain(); g.gain.value=.007; l.connect(g).connect(d.delayTime); l.start(); i.connect(o); i.connect(d).connect(o); o.gain.value=.7; return {i,o}; },
+  'Tremolo': a=>{ const i=a.createGain(); i.gain.value=.5; const l=a.createOscillator(); l.frequency.value=7.5; l.type='square'; const g=a.createGain(); g.gain.value=.5; l.connect(g).connect(i.gain); l.start(); return {i,o:i}; },
+  'Wah': a=>{ const i=a.createGain(); const bp=a.createBiquadFilter(); bp.type='bandpass'; bp.Q.value=8; bp.frequency.value=1000; const l=a.createOscillator(); l.frequency.value=2.5; const g=a.createGain(); g.gain.value=800; l.connect(g).connect(bp.frequency); l.start(); const o=a.createGain(); o.gain.value=3; i.connect(bp).connect(o); return {i,o}; },
+  'Reverb': a=>{ const i=a.createGain(), o=a.createGain(); const c=a.createConvolver(); const len=a.sampleRate*3, b=a.createBuffer(2,len,a.sampleRate); for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch); for(let k=0;k<len;k++) d[k]=(Math.random()*2-1)*Math.pow(1-k/len,2.5);} c.buffer=b; const w=a.createGain(); w.gain.value=1.1; i.connect(o); i.connect(c).connect(w).connect(o); o.gain.value=.7; return {i,o}; },
+  'Bitcrusher': a=>{ const i=a.createGain(); i.gain.value=1.5; const s=a.createWaveShaper(); s.curve=curve(x=>Math.round(x*4)/4); const o=a.createGain(); o.gain.value=.5; i.connect(s).connect(o); return {i,o}; },
+  'Clean (no pedal)': a=>{ const i=a.createGain(); return {i,o:i}; },
+};
+let fxOut=null;
+function playThrough(name){
+  const a=actx(); if(fxOut){ try{fxOut.disconnect();}catch{} }
+  const fx=PFX[name](a); const out=a.createGain(); out.gain.value=.9; fx.o.connect(out).connect(master); fxOut=out;
+  const t=a.currentTime+.05; const riff=[40,47,52,47,50,52,55,52]; riff.forEach((m,i)=>note(m+12, t+i*.17, fx.i, .7, .5));
+  strum([40,47,52], t+riff.length*.17, fx.i, .4);
+}
+
+// --------------------------------------------------------------- rounds
+const INT = {1:'Minor 2nd',2:'Major 2nd',3:'Minor 3rd',4:'Major 3rd',5:'Perfect 4th',6:'Tritone',7:'Perfect 5th',8:'Minor 6th',9:'Major 6th',10:'Minor 7th',11:'Major 7th',12:'Octave'};
+const INT_FACTS = {6:'the Devil’s interval', 7:'every power chord ever', 12:'the same note, but smugger', 1:'the shark is coming', 5:'Here Comes the Bride, apparently', 4:'the happy one', 3:'the sad one'};
+const CHORDS = {'Major':[0,4,7,12,16],'Minor':[0,3,7,12,15],'Power chord':[0,7,12],'Sus4':[0,5,7,12,17],'Diminished':[0,3,6,12,15],'Dominant 7':[0,4,7,10,16]};
+const ROUNDS = [
+  {name:'Round 1 · Up or down?', prompt:'Did the second note go up or down?', need:5, speed:210, make(){
+      const a=45+Math.floor(Math.random()*12); let b; do{ b=a+Math.floor(Math.random()*15)-7; }while(Math.abs(b-a)<2);
+      return {opts:['Higher','Lower'], ans:b>a?'Higher':'Lower', play(){ const t=actx().currentTime+.05; note(a,t); note(b,t+.55); }, say:`It went ${b>a?'up':'down'}.`}; }},
+  {name:'Round 2 · Friendly intervals', prompt:'Which interval was that?', need:5, speed:195, make(){
+      const pool=[4,5,7,12]; const s=pick(pool); const r=48+Math.floor(Math.random()*7);
+      const opts=shuffle([s,...shuffle(pool.filter(x=>x!==s)).slice(0,2)]).map(x=>INT[x]);
+      return {opts, ans:INT[s], play(){ const t=actx().currentTime+.05; note(r,t); note(r+s,t+.6); note(r,t+1.4,null,.5); note(r+s,t+1.4,null,.5); }, say:`That was a ${INT[s]}${INT_FACTS[s]?', '+INT_FACTS[s]:''}.`}; }},
+  {name:'Round 3 · All the intervals', prompt:'Which interval? All twelve are in play.', need:5, speed:180, make(){
+      const s=1+Math.floor(Math.random()*12); const r=45+Math.floor(Math.random()*8);
+      const near=shuffle(Object.keys(INT).map(Number).filter(x=>x!==s && Math.abs(x-s)<=4)).slice(0,3);
+      const opts=shuffle([s,...near]).map(x=>INT[x]);
+      return {opts, ans:INT[s], play(){ const t=actx().currentTime+.05; note(r,t); note(r+s,t+.6); }, say:`That was a ${INT[s]}${INT_FACTS[s]?', '+INT_FACTS[s]:''}.`}; }},
+  {name:'Round 4 · Chord flavours', prompt:'What kind of chord was that?', need:5, speed:170, make(){
+      const names=Object.keys(CHORDS); const c=pick(names); const r=40+Math.floor(Math.random()*7);
+      const opts=shuffle([c,...shuffle(names.filter(x=>x!==c)).slice(0,2)]);
+      return {opts, ans:c, play(){ strum(CHORDS[c].map(x=>x+r), actx().currentTime+.05); }, say:`That was ${/^[AEIOU]/.test(c)?'an':'a'} ${c} chord.`}; }},
+  {name:'Round 5 · Name that pedal', prompt:'What’s on the board? Name the pedal.', need:6, speed:165, make(){
+      const names=Object.keys(PFX); const p=pick(names);
+      const opts=shuffle([p,...shuffle(names.filter(x=>x!==p)).slice(0,2)]);
+      return {opts, ans:p, play(){ playThrough(p); }, say:`That was ${p==='Clean (no pedal)'?'no pedal at all. Just you. Naked.':'a '+p.toLowerCase()+'.'}`}; }},
+];
+const ENDLESS = {name:'Encore · Everything, faster', prompt:'Anything goes.', need:Infinity, speed:140, make(){ return pick(ROUNDS).make(); }};
+const PRAISE = ['Golden ears.','Correct. Insufferably so.','Perfect pitch? No. Adequate pitch.','The worm grows. So does your ego.','Nailed it. Tell the bassist.','Your ears have been practising behind your back.','Correct. The worm thanks you.','Smug face: earned.'];
+const INSULTS = ['Wrong. ','Bold choice. Wrong, but bold. ','The worm is disappointed, and worms don’t even have ears. ','Even the drummer got that one. ','Have you tried turning your ears off and on again? ','No. ','That’s going on your permanent record. ','Close. Well, no. '];
+const WALL = ['That was a wall.','Worm, meet wall.','The worm has hit the side of your skull.','Ow.'];
+
+// ------------------------------------------------------------- the game
+const narrow = Math.min(innerWidth, screen.width||innerWidth) < 620;
+const COLS = narrow ? 12 : 20, ROWS = narrow ? 15 : 14;
+const cv=$('cv'), g=cv.getContext('2d');
+let cell=40;
+function size(){ const w=Math.min(cv.parentElement.clientWidth, 1000); cell=Math.floor(w/COLS); cv.width=cell*COLS*devicePixelRatio; cv.height=cell*ROWS*devicePixelRatio; cv.style.height=(cell*ROWS)+'px'; g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); draw(); }
+
+let worm, dir, queue, grow, tokens, Q, round, got, score, lives, asked, right, timer, paused=true, best=store.get('ew.best',0), flash=null, sayT, lastAsk=0;
+function reset(){ const my=Math.floor(ROWS/2); worm=[{x:3,y:my},{x:2,y:my},{x:1,y:my}]; dir={x:1,y:0}; queue=[]; grow=0; round=0; got=0; score=0; lives=3; asked=0; right=0; hud(); }
+function hud(){ $('score').textContent=score; $('lives').textContent=lives>0?'❤'.repeat(lives):'—'; $('best').textContent=best;
+  const R=cur(); $('lvl').textContent=R.name; $('qtext').textContent=R.prompt;
+  $('prog').innerHTML = R.need===Infinity ? '' : Array.from({length:R.need},(_,i)=>`<i class="${i<got?'on':''}"></i>`).join(''); }
+const cur = () => ROUNDS[round] || ENDLESS;
+
+function free(x,y){ return !worm.some(s=>s.x===x&&s.y===y) && !tokens.some(t=>Math.abs(t.x-x)<3 && Math.abs(t.y-y)<2); }
+function ask(){
+  Q=cur().make(); tokens=[]; asked++;
+  const h=worm[0];
+  for(const label of Q.opts){
+    let x,y,tries=0;
+    do{ x=1+Math.floor(Math.random()*(COLS-2)); y=1+Math.floor(Math.random()*(ROWS-2)); tries++; }
+    while(tries<500 && (!free(x,y) || Math.abs(x-h.x)+Math.abs(y-h.y)<5));
+    tokens.push({x,y,label});
+  }
+  if (soundOn) setTimeout(()=>{ hush(); Q.play(); }, 150);
+  lastAsk=performance.now();
+}
+function steer(dx,dy){ const last=queue.length?queue[queue.length-1]:dir; if(last.x===-dx&&last.y===-dy) return; if(last.x===dx&&last.y===dy) return; if(queue.length<3) queue.push({x:dx,y:dy}); }
+
+function step(){
+  if(queue.length) dir=queue.shift();
+  const h={x:worm[0].x+dir.x, y:worm[0].y+dir.y};
+  if(h.x<0||h.y<0||h.x>=COLS||h.y>=ROWS||worm.some((s,i)=>i<worm.length-1&&s.x===h.x&&s.y===h.y)){ return ouch(pick(WALL)); }
+  worm.unshift(h);
+  if(grow>0) grow--; else worm.pop();
+  const t=tokens.find(t=>t.x===h.x&&t.y===h.y);
+  if(t){
+    if(t.label===Q.ans){ got++; right++; score+=10*(round+1)+Math.max(0,Math.round(10-(performance.now()-lastAsk)/1000)); grow+=1; blip(true); say(pick(PRAISE),'good'); flash={c:'#56d48b',t:performance.now()};
+      if(score>best){ best=score; store.set('ew.best',best); }
+      if(got>=cur().need){ hud(); return levelUp(); }
+      hud(); ask();
+    } else { lives--; for(let i=0;i<2&&worm.length>3;i++) worm.pop(); blip(false); say(pick(INSULTS)+Q.say,'bad'); flash={c:'#ff5d5d',t:performance.now()}; hud();
+      if(lives<=0) return gameOver(); ask(); }
+  }
+}
+function ouch(msg){
+  lives--; blip(false); say(msg+(lives>0?' Careful.':''),'bad'); flash={c:'#ff5d5d',t:performance.now()};
+  const n=worm.length; worm=[]; const my=Math.floor(ROWS/2); for(let i=0;i<n;i++) worm.push({x:Math.max(0,3-i),y:my}); dir={x:1,y:0}; queue=[]; hud();
+  if(lives<=0) return gameOver();
+  pause(true); setTimeout(()=>{ if(lives>0 && $('over').hidden && $('lvup').hidden) pause(false); }, 900);
+}
+function say(s,cls){ const e=$('say'); e.textContent=s; e.className='say show '+(cls||''); clearTimeout(sayT); sayT=setTimeout(()=>e.classList.remove('show'),2600); }
+
+const LV_TEXT = [
+  ['👂','Up and down: sorted','You can tell up from down. The bar was on the floor, but you cleared it.'],
+  ['🎵','Intervals: friendly','Next, all twelve intervals. Including the one medieval monks were scared of.'],
+  ['😈','All twelve. Respect.','Next: chords. Happy, sad, angry, and that suspended one nobody can spell.'],
+  ['🎸','Chord flavours: tasted','Final round: name the pedal. This is your home turf. No excuses.'],
+  ['🏆','Golden ears certified','You named every pedal. You may now bore people at parties. Encore mode: everything, faster, forever.'],
+];
+function levelUp(){
+  pause(true); const [e,t,x]=LV_TEXT[Math.min(round,4)]; $('lvEmoji').textContent=e; $('lvTitle').textContent=t; $('lvText').textContent=x;
+  $('lvGo').textContent = round>=4 ? 'Encore' : 'Next round'; $('lvup').hidden=false; blip(true);
+}
+$('lvGo').addEventListener('click',()=>{ $('lvup').hidden=true; round++; got=0; hud(); ask(); pause(false); });
+
+function gameOver(){
+  pause(true); hush();
+  const pct = Math.min(100, Math.round(100*right/Math.max(1,asked)));
+  $('sScore').textContent=score; $('sAcc').textContent=pct+'%'; $('sLen').textContent=worm.length;
+  const lines = round>=4 ? ['🏆','Legendary worm','You went down swinging in the encore. The worm will be remembered in song. Probably in a minor key.']
+    : pct>=75 ? ['🎖️','Glorious failure','Good ears, terrible driving. Basically every guitarist on the way to a gig.']
+    : pct>=45 ? ['🪦','The worm has turned','Your ears are fine. Your ears are… fine. Have another go.']
+    : ['🧽','Ears: decorative','Statistically, guessing would have done better. Just saying.'];
+  $('overEmoji').textContent=lines[0]; $('overTitle').textContent=lines[1]; $('overText').textContent=lines[2];
+  $('over').hidden=false;
+}
+
+function pause(p){ paused=p; clearInterval(timer); if(!p){ timer=setInterval(()=>{ step(); draw(); }, cur().speed); } $('pause').textContent=p?'Resume':'Pause'; draw(); }
+
+// ---------------------------------------------------------------- draw
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function draw(){
+  const W=COLS*cell, H=ROWS*cell;
+  g.fillStyle='#111428'; g.fillRect(0,0,W,H);
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if((x+y)%2){ g.fillStyle='#14182f'; g.fillRect(x*cell,y*cell,cell,cell); }
+  if(flash){ const a=1-(performance.now()-flash.t)/400; if(a>0){ g.globalAlpha=a*.25; g.fillStyle=flash.c; g.fillRect(0,0,W,H); g.globalAlpha=1; } else flash=null; }
+  if(!worm) return;
+  // tokens
+  g.font=`700 ${Math.max(11,Math.round(cell*.36))}px "Space Grotesk",sans-serif`; g.textAlign='center'; g.textBaseline='middle';
+  const bob=Math.sin(performance.now()/300)*2;
+  for(const t of (tokens||[])){
+    const cx=t.x*cell+cell/2, cy=t.y*cell+cell/2;
+    g.fillStyle='#e8b44a'; g.beginPath(); g.arc(cx,cy+bob*.5,cell*.32,0,7); g.fill();
+    g.fillStyle='#1b1405'; g.font=`900 ${Math.round(cell*.38)}px Fraunces,serif`; g.fillText('♪',cx,cy+bob*.5+1);
+    g.font=`700 ${Math.max(11,Math.round(cell*.34))}px "Space Grotesk",sans-serif`;
+    const tw=g.measureText(t.label).width+14, th=cell*.58; let lx=Math.min(W-tw/2-2,Math.max(tw/2+2,cx)); let ly=cy-cell*.78; if(ly-th/2<2) ly=cy+cell*.78;
+    g.fillStyle='rgba(10,12,28,.92)'; rr(lx-tw/2,ly-th/2,tw,th,8); g.fill(); g.strokeStyle='#e8b44a'; g.lineWidth=1.5; g.stroke();
+    g.fillStyle='#f1e8d6'; g.fillText(t.label,lx,ly+1);
+  }
+  // worm: a fat body line, then bumps
+  g.lineCap='round'; g.lineJoin='round';
+  g.strokeStyle='#c9566b'; g.lineWidth=cell*.78; g.beginPath(); worm.forEach((s,i)=>{ const x=s.x*cell+cell/2, y=s.y*cell+cell/2; i?g.lineTo(x,y):g.moveTo(x,y); }); g.stroke();
+  g.strokeStyle='#ef7b8f'; g.lineWidth=cell*.62; g.stroke();
+  for(let i=1;i<worm.length;i++){ const s=worm[i]; g.fillStyle=i%2?'rgba(255,255,255,.10)':'rgba(0,0,0,.08)'; g.beginPath(); g.arc(s.x*cell+cell/2,s.y*cell+cell/2,cell*.26,0,7); g.fill(); }
+  const h=worm[0], hx=h.x*cell+cell/2, hy=h.y*cell+cell/2;
+  g.fillStyle='#ff9aa8'; g.beginPath(); g.arc(hx,hy,cell*.46,0,7); g.fill();
+  // eyes, looking where it's going
+  const px=-dir.y, py=dir.x;
+  [1,-1].forEach(s=>{ const ex=hx+dir.x*cell*.14+px*s*cell*.17, ey=hy+dir.y*cell*.14+py*s*cell*.17;
+    g.fillStyle='#fff'; g.beginPath(); g.arc(ex,ey,cell*.12,0,7); g.fill(); g.fillStyle='#111'; g.beginPath(); g.arc(ex+dir.x*cell*.045,ey+dir.y*cell*.045,cell*.06,0,7); g.fill(); });
+  // santa hat, always the right way up
+  const hb=hy-cell*.3;
+  g.fillStyle='#d2373f'; g.beginPath(); g.moveTo(hx-cell*.34,hb); g.quadraticCurveTo(hx-cell*.05,hb-cell*.7,hx+cell*.42,hb-cell*.5); g.lineTo(hx+cell*.34,hb); g.closePath(); g.fill();
+  g.fillStyle='#fff'; rr(hx-cell*.4,hb-cell*.07,cell*.8,cell*.16,cell*.08); g.fill(); g.beginPath(); g.arc(hx+cell*.44,hb-cell*.5,cell*.1,0,7); g.fill();
+  if(paused && $('intro').hidden && $('over').hidden && $('lvup').hidden && lives>0){ g.fillStyle='rgba(0,0,0,.35)'; g.fillRect(0,0,W,H); }
+}
+(function loop(){ if(paused) draw(); requestAnimationFrame(loop); })();
+
+// ---------------------------------------------------------------- input
+const KEYS={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],w:[0,-1],s:[0,1],a:[-1,0],d:[1,0],W:[0,-1],S:[0,1],A:[-1,0],D:[1,0]};
+addEventListener('keydown',e=>{
+  if(KEYS[e.key]){ e.preventDefault(); steer(...KEYS[e.key]); }
+  else if(e.key===' '){ e.preventDefault(); again(); }
+  else if(e.key==='p'||e.key==='P'){ if($('intro').hidden&&$('over').hidden&&$('lvup').hidden) pause(!paused); }
+});
+let tx=null,ty=null;
+cv.addEventListener('touchstart',e=>{ const t=e.touches[0]; tx=t.clientX; ty=t.clientY; },{passive:true});
+cv.addEventListener('touchmove',e=>{ if(tx===null) return; const t=e.touches[0], dx=t.clientX-tx, dy=t.clientY-ty; if(Math.max(Math.abs(dx),Math.abs(dy))>24){ if(Math.abs(dx)>Math.abs(dy)) steer(Math.sign(dx),0); else steer(0,Math.sign(dy)); tx=t.clientX; ty=t.clientY; } e.preventDefault(); },{passive:false});
+$('pad').querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>{ e.preventDefault(); const [x,y]=b.dataset.d.split(',').map(Number); steer(x,y); }));
+function again(){ if(Q&&soundOn){ hush(); Q.play(); } }
+$('again').addEventListener('click',again);
+$('pause').addEventListener('click',()=>{ if($('intro').hidden&&$('over').hidden&&$('lvup').hidden) pause(!paused); });
+const paintMute=()=>$('mute').textContent=soundOn?'Sound on':'Sound off';
+$('mute').addEventListener('click',()=>{ soundOn=!soundOn; store.set('ew.sound',soundOn); paintMute(); if(master) master.gain.value=soundOn?.9:0; if(!soundOn) toastMute(); });
+function toastMute(){ say('Sound off? In an ear-training game? Brave.','bad'); }
+paintMute();
+function begin(){ actx(); reset(); ask(); pause(false); }
+$('start').addEventListener('click',()=>{ $('intro').hidden=true; begin(); });
+$('retry').addEventListener('click',()=>{ $('over').hidden=true; begin(); });
+if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) $('pad').style.display='grid';
+addEventListener('resize',size); reset(); tokens=[]; size();
+if (new URLSearchParams(location.search).has('debug')) window.__ew = { COLS, ROWS, get Q(){return Q;}, get tokens(){return tokens;}, get worm(){return worm;}, steer, step:()=>{step();draw();}, pause, get round(){return round;} };
+})();
+</script>
+</body>
+</html>

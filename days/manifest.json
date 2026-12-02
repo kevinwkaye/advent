@@ -1,3 +1,14 @@
 [
-  {"day": 1, "title": "Daisy Chain", "kind": "Browser game", "path": "days/01/"}
+  {
+    "day": 1,
+    "title": "Daisy Chain",
+    "kind": "Browser game",
+    "path": "days/01/"
+  },
+  {
+    "day": 2,
+    "title": "Ear Worm",
+    "kind": "Browser game",
+    "path": "days/02/"
+  }
 ]
