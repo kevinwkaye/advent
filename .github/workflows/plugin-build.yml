@@ -15,7 +15,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Configure
-        run: cmake -S plugins/${{ inputs.dir }} -B build -G "Visual Studio 17 2022" -A x64
+        run: cmake -S plugins/${{ inputs.dir }} -B build -A x64
       - name: Build
         run: cmake --build build --config Release --target ${{ inputs.product }}_VST3 ${{ inputs.product }}_Standalone --parallel
       - name: Package

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tantrum · Day 3</title>
+<meta name="description" content="A plugin with emotional problems. Play too hard and it throws a fit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a2350;--panel:rgba(0,0,0,.28);--line:rgba(255,255,255,.12);--text:#f3e6c8;--muted:#c3c6dd;--gold:#e8b44a;--rage:#c0262f;--sulk:#4a5068}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#2c3e74,#121733);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;transition:background .4s}
+body.fit{background:linear-gradient(180deg,#c0262f,#4a0b10)}
+body.sulk{background:linear-gradient(180deg,#5a6078,#23263a)}
+a{color:var(--gold)}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:220px 1fr;gap:28px;align-items:center;margin:18px 0 26px}
+@media (max-width:700px){.hero{grid-template-columns:1fr;text-align:center}.face{margin:0 auto}}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(48px,9vw,92px);margin:4px 0 6px;line-height:.9}
+.tag{font-size:20px;color:var(--muted);margin:0}
+.bubble{display:inline-block;margin-top:14px;background:rgba(0,0,0,.45);padding:10px 16px;border-radius:14px;font-weight:700;min-height:44px}
+.face{width:200px;height:200px;position:relative}
+.face svg{width:100%;height:100%;overflow:visible}
+body.fit .face{animation:shake .08s infinite}
+@keyframes shake{0%{transform:translate(2px,-2px)}25%{transform:translate(-3px,1px)}50%{transform:translate(2px,3px)}75%{transform:translate(-2px,-3px)}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:28px;margin:0 0 6px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.demo{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-weight:700;font-size:16px}
+.btn:hover{border-color:var(--gold)}
+.btn.loud{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.btn.loud:hover{background:#ffd27a}
+select{font:inherit;background:#0e1022;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#1b1405;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.dlbtn:hover{background:#ffd27a}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--gold);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b{color:var(--text)}
+code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:5px;font-size:.92em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+
+  <div class="hero">
+    <div class="face" id="face" aria-hidden="true">
+      <svg viewBox="-110 -110 220 220">
+        <g id="steam" opacity="0">
+          <circle cx="-100" cy="-60" r="9" fill="#fff8"/><circle cx="-112" cy="-82" r="12" fill="#fff8"/><circle cx="-102" cy="-106" r="15" fill="#fff8"/>
+          <circle cx="100" cy="-60" r="9" fill="#fff8"/><circle cx="112" cy="-82" r="12" fill="#fff8"/><circle cx="102" cy="-106" r="15" fill="#fff8"/>
+        </g>
+        <circle id="skin" r="96" fill="#f5c99b" stroke="#1b1a2e" stroke-width="6"/>
+        <g id="eyes"></g>
+        <g id="mouth"></g>
+      </svg>
+    </div>
+    <div>
+      <div class="kicker">Day 3 · VST3 plugin</div>
+      <h1>Tantrum</h1>
+      <p class="tag">A plugin with emotional problems.</p>
+      <div class="bubble" id="bubble">Play nicely.</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p>Tantrum sits quietly on your channel, passing your guitar through untouched. Then you dig in a bit too hard, and it <b>loses it</b>. It might stutter the note you just hit, slam on the tape brakes, throw it backwards, or have a full bit-crushed meltdown.</p>
+    <p>Then it <b>sulks</b>. It goes quiet and dull for a bit, refusing to make eye contact, before it slowly cheers up. Set how short its fuse is, how long it rages, and how long it holds a grudge.</p>
+    <img class="shot" src="plugin.png" alt="The Tantrum plugin window, mid-tantrum">
+    <p class="muted">Basically an envelope-triggered glitch box with a personality. It's surprisingly musical if you play to it, and you can set it off on purpose with your footswitch.</p>
+  </section>
+
+  <section>
+    <h2>Try it before you install it</h2>
+    <p class="muted">This is a quick browser version of the same effect, so you can hear what you're getting.</p>
+    <div class="demo">
+      <button class="btn" id="soft" type="button">🎸 Play nicely</button>
+      <button class="btn loud" id="hard" type="button">🥁 Play like a drummer</button>
+      <select id="moodSel" aria-label="Mood">
+        <option value="-1">Mood: Surprise me</option>
+        <option value="0">Mood: Stutter</option>
+        <option value="1">Mood: Tape stop</option>
+        <option value="2">Mood: Backwards</option>
+        <option value="3">Mood: Meltdown</option>
+      </select>
+    </div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-03/Tantrum-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-03/Tantrum-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Tantrum.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan plugins in Ableton.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Put it after your drive pedals, before your reverb. Or wherever. It's not the boss of you. It thinks it is, though.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>TEMPER</b><span>How loud you have to play before it kicks off. Turn it down for a hair trigger. The white line on its meter is the fuse.</span></div>
+      <div class="knob"><b>MOOD</b><span>Stutter, Tape Stop, Backwards, Meltdown, or Surprise Me. Surprise Me is the realistic setting.</span></div>
+      <div class="knob"><b>FIT LENGTH</b><span>How long each tantrum lasts. Stutters lock to your Ableton tempo in 16ths.</span></div>
+      <div class="knob"><b>SULK</b><span>How long it stays quiet and muffled afterwards. Set to zero for a well-adjusted plugin, if that's what you want.</span></div>
+      <div class="knob"><b>COOLDOWN</b><span>Minimum time before it can lose it again.</span></div>
+      <div class="knob"><b>PROVOKE</b><span>Sets it off on purpose. So does <b>any MIDI note or CC (value 64+)</b> sent to the plugin. Point a Chocolate Plus switch at its MIDI input and stomp to set it off.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+// ------------------------------------------------------------ the face
+const LINES = {
+  calm:['Play nicely.','Don\u2019t push it.','I\u2019m in a good mood. For now.','We\u2019re fine. Everything\u2019s fine.'],
+  fit:['I DIDN\u2019T ASK TO BE PLUGGED IN!','THAT WAS TOO LOUD!','NOBODY LISTENS TO ME!','FINE! FINE!!','I HATE PALM MUTES!','IT\u2019S NOT FAIR!'],
+  sulk:['I\u2019m not talking to you.','Whatever.','It\u2019s fine. I\u2019m fine.','\u2026','You did this.','Don\u2019t look at me.']
+};
+const pick = a => a[Math.floor(Math.random()*a.length)];
+function setFace(state){
+  document.body.className = state==='calm' ? '' : state;
+  $('bubble').textContent = pick(LINES[state]);
+  $('skin').setAttribute('fill', state==='fit' ? '#e5383b' : '#f5c99b');
+  $('steam').setAttribute('opacity', state==='fit' ? 1 : 0);
+  let eyes='', mouth='';
+  for (const s of [-1,1]){
+    const x = s*38, y = -20;
+    if (state==='sulk'){
+      eyes += `<ellipse cx="${x}" cy="${y+3}" rx="13" ry="7" fill="#fff"/><ellipse cx="${x+s*2}" cy="${y+5}" rx="5" ry="4" fill="#1b1a2e"/><line x1="${x-16}" y1="${y-4}" x2="${x+16}" y2="${y-4}" stroke="#1b1a2e" stroke-width="5" stroke-linecap="round"/>`;
+    } else {
+      const pr = state==='fit' ? 5 : 7, tilt = state==='fit' ? 12 : 0;
+      const yo = y-22-tilt, yi = y-22+tilt;
+      eyes += `<circle cx="${x}" cy="${y}" r="13" fill="#fff"/><circle cx="${x}" cy="${y}" r="${pr}" fill="#1b1a2e"/>`;
+      eyes += s<0 ? `<line x1="${x-17}" y1="${yo}" x2="${x+17}" y2="${yi}" stroke="#1b1a2e" stroke-width="6" stroke-linecap="round"/>`
+                  : `<line x1="${x-17}" y1="${yi}" x2="${x+17}" y2="${yo}" stroke="#1b1a2e" stroke-width="6" stroke-linecap="round"/>`;
+    }
+  }
+  if (state==='fit') mouth = `<ellipse cx="0" cy="42" rx="34" ry="18" fill="#3a0d12"/><rect x="-24" y="28" width="48" height="7" fill="#fff"/>`;
+  else if (state==='sulk') mouth = `<path d="M-28 50 Q0 34 28 50" stroke="#1b1a2e" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  else mouth = `<path d="M-40 34 Q0 60 40 34" stroke="#1b1a2e" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  $('eyes').innerHTML = eyes; $('mouth').innerHTML = mouth;
+}
+setFace('calm');
+
+// ------------------------------------------------------------ audio demo
+let ac, timers = [], src = null;
+function actx(){ if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if(ac.state==='suspended') ac.resume(); return ac; }
+function pluckInto(y, start, midi, gain, sr){
+  const f = 440*Math.pow(2,(midi-69)/12), P = Math.max(2, Math.round(sr/f)), len = Math.min(y.length-start, Math.floor(sr*1.4));
+  const buf = new Float32Array(len); let last=0;
+  for (let i=0;i<P && i<len;i++){ const x=Math.random()*2-1; last=last*.5+x*.5; buf[i]=last; }
+  for (let i=P;i<len;i++) buf[i]=0.996*0.5*(buf[i-P]+buf[i-P+1]);
+  for (let i=0;i<len;i++) y[start+i] += buf[i]*gain;
+}
+function riff(loud, sr){
+  const step=.19, notes=[40,47,52,47,50,52,55,52, 40,47,52,55,57,55,52,47];
+  const y = new Float32Array(Math.floor(sr*(notes.length*step+2.5)));
+  notes.forEach((m,i) => {
+    const hard = loud && (i===4 || i===11);
+    pluckInto(y, Math.floor(i*step*sr), m+12, hard ? 1.0 : (loud ? .12 : .09), sr);
+    if (hard) { pluckInto(y, Math.floor(i*step*sr), m, .9, sr); pluckInto(y, Math.floor(i*step*sr)+300, m+7, .8, sr); }
+  });
+  return y;
+}
+// a port of the plugin's DSP, run offline on the riff
+function tantrum(x, sr, moodSel){
+  const y = new Float32Array(x.length), events = [];
+  const thr = Math.pow(10, -14/20), fitLen = Math.floor(.65*sr), sulkLen = Math.floor(.9*sr), cool = Math.floor(.4*sr);
+  const slice = Math.floor(60/126*.25*sr);
+  let env=0, rel=Math.exp(-1/(.06*sr)), state=0, fp=0, sp=0, cd=0, trig=0, mood=0, cap=0, rp=0, xf=0, xc=Math.exp(-1/(.004*sr)), lp=0, hold=0, hc=0, tail=0;
+  const rd = p => { p=Math.max(0,Math.min(x.length-2,p)); const i=p|0, f=p-i; return x[i]+(x[i+1]-x[i])*f; };
+  for (let i=0;i<x.length;i++){
+    const inp = x[i]; const pk = Math.abs(inp); env = pk>env ? pk : env*rel;
+    if (state!==1 && cd<=0 && env>thr){
+      mood = moodSel<0 ? Math.floor(Math.random()*4) : moodSel; state=1; fp=0; trig=i; rp=i; hc=0; tail=0;
+      cap = mood===2 ? fitLen>>1 : Math.min(slice, fitLen>>1); events.push({t:i/sr, k:'fit'});
+    }
+    let wet = inp;
+    if (state===1 || tail>0){
+      const t = Math.min(1, fp/fitLen);
+      if (mood===0 || mood===3){ if (fp>=cap){ const sl = mood===3 ? Math.max(96, cap*(1-.92*t*t)|0) : cap; const ph=(fp-cap)%sl; const e=Math.min(1,Math.min(ph,sl-ph)/48);
+          wet = rd(trig+ph)*e; if (mood===3){ const hn=1+(t*14|0); if (hc++%hn===0) hold=wet; const st=4+(1-t)*60; wet=Math.tanh(Math.round(hold*(1+t*6)*st)/st); } } }
+      else if (mood===1){ const r=Math.pow(1-t,1.6); wet=rd(rp)*Math.min(1,r*5); rp+=r; }
+      else if (mood===2){ if (fp>=cap) wet = rd(trig+cap-(fp-cap)); }
+      if (state===1){ if (++fp>=fitLen){ state=2; sp=0; tail=Math.floor(.03*sr); events.push({t:i/sr,k:'sulk'}); } } else tail--;
+    }
+    const tg = state===1 ? 1 : 0; xf = tg + (xf-tg)*xc;
+    let out = inp + (wet-inp)*xf;
+    if (state===2){ const s=sp/sulkLen, g=.4+.6*s*s, c=600+17000*s*s, a=1-Math.exp(-2*Math.PI*c/sr); lp+=a*(out-lp); out=(out+(lp-out)*(1-s))*g;
+      if (++sp>=sulkLen){ state=0; cd=cool; events.push({t:i/sr,k:'calm'}); } }
+    else { lp=out; if (state===0 && cd>0) cd--; }
+    y[i]=out;
+  }
+  return {y, events};
+}
+function play(loud){
+  const a = actx(); stop();
+  const sr = a.sampleRate; const dry = riff(loud, sr);
+  const {y, events} = tantrum(dry, sr, +$('moodSel').value);
+  const b = a.createBuffer(1, y.length, sr); b.copyToChannel(y, 0);
+  const s = a.createBufferSource(); s.buffer = b;
+  const lim = a.createDynamicsCompressor(); lim.threshold.value=-6; lim.ratio.value=12;
+  const g = a.createGain(); g.gain.value=.8; s.connect(g).connect(lim).connect(a.destination); s.start(); src = s;
+  setFace('calm');
+  events.forEach(e => timers.push(setTimeout(() => setFace(e.k), e.t*1000)));
+  if (!events.length) timers.push(setTimeout(() => { $('bubble').textContent = pick(['Lovely. More of that.','See? We can get along.','Nice and gentle. I approve.']); }, 1500));
+}
+function stop(){ timers.forEach(clearTimeout); timers=[]; if (src){ try{src.stop();}catch{} src=null; } }
+$('soft').addEventListener('click', () => play(false));
+$('hard').addEventListener('click', () => play(true));
+})();
+</script>
+</body>
+</html>

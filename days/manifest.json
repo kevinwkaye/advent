@@ -10,5 +10,11 @@
     "title": "Ear Worm",
     "kind": "Browser game",
     "path": "days/02/"
+  },
+  {
+    "day": 3,
+    "title": "Tantrum",
+    "kind": "VST3 plugin",
+    "path": "days/03/"
   }
 ]
