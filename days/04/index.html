@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Path · Day 4</title>
+<meta name="description" content="A cryptic crossword about gear, guitars and Christmas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1a2b;--paper:#f6efdf;--paper2:#eadfc6;--ink:#1d1a16;--muted:#9ea7c0;--text:#f1e8d6;--gold:#e8b44a;--sel:#ffd978;--word:#cfe3ff;--bad:#e0464e;--line:#2a3a55;--panel:#15233a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1000px 500px at 50% -10%,#24406a,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(32px,5vw,52px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.sub{color:var(--muted);margin:6px 0 0}
+.pill{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.layout{display:grid;grid-template-columns:minmax(0,auto) minmax(280px,1fr);gap:22px;margin-top:16px;align-items:start}
+@media (max-width:900px){.layout{grid-template-columns:1fr}}
+.current{background:var(--gold);color:#1b1405;border-radius:12px;padding:10px 14px;font-weight:700;margin-bottom:10px;min-height:44px;display:flex;align-items:center;gap:10px}
+.current .n{background:#1b1405;color:var(--gold);border-radius:8px;padding:2px 8px;font-size:13px;white-space:nowrap}
+.boardwrap{background:#0a1220;border-radius:14px;padding:10px;box-shadow:0 20px 50px rgba(0,0,0,.5);overflow-x:auto}
+.grid{display:grid;gap:2px;width:max-content;margin:0 auto;user-select:none;-webkit-user-select:none}
+.c{width:var(--s);height:var(--s);position:relative}
+.c.on{background:var(--paper);cursor:pointer;border-radius:3px}
+.c.on.word{background:var(--word)}
+.c.on.cur{background:var(--sel)}
+.c .num{position:absolute;left:3px;top:1px;font-size:calc(var(--s)*.26);color:#444;font-weight:700;line-height:1}
+.c .ch{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Fraunces,Georgia,serif;font-weight:600;font-size:calc(var(--s)*.56);color:var(--ink);padding-top:calc(var(--s)*.08)}
+.c.bad .ch{color:var(--bad)}
+.c.revealed .ch{color:#2a6ad1}
+.c.circle::after{content:"";position:absolute;inset:3px;border:2px solid #c0262f;border-radius:50%;pointer-events:none}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 12px;border-radius:10px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.clues{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:600px){.clues{grid-template-columns:1fr}}
+.clues h3{font-family:Fraunces,Georgia,serif;font-weight:900;margin:0 0 6px;font-size:22px}
+.clue{display:flex;gap:8px;padding:6px 8px;border-radius:8px;cursor:pointer;line-height:1.4;font-size:15px}
+.clue:hover{background:rgba(255,255,255,.05)}
+.clue.on{background:rgba(232,180,74,.18)}
+.clue.done{color:var(--muted)}
+.clue .k{font-weight:700;color:var(--gold);min-width:22px}
+.clue .why[hidden]{display:none}
+.clue .why{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:16px}
+summary{cursor:pointer;font-weight:700}
+details p,details li{color:var(--muted);line-height:1.55;font-size:14px}
+#kbd{position:fixed;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px}
+.overlay{position:fixed;inset:0;background:rgba(5,8,16,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:linear-gradient(180deg,#203556,#152338);border:1px solid var(--line);border-radius:18px;max-width:500px;width:100%;padding:22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:34px;margin:6px 0}
+.modal p{color:var(--muted);line-height:1.5}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:30}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<input id="kbd" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-hidden="true">
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="head">
+    <div>
+      <h1><small>Day 4</small>Signal Path</h1>
+      <p class="sub">A cryptic crossword. Across the board, down the cable.</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill">Time <b id="time">0:00</b></span>
+      <span class="pill">Solved <b id="prog">0</b>/<span id="total"></span></span>
+      <span class="pill">Peeks <b id="peeks">0</b></span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="current" id="current"></div>
+      <div class="boardwrap"><div class="grid" id="grid"></div></div>
+      <div class="tools">
+        <button class="btn" id="check" type="button">Check</button>
+        <button class="btn" id="revL" type="button">Reveal letter</button>
+        <button class="btn" id="revW" type="button">Reveal word</button>
+        <button class="btn" id="clear" type="button">Start over</button>
+      </div>
+      <details>
+        <summary>New to cryptic clues?</summary>
+        <p>Every clue has two halves: a plain <b>definition</b> at one end, and some <b>wordplay</b> that builds the same answer. The trick is spotting where one stops and the other starts.</p>
+        <ul>
+          <li><b>Anagrams</b>: a word like "wrecked", "wildly" or "confused" tells you to shuffle letters next to it.</li>
+          <li><b>Double definitions</b>: two different meanings of the same word, side by side.</li>
+          <li><b>Hidden words</b>: the answer is sitting inside the clue, letter for letter.</li>
+          <li><b>Charades</b>: little bits glued together, like S for "small".</li>
+        </ul>
+        <p>Every answer is about guitars, gear, music software or Christmas. After you solve a clue, it shows you how it works.</p>
+      </details>
+    </div>
+    <div class="clues">
+      <div><h3>Across</h3><div id="across"></div></div>
+      <div><h3>Down</h3><div id="down"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="done" hidden>
+  <div class="modal">
+    <div style="font-size:46px">🎄🧩</div>
+    <h2>Solved!</h2>
+    <p id="doneText"></p>
+    <p>One more thing. Look at the <b style="color:#ff6b6b">circled squares</b>, top to bottom. Funny that. Might be worth remembering.</p>
+    <div class="row">
+      <button class="btn" id="admire" type="button">Admire my grid</button>
+      <a class="btn primary" href="../../" style="text-decoration:none">Back to the calendar</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+// The puzzle. Answers are lightly scrambled so the page source doesn't give them away at a glance.
+const RAW = {"h": 16, "w": 15, "words": [{"word": "T0xPTUVSVA==", "r": 8, "c": 5, "d": "A", "clue": "Wrecked motel or shaky effect (7)", "n": 15, "why": "Anagram (“wrecked”) of MOTEL OR. Definition: shaky effect."}, {"word": "Tk9URUxCQQ==", "r": 3, "c": 11, "d": "D", "clue": "Rejigged noble at Kevin's DAW (7)", "n": 9, "why": "Anagram (“rejigged”) of NOBLE AT. Definition: Kevin’s DAW."}, {"word": "TklBVFNVUw==", "r": 5, "c": 5, "d": "D", "clue": "Endure, like a held note (7)", "n": 11, "why": "Double definition: to endure, and what a held note does."}, {"word": "UkVQT09M", "r": 6, "c": 9, "d": "D", "clue": "Pole or, oddly, a pedal that repeats itself (6)", "n": 12, "why": "Anagram (“oddly”) of POLE OR. Definition: a pedal that repeats itself."}, {"word": "QlJFVkVS", "r": 11, "c": 9, "d": "A", "clue": "About a doing word: a lingering effect (6)", "n": 19, "why": "RE (about) + VERB (a doing word). Definition: a lingering effect."}, {"word": "QVROQVM=", "r": 3, "c": 10, "d": "A", "clue": "Satan, confused, delivers presents (5)", "n": 8, "why": "Anagram (“confused”) of SATAN. Definition: delivers presents."}, {"word": "TEFERVA=", "r": 0, "c": 14, "d": "D", "clue": "Plead wildly for a stompbox (5)", "n": 3, "why": "Anagram (“wildly”) of PLEAD. Definition: stompbox."}, {"word": "V09OUw==", "r": 5, "c": 5, "d": "A", "clue": "Small at present, Christmas whitener (4)", "n": 11, "why": "S (small) + NOW (at present). Definition: Christmas whitener."}, {"word": "T1RUT1JH", "r": 10, "c": 13, "d": "D", "clue": "Santa's cave, or one of your own plugins (6)", "n": 18, "why": "Double definition: Santa’s cave, and your own reverb plugin."}, {"word": "U1VST0hD", "r": 7, "c": 0, "d": "A", "clue": "Refrain from a wobbly effect (6)", "n": 13, "why": "Double definition: a refrain, and a wobbly effect."}, {"word": "T1BBQw==", "r": 2, "c": 7, "d": "D", "clue": "Mafia boss holding the strings down (4)", "n": 6, "why": "Double definition: a mafia boss, and the clamp holding the strings down."}, {"word": "RkZJUg==", "r": 10, "c": 4, "d": "A", "clue": "Repeated phrase hidden in tariff (4)", "n": 16, "why": "Hidden word: taRIFF. Definition: repeated phrase."}, {"word": "WUFMRUQ=", "r": 3, "c": 4, "d": "A", "clue": "Put off an echo (5)", "n": 7, "why": "Double definition: to put off, and an echo."}, {"word": "SURJTQ==", "r": 1, "c": 4, "d": "D", "clue": "Skirt between mini and maxi that connects instruments (4)", "n": 4, "why": "Double definition: the skirt between mini and maxi, and the thing connecting instruments."}, {"word": "VEVSRg==", "r": 13, "c": 10, "d": "A", "clue": "Worry about a bar on the neck (4)", "n": 20, "why": "Double definition: to worry, and a bar on the neck."}, {"word": "S0NBSg==", "r": 5, "c": 0, "d": "D", "clue": "Socket for a sailor (4)", "n": 10, "why": "Double definition: a sailor (Jack Tar), and a socket."}, {"word": "WlpVRg==", "r": 10, "c": 7, "d": "D", "clue": "Police distortion (4)", "n": 17, "why": "Double definition: slang for the police, and distortion."}, {"word": "RU5PVA==", "r": 7, "c": 11, "d": "A", "clue": "Note shifted: what every guitarist chases (4)", "n": 14, "why": "Anagram (“shifted”) of NOTE. Definition: what every guitarist chases."}, {"word": "U1NBQg==", "r": 0, "c": 10, "d": "D", "clue": "Fish for the low end (4)", "n": 2, "why": "Double definition: a fish (rhymes with lass), and the low end."}, {"word": "Qk9OSw==", "r": 0, "c": 7, "d": "A", "clue": "Bonk, rearranged, gives you control (4)", "n": 1, "why": "Anagram (“rearranged”) of BONK. Definition: gives you control. Snigger all you like."}, {"word": "UE1B", "r": 1, "c": 10, "d": "A", "clue": "A politician makes it louder (3)", "n": 5, "why": "A + MP (a politician). Definition: makes it louder."}], "circles": [[0, 10], [1, 14], [2, 10], [3, 13]]};
+const unmask = s => atob(s).split('').reverse().join('');
+const P = RAW; P.words.forEach(w => { w.word = unmask(w.word); });
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+
+// ---------------------------------------------------------------- model
+const H=P.h, W=P.w;
+const sol = Array.from({length:H},()=>Array(W).fill(null));
+const cellWords = {}; // "r,c" -> {A:word, D:word}
+const nums = {};
+P.words.forEach(w => {
+  const [dr,dc] = w.d==='A' ? [0,1] : [1,0];
+  w.cells = [];
+  for (let i=0;i<w.word.length;i++){ const r=w.r+dr*i, c=w.c+dc*i; sol[r][c]=w.word[i]; w.cells.push([r,c]); (cellWords[r+','+c] ||= {})[w.d]=w; }
+  nums[w.r+','+w.c] = w.n;
+});
+const circles = new Set(P.circles.map(([r,c])=>r+','+c));
+const saved = store.get('xw.state', null);
+let fill = saved && saved.fill && saved.fill.length===H ? saved.fill : Array.from({length:H},()=>Array(W).fill(''));
+let revealed = new Set(saved ? saved.revealed : []);
+let peeks = saved ? saved.peeks : 0;
+let seconds = saved ? saved.seconds : 0;
+let finished = saved ? !!saved.finished : false;
+let cur = null, dir = 'A', bad = new Set();
+function save(){ store.set('xw.state', {fill, revealed:[...revealed], peeks, seconds, finished}); }
+
+// ---------------------------------------------------------------- render
+function size(){
+  const avail = Math.min(innerWidth-56, 640);
+  const s = Math.max(24, Math.min(40, Math.floor((avail - (W-1)*2)/W)));
+  $('grid').style.setProperty('--s', s+'px');
+  $('grid').style.gridTemplateColumns = `repeat(${W}, ${s}px)`;
+}
+function build(){
+  const g=$('grid'); g.innerHTML='';
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++){
+    const d=document.createElement('div'); d.className='c'; d.id=`c${r}_${c}`;
+    if (sol[r][c]){
+      d.classList.add('on'); if (circles.has(r+','+c)) d.classList.add('circle');
+      d.innerHTML = (nums[r+','+c] ? `<span class="num">${nums[r+','+c]}</span>` : '') + `<span class="ch"></span>`;
+      d.addEventListener('click', () => select(r,c,true));
+    }
+    g.appendChild(d);
+  }
+  const list = d => P.words.filter(w=>w.d===d).sort((a,b)=>a.n-b.n).map(w => `<div class="clue" id="k${w.d}${w.n}" data-d="${w.d}" data-n="${w.n}"><span class="k">${w.n}</span><span>${w.clue}<span class="why" hidden>${w.why}</span></span></div>`).join('');
+  $('across').innerHTML = list('A'); $('down').innerHTML = list('D');
+  document.querySelectorAll('.clue').forEach(el => el.addEventListener('click', () => {
+    const w = P.words.find(w => w.d===el.dataset.d && w.n===+el.dataset.n); dir=w.d;
+    const empty = w.cells.find(([r,c]) => !fill[r][c]) || w.cells[0]; select(empty[0], empty[1], false);
+  }));
+  $('total').textContent = P.words.length;
+}
+function wordAt(r,c,d){ const cw=cellWords[r+','+c]; return cw ? (cw[d] || cw[d==='A'?'D':'A']) : null; }
+function paint(){
+  const w = cur ? wordAt(cur[0],cur[1],dir) : null;
+  if (w) dir = w.d;
+  const inWord = new Set(w ? w.cells.map(([r,c])=>r+','+c) : []);
+  for (let r=0;r<H;r++) for (let c=0;c<W;c++){ if (!sol[r][c]) continue;
+    const el=$(`c${r}_${c}`), k=r+','+c;
+    el.querySelector('.ch').textContent = fill[r][c];
+    el.classList.toggle('word', inWord.has(k)); el.classList.toggle('cur', !!cur && cur[0]===r && cur[1]===c);
+    el.classList.toggle('bad', bad.has(k)); el.classList.toggle('revealed', revealed.has(k));
+  }
+  let solved = 0;
+  P.words.forEach(x => { const ok = x.cells.every(([r,c]) => fill[r][c]===sol[r][c]); if (ok) solved++;
+    const el = $(`k${x.d}${x.n}`); el.classList.toggle('done', ok); el.classList.toggle('on', x===w); el.querySelector('.why').hidden = !ok; });
+  $('prog').textContent = solved; $('peeks').textContent = peeks;
+  $('current').innerHTML = w ? `<span class="n">${w.n} ${w.d==='A'?'across':'down'}</span><span>${w.clue}</span>` : 'Tap a square to start.';
+  if (solved===P.words.length && !finished){ finished = true; save(); celebrate(); }
+}
+function select(r,c,fromClick){
+  if (fromClick && cur && cur[0]===r && cur[1]===c){ const cw=cellWords[r+','+c]; if (cw.A && cw.D) dir = dir==='A'?'D':'A'; }
+  else { const cw=cellWords[r+','+c]; if (!cw[dir]) dir = cw.A ? 'A' : 'D'; }
+  cur=[r,c]; paint(); focusKbd();
+  const w = wordAt(r,c,dir); if (w) $(`k${w.d}${w.n}`).scrollIntoView({block:'nearest'});
+}
+function focusKbd(){ const k=$('kbd'); try { k.focus({preventScroll:true}); } catch { k.focus(); } }
+
+// ---------------------------------------------------------------- input
+function step(delta){
+  const w = wordAt(cur[0],cur[1],dir); if (!w) return;
+  const i = w.cells.findIndex(([r,c]) => r===cur[0] && c===cur[1]);
+  const j = i+delta; if (j>=0 && j<w.cells.length) cur = w.cells[j].slice();
+}
+function nextWord(back){
+  const order = [...P.words].sort((a,b) => (a.d===b.d ? a.n-b.n : (a.d==='A'?-1:1)));
+  const w = wordAt(cur[0],cur[1],dir); let i = order.indexOf(w);
+  const n = order[(i + (back?-1:1) + order.length) % order.length]; dir = n.d;
+  const e = n.cells.find(([r,c]) => !fill[r][c]) || n.cells[0]; cur = e.slice();
+}
+function type(ch){
+  if (!cur || finished && false) return;
+  const [r,c]=cur; if (revealed.has(r+','+c)) { step(1); paint(); return; }
+  fill[r][c]=ch; bad.delete(r+','+c); tick();
+  const w = wordAt(r,c,dir); const i = w.cells.findIndex(([a,b]) => a===r && b===c);
+  // jump to the next empty square in this word, else just the next square
+  const nextEmpty = w.cells.slice(i+1).find(([a,b]) => !fill[a][b]);
+  if (nextEmpty) cur = nextEmpty.slice(); else step(1);
+  save(); paint();
+}
+function back(){
+  if (!cur) return; const [r,c]=cur;
+  if (fill[r][c] && !revealed.has(r+','+c)) fill[r][c]=''; else { step(-1); const [a,b]=cur; if (!revealed.has(a+','+b)) fill[a][b]=''; }
+  bad.delete(cur[0]+','+cur[1]); save(); paint();
+}
+function move(dr,dc){
+  if (!cur) return; const want = dr ? 'D' : 'A';
+  if (dir!==want && cellWords[cur[0]+','+cur[1]][want]){ dir=want; paint(); return; }
+  let r=cur[0]+dr, c=cur[1]+dc;
+  while (r>=0&&c>=0&&r<H&&c<W){ if (sol[r][c]){ cur=[r,c]; if (!cellWords[r+','+c][dir]) dir = cellWords[r+','+c].A?'A':'D'; break; } r+=dr; c+=dc; }
+  paint();
+}
+document.addEventListener('keydown', e => {
+  if (!cur || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (/^[a-zA-Z]$/.test(e.key)){ e.preventDefault(); type(e.key.toUpperCase()); }
+  else if (e.key==='Backspace'){ e.preventDefault(); back(); }
+  else if (e.key==='ArrowLeft'){ e.preventDefault(); move(0,-1); }
+  else if (e.key==='ArrowRight'){ e.preventDefault(); move(0,1); }
+  else if (e.key==='ArrowUp'){ e.preventDefault(); move(-1,0); }
+  else if (e.key==='ArrowDown'){ e.preventDefault(); move(1,0); }
+  else if (e.key==='Tab'||e.key==='Enter'){ e.preventDefault(); nextWord(e.shiftKey); paint(); }
+  else if (e.key===' '){ e.preventDefault(); const cw=cellWords[cur[0]+','+cur[1]]; if (cw.A&&cw.D){ dir = dir==='A'?'D':'A'; paint(); } }
+});
+// phones: typing goes through a hidden input
+$('kbd').addEventListener('input', e => { const v = e.target.value.replace(/[^a-z]/gi,''); if (v) type(v.slice(-1).toUpperCase()); e.target.value=''; });
+$('kbd').addEventListener('keydown', e => { if (e.key==='Backspace' && !e.target.value){ /* handled by document */ } });
+
+// ---------------------------------------------------------------- tools
+const SHAME = ['A peek. We’ll say no more about it.','Another one? The crossword is judging you.','Peeks are being logged. For the record.','At this point just ask the bassist.'];
+let shameT;
+function shame(){ const el = $('current'); const t = SHAME[Math.min(peeks-1, SHAME.length-1)]; el.innerHTML = `<span>${t}</span>`; clearTimeout(shameT); shameT = setTimeout(paint, 1800); }
+$('check').addEventListener('click', () => { bad.clear(); let n=0; for (let r=0;r<H;r++) for (let c=0;c<W;c++) if (sol[r][c] && fill[r][c] && fill[r][c]!==sol[r][c]){ bad.add(r+','+c); n++; } paint();
+  $('current').innerHTML = `<span>${n ? `${n} square${n>1?'s':''} wrong. Marked in red.` : 'Everything you’ve filled in is right. Smug face permitted.'}</span>`; clearTimeout(shameT); shameT=setTimeout(paint, 2000); });
+$('revL').addEventListener('click', () => { if (!cur) return; const [r,c]=cur; if (fill[r][c]===sol[r][c]) return; fill[r][c]=sol[r][c]; revealed.add(r+','+c); bad.delete(r+','+c); peeks++; save(); paint(); shame(); });
+$('revW').addEventListener('click', () => { if (!cur) return; const w = wordAt(cur[0],cur[1],dir); let any=false;
+  w.cells.forEach(([r,c]) => { if (fill[r][c]!==sol[r][c]){ fill[r][c]=sol[r][c]; revealed.add(r+','+c); bad.delete(r+','+c); any=true; } }); if (any){ peeks+=2; save(); paint(); shame(); } });
+$('clear').addEventListener('click', () => { if (!confirmClear()) return; fill = Array.from({length:H},()=>Array(W).fill('')); revealed.clear(); bad.clear(); peeks=0; seconds=0; finished=false; save(); paint(); });
+let clearArmed = false, clearT;
+function confirmClear(){ if (clearArmed){ clearArmed=false; $('clear').textContent='Start over'; return true; } clearArmed=true; $('clear').textContent='Sure? Tap again'; clearTimeout(clearT); clearT=setTimeout(()=>{ clearArmed=false; $('clear').textContent='Start over'; }, 2500); return false; }
+
+// ---------------------------------------------------------------- timer
+let timerOn = false;
+function tick(){ if (!timerOn && !finished){ timerOn = true; setInterval(() => { if (!finished && document.visibilityState==='visible'){ seconds++; if (seconds%5===0) save(); } showTime(); }, 1000); } }
+function showTime(){ $('time').textContent = `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`; }
+showTime();
+
+// ---------------------------------------------------------------- finish
+function celebrate(){
+  const m = Math.floor(seconds/60);
+  $('doneText').textContent = peeks===0
+    ? `${m ? m+' minutes' : 'Under a minute'} and not a single peek. Somewhere a broadsheet setter is weeping into a fountain pen.`
+    : `Done in ${m} minutes, with ${peeks} peek${peeks>1?'s':''}. We’ll call that "research".`;
+  $('done').hidden = false; snow();
+}
+$('admire').addEventListener('click', () => { $('done').hidden = true; });
+function snow(){
+  const cv=$('snow'), g=cv.getContext('2d'); cv.width=innerWidth; cv.height=innerHeight;
+  const f=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-Math.random()*cv.height,r:2+Math.random()*4,s:1+Math.random()*2.5,w:Math.random()*6}));
+  let t=0; (function loop(){ g.clearRect(0,0,cv.width,cv.height); g.fillStyle='#fff'; f.forEach(p=>{ p.y+=p.s; p.w+=.03; p.x+=Math.sin(p.w); g.beginPath(); g.arc(p.x,p.y,p.r,0,7); g.fill(); }); if(++t<420) requestAnimationFrame(loop); else g.clearRect(0,0,cv.width,cv.height); })();
+}
+
+addEventListener('resize', size);
+size(); build();
+const first = P.words.filter(w=>w.d==='A').sort((a,b)=>a.n-b.n)[0];
+cur = first.cells[0].slice(); dir='A'; paint();
+if (new URLSearchParams(location.search).has('debug')) window.__xw = { P, sol, type, select, get finished(){return finished;} };
+})();
+</script>
+</body>
+</html>

@@ -16,5 +16,11 @@
     "title": "Tantrum",
     "kind": "VST3 plugin",
     "path": "days/03/"
+  },
+  {
+    "day": 4,
+    "title": "Signal Path",
+    "kind": "Cryptic crossword",
+    "path": "days/04/"
   }
 ]
