@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Stomp Run · Day 5</title>
+<meta name="description" content="An endless runner you play with your feet. Footswitches to jump, expression pedal for tempo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0d1d;--panel:#161a33;--panel2:#1f2445;--line:#2c3260;--text:#f1e8d6;--muted:#a0a6cc;--gold:#e8b44a;--red:#d2373f;--green:#56d48b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#0b0d1d;color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overscroll-behavior:none}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(32px,5vw,50px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.stage{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.55);background:#000}
+canvas{display:block;width:100%;height:auto;touch-action:none}
+.hudmid{position:absolute;left:0;right:0;top:10px;text-align:center;pointer-events:none;font-weight:700;text-shadow:0 2px 6px #000}
+.letters{position:absolute;right:12px;top:10px;display:flex;gap:4px}
+@media (max-width:600px){.letters span{width:16px;height:20px;font-size:11px}}
+.letters span{width:26px;height:30px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-family:Fraunces,serif;font-weight:900;color:rgba(255,255,255,.2)}
+.letters span.got{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+.btn.learning{background:var(--red);border-color:var(--red);animation:blink .7s infinite alternate}
+@keyframes blink{to{opacity:.6}}
+.hint{color:var(--muted);font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px}
+.panel h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:500}
+.maps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.map{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(0,0,0,.25);border-radius:10px;padding:8px 10px}
+.map .what{font-weight:700}
+.map .msg{font-size:12px;color:var(--muted)}
+.mon{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--green)}
+.touch{display:none;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.touch button{padding:18px 0;border-radius:14px;background:var(--panel2);border:1px solid var(--line);color:var(--text);font-weight:700;font-size:16px}
+.overlay{position:fixed;inset:0;background:rgba(5,6,14,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:20;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:linear-gradient(180deg,#22264a,#161a30);border:1px solid var(--line);border-radius:18px;max-width:540px;width:100%;padding:22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:34px;margin:6px 0}
+.modal p{color:var(--muted);line-height:1.5;margin:8px 0}
+.modal .keys{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;text-align:left;margin:12px auto;max-width:420px;font-size:14px}
+.modal .keys b{color:var(--gold)}
+.modal .keys span{color:var(--muted)}
+.mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stats div{background:#0e1022;border-radius:10px;padding:10px}
+.stats b{display:block;font-size:22px;color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="top">
+    <h1><small>Day 5</small>Stomp Run</h1>
+    <div class="pills">
+      <span class="pill">Distance <b id="dist">0m</b></span>
+      <span class="pill">Tempo <b id="bpm">120</b> BPM</span>
+      <span class="pill">Best <b id="best">0</b></span>
+      <span class="pill" id="midiPill">MIDI: <b id="midiState">off</b></span>
+    </div>
+  </div>
+
+  <div class="stage">
+    <canvas id="cv" width="1000" height="420" aria-label="Stomp Run game"></canvas>
+    <div class="hudmid" id="hudmid"></div>
+    <div class="letters" id="letters" title="Collect them all"><span>?</span><span>?</span><span>?</span><span>?</span></div>
+  </div>
+  <div class="touch" id="touch">
+    <button data-a="jump" type="button">Jump</button>
+    <button data-a="duck" type="button">Duck</button>
+    <button data-a="stomp" type="button">Stomp</button>
+  </div>
+  <div class="row">
+    <button class="btn" id="pauseBtn" type="button">Pause</button>
+    <button class="btn" id="muteBtn" type="button">Sound on</button>
+    <label class="hint" style="display:flex;align-items:center;gap:6px">Tempo <input type="range" id="tempoR" min="80" max="200" step="1" value="120" style="accent-color:#e8b44a"></label>
+    <span class="hint">Keyboard: Space or ↑ jump · ↓ duck · X stomp · Q/E tempo · P pause</span>
+  </div>
+
+  <div class="panel">
+    <h3>Footswitch setup</h3>
+    <p class="hint" style="margin:0 0 10px">Plug in the Chocolate Plus (and the EX-P), press <b>Connect MIDI</b>, then teach each action by pressing Learn and stomping the switch you want. Works in Chrome or Edge. Your setup is remembered.</p>
+    <div class="row" style="margin:0 0 10px">
+      <button class="btn primary" id="connect" type="button">Connect MIDI</button>
+      <span class="mon" id="mon">No MIDI yet.</span>
+    </div>
+    <div class="maps" id="maps"></div>
+  </div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div style="font-size:46px">🎸🏃‍♂️🎄</div>
+    <h2>Stomp Run</h2>
+    <p>You're late for the Christmas gig. The venue is a long way off, and the road is covered in patch cables, mistletoe, spilt drinks and other people's amps.</p>
+    <p><b style="color:var(--text)">Play it with your feet.</b> Footswitches jump, duck and stomp. Your expression pedal sets the tempo: heel back to cruise, toe down to sprint. The beat follows your foot, and faster means more points.</p>
+    <div class="keys">
+      <b>Switch A</b><span>Jump (over cables and drinks)</span><span>Space / ↑</span>
+      <b>Switch B</b><span>Duck (under lighting rigs, mistletoe)</span><span>↓</span>
+      <b>Switch C</b><span>Stomp (blasts an amp stack, 3 per run)</span><span>X</span>
+      <b>Switch D</b><span>Pause</span><span>P</span>
+      <b>Expression</b><span>Tempo, 80 to 200 BPM</span><span>Q / E</span>
+    </div>
+    <p style="font-size:13px">No footswitch to hand? Keyboard works fine. On a phone, tap the buttons under the game.</p>
+    <div class="mrow"><button class="btn primary" id="startBtn" type="button">Count me in</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="over" hidden>
+  <div class="modal">
+    <div style="font-size:46px" id="overEmoji">💥</div>
+    <h2 id="overTitle">Ouch</h2>
+    <p id="overText"></p>
+    <div class="stats">
+      <div><b id="sDist">0</b>metres</div>
+      <div><b id="sScore">0</b>score</div>
+      <div><b id="sBpm">0</b>top BPM</div>
+    </div>
+    <p id="overWord" style="color:var(--gold)" hidden></p>
+    <div class="mrow">
+      <button class="btn primary" id="again" type="button">Go again</button>
+      <a class="btn" href="../../" style="text-decoration:none">Back to the calendar</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const rand = (a,b) => a + Math.random()*(b-a);
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+// ------------------------------------------------------------- canvas
+const cv = $('cv'), g = cv.getContext('2d');
+const VW = 1000, VH = 420, GROUND = 350;
+function fit(){ const w = cv.parentElement.clientWidth; const dpr = Math.min(2, devicePixelRatio||1); cv.width = VW*dpr; cv.height = VH*dpr; cv.style.height = (w*VH/VW)+'px'; g.setTransform(dpr*1,0,0,dpr,0,0); }
+addEventListener('resize', fit); fit();
+
+// ------------------------------------------------------------- state
+let best = store.get('sr.best', 0), soundOn = store.get('sr.sound', true);
+$('best').textContent = best;
+let running = false, paused = false, dead = false;
+let bpm = 120, bpmTarget = 120, topBpm = 120, dist = 0, score = 0, stomps = 3, t = 0;
+let player, obstacles, picks, letters, flakes, particles, nextSpawn, beatT, beatN, shake = 0, letterGot, lettersSpawned;
+const WORD = ['T','O','N','E'];
+function reset(){
+  player = {x:150, y:GROUND, vy:0, duck:false, duckT:0, run:0, onGround:true, stompT:0};
+  obstacles = []; picks = []; letters = []; particles = [];
+  dist = 0; score = 0; stomps = 3; t = 0; topBpm = bpm; nextSpawn = 1.2; beatT = 0; beatN = 0; shake = 0; dead = false;
+  letterGot = new Set(store.get('sr.letters', [])); lettersSpawned = 0;
+  paintLetters();
+}
+flakes = Array.from({length:90}, () => ({x:rand(0,VW), y:rand(0,VH), r:rand(.8,2.6), s:rand(20,60), d:rand(0,6)}));
+function paintLetters(){ [...$('letters').children].forEach((el,i) => { const has = letterGot.has(WORD[i]); el.textContent = has ? WORD[i] : '?'; el.classList.toggle('got', has); }); }
+
+// ------------------------------------------------------------- actions
+function jump(){ if (!running || paused || dead) return; if (player.onGround){ player.vy = -760; player.onGround = false; player.duck = false; sfx.jump(); } }
+function duck(on){ if (!running || paused || dead) return; player.duck = on !== false; player.duckT = on === undefined ? 0.45 : (on ? 99 : 0); if (player.duck && !player.onGround) player.vy += 600; }
+function stomp(){
+  if (!running || paused || dead) return;
+  if (stomps <= 0){ flashMsg('Out of stomps. Your leg is tired.'); return; }
+  stomps--; player.stompT = .35; shake = 12; sfx.stomp();
+  let hit = 0;
+  obstacles.forEach(o => { if (o.x > player.x-20 && o.x < player.x + 420){ o.dead = true; hit++; for (let i=0;i<18;i++) particles.push({x:o.x+o.w/2, y:o.y-o.h/2, vx:rand(-300,300), vy:rand(-500,-100), life:1, c:o.color}); } });
+  flashMsg(hit ? pick(['FUZZ BLAST!','Stomped.','Gone. Like your hearing.','That’s one for the insurance.']) : 'You stomped on nothing. Very dramatic.');
+}
+function togglePause(){ if (!running || dead) return; paused = !paused; $('pauseBtn').textContent = paused ? 'Resume' : 'Pause'; if (!paused) last = performance.now(); flashMsg(paused ? 'Paused. Have a sip of something.' : ''); }
+let msgT;
+function flashMsg(s){ $('hudmid').textContent = s; clearTimeout(msgT); if (s) msgT = setTimeout(() => $('hudmid').textContent = '', 1600); }
+
+// ------------------------------------------------------------- spawning
+const KINDS = [
+  {k:'cable', w:70, h:22, low:true, color:'#222', death:['Tripped over a patch cable. Classic.','The cable won. It always wins.','Someone didn’t tape their cables down.']},
+  {k:'drink', w:48, h:16, low:true, color:'#e8b44a', death:['Slipped in a spilt pint. Somebody owes you a drink.','That floor is now part of your outfit.']},
+  {k:'rig',   w:120, h:40, high:true, color:'#888', death:['Headbutted the lighting rig. The crowd thought it was part of the show.','Walked straight into the truss. Sound guy laughing.']},
+  {k:'mist',  w:60, h:46, high:true, color:'#3b9b4c', death:['Caught under the mistletoe. Awkward for everyone.','The mistletoe got you. Nobody wanted that.']},
+  {k:'amp',   w:80, h:120, tall:true, color:'#2b2622', death:['Ran full pelt into a 4x12. It didn’t move. You did.','The amp stack wins again. Should have stomped it.']},
+];
+function spawn(){
+  const sp = speed();
+  const diff = Math.min(1, dist/2500);
+  const pool = dist < 150 ? KINDS.slice(0,2) : dist < 400 ? KINDS.slice(0,4) : KINDS;
+  const K = pick(pool);
+  const o = {...K, x: VW + 40, dead:false};
+  o.y = K.high ? GROUND - 62 : GROUND;
+  obstacles.push(o);
+  if (Math.random() < .55) picks.push({x: VW + 40 + rand(120,260), y: GROUND - rand(30,150), got:false});
+  // the hidden word: four letters, rarely, after a while
+  const missing = WORD.filter(l => !letterGot.has(l));
+  if (missing.length && dist > 300 && Math.random() < .12 && !letters.length) letters.push({x: VW + 240, y: GROUND - 50, l: missing[0], got:false});
+  const gap = Math.max(.55, 1.6 - diff*0.8) * (120/bpm) * rand(.85,1.4);
+  nextSpawn = gap;
+}
+const speed = () => 260 + (bpm-80) * 3.2; // px per second
+
+// ------------------------------------------------------------- loop
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(.05, (now-last)/1000); last = now;
+  if (running && !paused && !dead) update(dt);
+  draw(dt);
+  requestAnimationFrame(loop);
+}
+function update(dt){
+  t += dt;
+  bpm += (bpmTarget - bpm) * Math.min(1, dt*4);
+  topBpm = Math.max(topBpm, bpm);
+  const sp = speed();
+  dist += sp*dt/40;
+  score += sp*dt/40 * (bpm/120);
+  // beat
+  beatT += dt; const beatLen = 60/bpm;
+  if (beatT >= beatLen){ beatT -= beatLen; beatN++; music.beat(beatN); }
+  // player
+  const p = player;
+  p.vy += 2100*dt; p.y += p.vy*dt;
+  if (p.y >= GROUND){ p.y = GROUND; p.vy = 0; if (!p.onGround) sfx.land(); p.onGround = true; }
+  if (p.duckT < 90){ p.duckT -= dt; if (p.duckT <= 0) p.duck = false; }
+  p.run += dt * sp / 30;
+  if (p.stompT > 0) p.stompT -= dt;
+  // world
+  nextSpawn -= dt; if (nextSpawn <= 0) spawn();
+  obstacles.forEach(o => o.x -= sp*dt); picks.forEach(o => o.x -= sp*dt); letters.forEach(o => o.x -= sp*dt);
+  obstacles = obstacles.filter(o => o.x > -200 && !o.dead); picks = picks.filter(o => o.x > -50 && !o.got); letters = letters.filter(o => o.x > -50 && !o.got);
+  particles.forEach(q => { q.x += q.vx*dt; q.y += q.vy*dt; q.vy += 1200*dt; q.life -= dt*1.4; }); particles = particles.filter(q => q.life > 0);
+  // collisions
+  const ph = p.duck ? 38 : 78, pw = 34;
+  const box = {l: p.x - pw/2, r: p.x + pw/2, t: p.y - ph, b: p.y};
+  for (const o of obstacles){
+    const ob = {l:o.x, r:o.x+o.w, t:o.y-o.h, b:o.y};
+    if (box.r > ob.l+6 && box.l < ob.r-6 && box.b > ob.t+4 && box.t < ob.b-2) return die(o);
+  }
+  for (const c of picks){ if (Math.abs(c.x - p.x) < 28 && Math.abs(c.y - (p.y-ph/2)) < 40){ c.got = true; score += 25; sfx.pick(); } }
+  for (const L of letters){ if (Math.abs(L.x - p.x) < 34 && Math.abs(L.y - (p.y-ph/2)) < 50){ L.got = true; letterGot.add(L.l); store.set('sr.letters', [...letterGot]); paintLetters(); sfx.letter();
+      flashMsg(letterGot.size === 4 ? 'T…O…N…E. You’ve collected a word. Keep it somewhere safe.' : `You found a letter: ${L.l}. Odd.`); } }
+  $('dist').textContent = Math.floor(dist)+'m';
+  $('bpm').textContent = Math.round(bpm);
+  if (document.activeElement !== $('tempoR')) $('tempoR').value = Math.round(bpmTarget);
+}
+function die(o){
+  dead = true; running = false; shake = 18; sfx.crash(); music.stop();
+  const d = Math.floor(dist), s = Math.floor(score);
+  if (s > best){ best = s; store.set('sr.best', best); $('best').textContent = best; }
+  $('overTitle').textContent = d < 100 ? 'Not even out of the car park' : d < 600 ? 'Ouch' : d < 1500 ? 'So close to the venue' : 'Legend of the road';
+  $('overEmoji').textContent = o.k === 'mist' ? '💋' : o.k === 'drink' ? '🍺' : o.k === 'amp' ? '🔊' : o.k === 'rig' ? '💡' : '🔌';
+  $('overText').textContent = pick(o.death) + (d >= 2000 ? ' You made it to the venue, mind. Fashionably late.' : '');
+  $('sDist').textContent = d; $('sScore').textContent = s; $('sBpm').textContent = Math.round(topBpm);
+  $('overWord').hidden = letterGot.size !== 4; $('overWord').textContent = 'You’re carrying four letters. They spell something. Hang on to it.';
+  setTimeout(() => $('over').hidden = false, 650);
+}
+
+// ------------------------------------------------------------- drawing
+function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+const hills = Array.from({length:12}, (_,i) => ({x:i*120, h:rand(40,110)}));
+const houses = Array.from({length:10}, (_,i) => ({x:i*170+rand(0,40), w:rand(70,120), h:rand(70,140), lit:Math.random()}));
+let scroll = 0;
+function draw(dt){
+  const sp = running && !paused && !dead ? speed() : (dead ? 0 : 60);
+  scroll += sp*dt;
+  g.save();
+  if (shake > 0){ g.translate(rand(-shake,shake), rand(-shake,shake)); shake *= .88; if (shake < .5) shake = 0; }
+  // sky
+  const sky = g.createLinearGradient(0,0,0,VH); sky.addColorStop(0,'#0b1030'); sky.addColorStop(1,'#2b2f6a'); g.fillStyle = sky; g.fillRect(-20,-20,VW+40,VH+40);
+  g.fillStyle = '#fff6d6'; g.beginPath(); g.arc(820,70,28,0,7); g.fill(); g.fillStyle='#0b1030'; g.beginPath(); g.arc(808,62,24,0,7); g.fill();
+  // stage lights sweeping on the beat
+  const pulse = running ? Math.max(0, 1 - beatT/(60/bpm)*2.5) : 0;
+  for (let i=0;i<3;i++){ const a = Math.sin(t*0.9 + i*2)*0.5; g.save(); g.translate(250+i*260, 0); g.rotate(a); const lg = g.createLinearGradient(0,0,0,360);
+    lg.addColorStop(0, `rgba(${['232,180,74','210,55,63','86,212,139'][i]},${.10+pulse*.18})`); lg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = lg; g.beginPath(); g.moveTo(-8,0); g.lineTo(8,0); g.lineTo(90,360); g.lineTo(-90,360); g.closePath(); g.fill(); g.restore(); }
+  // far hills
+  g.fillStyle = '#1a1f4a';
+  hills.forEach(h => { let x = ((h.x - scroll*.15) % 1440 + 1440) % 1440 - 120; g.beginPath(); g.ellipse(x, GROUND-10, 110, h.h, 0, Math.PI, 0); g.fill(); });
+  // houses with lit windows
+  houses.forEach(hs => { let x = ((hs.x - scroll*.4) % 1700 + 1700) % 1700 - 150; g.fillStyle = '#121633'; g.fillRect(x, GROUND-hs.h, hs.w, hs.h);
+    g.beginPath(); g.moveTo(x-6, GROUND-hs.h); g.lineTo(x+hs.w/2, GROUND-hs.h-34); g.lineTo(x+hs.w+6, GROUND-hs.h); g.fill();
+    g.fillStyle='#fff'; g.fillRect(x-6, GROUND-hs.h-4, hs.w+12, 5);
+    for (let wy=GROUND-hs.h+16; wy<GROUND-20; wy+=28) for (let wx=x+12; wx<x+hs.w-18; wx+=26){ g.fillStyle = (Math.sin(wx*13+wy*7+hs.lit*9)>-.2) ? '#ffd27a' : '#2a2f5a'; g.fillRect(wx,wy,12,14); }
+    // fairy lights
+    for (let k=0;k<hs.w;k+=10){ g.fillStyle = ['#ff5d5d','#56d48b','#e8b44a','#6fb3ff'][(k/10+Math.floor(t*4))%4|0]; g.beginPath(); g.arc(x+k, GROUND-hs.h+2+Math.sin(k)*2, 2.2, 0, 7); g.fill(); } });
+  // road
+  g.fillStyle = '#e9eef8'; g.fillRect(-20, GROUND, VW+40, VH-GROUND+20);
+  g.fillStyle = '#c9d2e6'; for (let x = -((scroll) % 60); x < VW; x += 60) g.fillRect(x, GROUND+30, 30, 4);
+  // picks
+  picks.forEach(c => { g.save(); g.translate(c.x, c.y + Math.sin(t*5+c.x)*4); g.fillStyle = '#e8b44a'; g.beginPath(); g.moveTo(-10,-11); g.quadraticCurveTo(0,-16,10,-11); g.quadraticCurveTo(10,2,0,13); g.quadraticCurveTo(-10,2,-10,-11); g.fill(); g.restore(); });
+  // letters
+  letters.forEach(L => { g.save(); g.translate(L.x, L.y + Math.sin(t*3)*6); g.shadowColor = '#e8b44a'; g.shadowBlur = 20; g.fillStyle = '#fff6d6'; rr(-20,-24,40,48,8); g.fill(); g.shadowBlur = 0;
+    g.fillStyle = '#c0262f'; g.font = '900 32px Fraunces, serif'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(L.l, 0, 2); g.restore(); });
+  // obstacles
+  obstacles.forEach(o => drawObstacle(o));
+  // player
+  if (player) drawPlayer();
+  // particles
+  particles.forEach(q => { g.globalAlpha = Math.max(0,q.life); g.fillStyle = q.c; g.fillRect(q.x, q.y, 6, 6); }); g.globalAlpha = 1;
+  // snow
+  g.fillStyle = 'rgba(255,255,255,.85)';
+  flakes.forEach(f => { f.y += f.s*dt; f.x -= (sp*.25 + 10)*dt; f.d += dt; if (f.y > VH) { f.y = -4; f.x = rand(0,VW); } if (f.x < -5) f.x = VW+5; g.beginPath(); g.arc(f.x + Math.sin(f.d)*6, f.y, f.r, 0, 7); g.fill(); });
+  // stomps + tempo meter
+  if (running || dead){
+    g.fillStyle = 'rgba(0,0,0,.45)'; rr(14, 14, 190, 54, 10); g.fill();
+    g.fillStyle = '#f1e8d6'; g.font = '700 13px "Space Grotesk", sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText('STOMPS', 26, 34); for (let i=0;i<3;i++){ g.fillStyle = i < stomps ? '#d2373f' : 'rgba(255,255,255,.15)'; g.beginPath(); g.arc(98 + i*22, 30, 7, 0, 7); g.fill(); }
+    g.fillStyle = '#f1e8d6'; g.fillText('TEMPO', 26, 58); g.fillStyle = 'rgba(255,255,255,.15)'; rr(84, 49, 106, 10, 5); g.fill();
+    g.fillStyle = '#e8b44a'; rr(84, 49, Math.max(10, 106*(bpm-80)/120), 10, 5); g.fill();
+  }
+  g.restore();
+}
+function drawObstacle(o){
+  const x = o.x, y = o.y;
+  if (o.k === 'cable'){
+    g.strokeStyle = '#111'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y-4);
+    for (let i=0;i<=o.w;i+=10) g.lineTo(x+i, y-4-Math.abs(Math.sin(i*.25))*16); g.stroke();
+    g.strokeStyle = '#d2373f'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#bbb'; g.fillRect(x-6, y-10, 10, 8); g.fillRect(x+o.w-4, y-10, 10, 8);
+  } else if (o.k === 'drink'){
+    g.fillStyle = 'rgba(232,180,74,.75)'; g.beginPath(); g.ellipse(x+o.w/2, y-3, o.w/2+6, 7, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.save(); g.translate(x+o.w-4, y-10); g.rotate(1.4); g.fillRect(-7,-12,14,22); g.restore();
+  } else if (o.k === 'rig'){
+    g.strokeStyle = '#9aa0b8'; g.lineWidth = 3; g.beginPath(); g.moveTo(x+10, 0); g.lineTo(x+10, y-o.h); g.moveTo(x+o.w-10, 0); g.lineTo(x+o.w-10, y-o.h); g.stroke();
+    g.fillStyle = '#4a4f68'; g.fillRect(x, y-o.h, o.w, 14);
+    for (let i=0;i<3;i++){ g.fillStyle = '#222'; g.fillRect(x+12+i*36, y-o.h+14, 22, 22); g.fillStyle = ['#ffd27a','#ff5d5d','#6fb3ff'][i]; g.beginPath(); g.arc(x+23+i*36, y-o.h+38, 8, 0, 7); g.fill(); }
+  } else if (o.k === 'mist'){
+    g.strokeStyle = '#ddd'; g.lineWidth = 2; g.beginPath(); g.moveTo(x+o.w/2, 0); g.lineTo(x+o.w/2, y-o.h); g.stroke();
+    g.fillStyle = '#3b9b4c'; for (let i=0;i<5;i++){ g.save(); g.translate(x+o.w/2, y-o.h+14); g.rotate(i*1.25); g.beginPath(); g.ellipse(0, 14, 9, 18, 0, 0, 7); g.fill(); g.restore(); }
+    g.fillStyle = '#fff'; [[-6,6],[6,8],[0,16]].forEach(([dx,dy]) => { g.beginPath(); g.arc(x+o.w/2+dx, y-o.h+14+dy, 5, 0, 7); g.fill(); });
+    g.fillStyle = '#d2373f'; rr(x+o.w/2-14, y-o.h, 28, 10, 4); g.fill();
+  } else if (o.k === 'amp'){
+    for (let k=0;k<2;k++){ const yy = y - (k+1)*60; g.fillStyle = '#2b2622'; rr(x, yy, o.w, 58, 4); g.fill(); g.fillStyle = '#3a332c'; g.fillRect(x+6, yy+8, o.w-12, 44);
+      g.strokeStyle = '#1a1714'; g.lineWidth = 1; for (let i=0;i<o.w-12;i+=6){ g.beginPath(); g.moveTo(x+6+i, yy+8); g.lineTo(x+6+i, yy+52); g.stroke(); } }
+    g.fillStyle = '#e9d9b5'; g.fillRect(x+4, y-118, o.w-8, 8);
+  }
+}
+function drawPlayer(){
+  const p = player, x = p.x, y = p.y;
+  const ducking = p.duck;
+  const leg = Math.sin(p.run) * (p.onGround ? 1 : .3);
+  g.save(); g.translate(x, y);
+  if (ducking) g.scale(1.15, .55);
+  // legs
+  g.strokeStyle = '#1b1a2e'; g.lineWidth = 8; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-4, -34); g.lineTo(-4 + leg*14, -2); g.moveTo(4, -34); g.lineTo(4 - leg*14, -2); g.stroke();
+  // body
+  g.fillStyle = '#c0262f'; rr(-16, -72, 32, 42, 9); g.fill();
+  g.fillStyle = '#fff'; g.fillRect(-16, -36, 32, 6);
+  // guitar slung across
+  g.save(); g.translate(0, -46); g.rotate(-.5 + Math.sin(p.run*.5)*.05);
+  g.fillStyle = '#6b4423'; g.fillRect(4, -3, 44, 6); g.fillStyle = '#2a2a2a'; g.fillRect(46, -5, 10, 10);
+  g.fillStyle = '#e8b44a'; g.beginPath(); g.ellipse(-6, 0, 16, 12, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(-20, 0, 12, 10, 0, 0, 7); g.fill();
+  g.fillStyle = '#111'; g.beginPath(); g.arc(-8, 0, 3.5, 0, 7); g.fill(); g.restore();
+  // head
+  g.fillStyle = '#f5c99b'; g.beginPath(); g.arc(0, -86, 15, 0, 7); g.fill();
+  g.fillStyle = '#1b1a2e'; g.beginPath(); g.arc(5, -88, 2.2, 0, 7); g.fill();
+  // santa hat, flapping
+  g.fillStyle = '#d2373f'; g.beginPath(); g.moveTo(-15, -94); g.quadraticCurveTo(-4, -124, -30 - Math.sin(p.run)*4, -112); g.lineTo(15, -94); g.closePath(); g.fill();
+  g.fillStyle = '#fff'; rr(-17, -99, 34, 8, 4); g.fill(); g.beginPath(); g.arc(-31 - Math.sin(p.run)*4, -112, 5, 0, 7); g.fill();
+  if (p.stompT > 0){ g.strokeStyle = `rgba(255,93,93,${p.stompT*2.5})`; g.lineWidth = 6; g.beginPath(); g.arc(0, -10, 40 + (0.35-p.stompT)*500, -1.2, 1.2); g.stroke(); }
+  g.restore();
+}
+
+// ------------------------------------------------------------- audio
+let ac, master;
+function actx(){ if (!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = soundOn ? .7 : 0; master.connect(ac.destination); } if (ac.state==='suspended') ac.resume(); return ac; }
+function noise(dur){ const a=actx(), b=a.createBuffer(1, a.sampleRate*dur, a.sampleRate), d=b.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; const s=a.createBufferSource(); s.buffer=b; return s; }
+function tone(type, f0, f1, dur, vol, when=0){ const a=actx(), t0=a.currentTime+when, o=a.createOscillator(), gn=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t0); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t0+dur);
+  gn.gain.setValueAtTime(vol,t0); gn.gain.exponentialRampToValueAtTime(.0001,t0+dur); o.connect(gn).connect(master); o.start(t0); o.stop(t0+dur+.02); }
+const sfx = {
+  jump(){ if(soundOn) tone('square', 300, 700, .12, .08); },
+  land(){ if(soundOn) tone('sine', 120, 60, .08, .12); },
+  pick(){ if(soundOn){ tone('triangle', 1320, 0, .08, .1); tone('triangle', 1760, 0, .1, .08, .05); } },
+  letter(){ if(soundOn) [0,.08,.16,.24].forEach((w,i) => tone('triangle', [660,880,990,1320][i], 0, .25, .12, w)); },
+  stomp(){ if(!soundOn) return; const a=actx(), t0=a.currentTime; const n=noise(.5), f=a.createBiquadFilter(), sh=a.createWaveShaper(), gn=a.createGain();
+    const c=new Float32Array(256); for(let i=0;i<256;i++){ const x=i/128-1; c[i]=Math.tanh(x*20); } sh.curve=c; f.type='lowpass'; f.frequency.value=900;
+    gn.gain.setValueAtTime(.5,t0); gn.gain.exponentialRampToValueAtTime(.001,t0+.5); n.connect(sh).connect(f).connect(gn).connect(master); n.start(t0); tone('sawtooth', 80, 40, .5, .3); },
+  crash(){ if(!soundOn) return; const a=actx(), t0=a.currentTime, n=noise(.8), f=a.createBiquadFilter(), gn=a.createGain(); f.type='bandpass'; f.frequency.value=500;
+    gn.gain.setValueAtTime(.6,t0); gn.gain.exponentialRampToValueAtTime(.001,t0+.8); n.connect(f).connect(gn).connect(master); n.start(t0); tone('sawtooth', 220, 55, .6, .15); },
+};
+// a little backing track that follows your tempo: kick, snare, hat, bass
+const BASS = [40,40,43,45, 40,40,47,45, 38,38,43,45, 40,47,45,43];
+const music = {
+  on:false,
+  beat(n){ if (!soundOn || !this.on) return; const a=actx(), t0=a.currentTime, half = 30/bpm;
+    // kick on 1 and 3, snare on 2 and 4
+    if (n%2===1){ const o=a.createOscillator(), gn=a.createGain(); o.frequency.setValueAtTime(140,t0); o.frequency.exponentialRampToValueAtTime(45,t0+.15); gn.gain.setValueAtTime(.55,t0); gn.gain.exponentialRampToValueAtTime(.001,t0+.25); o.connect(gn).connect(master); o.start(t0); o.stop(t0+.3); }
+    else { const s=noise(.18), f=a.createBiquadFilter(), gn=a.createGain(); f.type='highpass'; f.frequency.value=1500; gn.gain.setValueAtTime(.22,t0); gn.gain.exponentialRampToValueAtTime(.001,t0+.18); s.connect(f).connect(gn).connect(master); s.start(t0); }
+    [0, half].forEach(w => { const s=noise(.05), f=a.createBiquadFilter(), gn=a.createGain(); f.type='highpass'; f.frequency.value=7000; gn.gain.setValueAtTime(.06,t0+w); gn.gain.exponentialRampToValueAtTime(.001,t0+w+.05); s.connect(f).connect(gn).connect(master); s.start(t0+w); });
+    // bass, eighth notes
+    const m = BASS[n % BASS.length];
+    [0, half].forEach(w => { const o=a.createOscillator(), f=a.createBiquadFilter(), gn=a.createGain(); o.type='sawtooth'; o.frequency.value = 440*Math.pow(2,(m-69)/12);
+      f.type='lowpass'; f.frequency.value = 500 + (bpm-80)*6; gn.gain.setValueAtTime(.14,t0+w); gn.gain.exponentialRampToValueAtTime(.001,t0+w+half*.9);
+      o.connect(f).connect(gn).connect(master); o.start(t0+w); o.stop(t0+w+half); });
+  },
+  start(){ this.on = true; }, stop(){ this.on = false; }
+};
+
+// ------------------------------------------------------------- MIDI
+const ACTIONS = [
+  {id:'jump', label:'Jump', hint:'Switch A'},
+  {id:'duck', label:'Duck', hint:'Switch B'},
+  {id:'stomp', label:'Stomp', hint:'Switch C'},
+  {id:'pause', label:'Pause', hint:'Switch D'},
+  {id:'tempo', label:'Tempo (expression)', hint:'EX-P pedal'},
+];
+let maps = store.get('sr.maps', {}), learning = null, midiOK = false;
+const describe = m => !m ? 'not set' : m.t==='note' ? `Note ${m.n} (ch ${m.ch+1})` : m.t==='cc' ? `CC ${m.n} (ch ${m.ch+1})` : `Program ${m.n} (ch ${m.ch+1})`;
+function renderMaps(){
+  $('maps').innerHTML = ACTIONS.map(a => `<div class="map"><div><div class="what">${a.label}</div><div class="msg">${maps[a.id] ? describe(maps[a.id]) : a.hint + ': not set'}</div></div><button class="btn ${learning===a.id?'learning':''}" data-learn="${a.id}" type="button">${learning===a.id?'Stomp it now':'Learn'}</button></div>`).join('');
+  $('maps').querySelectorAll('[data-learn]').forEach(b => b.addEventListener('click', () => { if (!midiOK){ connect().then(() => { learning = b.dataset.learn; renderMaps(); }); return; } learning = learning===b.dataset.learn ? null : b.dataset.learn; renderMaps(); }));
+}
+renderMaps();
+function parse(data){
+  const st = data[0] & 0xf0, ch = data[0] & 0x0f;
+  if (st === 0x90 && data[2] > 0) return {t:'note', n:data[1], ch, v:data[2], on:true};
+  if (st === 0x80 || (st === 0x90 && data[2] === 0)) return {t:'note', n:data[1], ch, v:0, on:false};
+  if (st === 0xb0) return {t:'cc', n:data[1], ch, v:data[2], on:data[2] >= 64};
+  if (st === 0xc0) return {t:'pc', n:data[1], ch, v:127, on:true};
+  return null;
+}
+const same = (a,b) => a && b && a.t===b.t && a.n===b.n && a.ch===b.ch;
+const ccLast = {};
+function onMidi(e){
+  const m = parse(e.data); if (!m) return;
+  $('mon').textContent = 'Last: ' + describe(m) + (m.t!=='pc' ? ` value ${m.v}` : '');
+  if (learning){
+    if (learning === 'tempo' && m.t !== 'cc') return; // the pedal has to be a CC
+    if (learning !== 'tempo' && !m.on) return;
+    maps[learning] = {t:m.t, n:m.n, ch:m.ch}; store.set('sr.maps', maps); flashMsg(`Learned ${ACTIONS.find(a=>a.id===learning).label}.`); learning = null; renderMaps(); return;
+  }
+  if (same(maps.tempo, m)){ bpmTarget = 80 + (m.v/127)*120; return; }
+  for (const id of ['jump','duck','stomp','pause']){
+    if (!same(maps[id], m)) continue;
+    // CC switches send 127 then 0; only act on the press. PCs and notes act on arrival.
+    if (m.t==='cc'){ const k=m.ch+':'+m.n, prev=ccLast[k]||0; ccLast[k]=m.v; if (!(m.v>=64 && prev<64)) { if (id==='duck' && m.v<64) duck(false); return; } }
+    if (m.t==='note' && !m.on){ if (id==='duck') duck(false); return; }
+    if (id==='jump') { if (!running && !dead) startGame(); else if (dead && !$('over').hidden) startGame(); else jump(); }
+    else if (id==='duck') duck(m.t==='pc' ? undefined : true);
+    else if (id==='stomp') stomp();
+    else if (id==='pause') togglePause();
+  }
+}
+function connect(){
+  if (!navigator.requestMIDIAccess){ $('mon').textContent = 'This browser has no Web MIDI. Try Chrome or Edge.'; return Promise.resolve(); }
+  return navigator.requestMIDIAccess({sysex:false}).then(acc => {
+    const hook = () => { let n=0; acc.inputs.forEach(inp => { inp.onmidimessage = onMidi; n++; }); midiOK = n>0; $('midiState').textContent = n ? `${n} device${n>1?'s':''}` : 'no devices';
+      $('mon').textContent = n ? 'Connected. Stomp something.' : 'MIDI is on, but nothing is plugged in.'; };
+    hook(); acc.onstatechange = hook;
+  }).catch(() => { $('mon').textContent = 'MIDI permission was blocked.'; });
+}
+$('connect').addEventListener('click', connect);
+
+// ------------------------------------------------------------- keyboard + touch
+addEventListener('keydown', e => {
+  if (e.repeat && !['q','e','Q','E'].includes(e.key)) return;
+  if (e.key===' ' || e.key==='ArrowUp' || e.key==='w'){ e.preventDefault(); if (!running && !$('intro').hidden) return; if (!running && dead && !$('over').hidden) startGame(); else jump(); }
+  else if (e.key==='ArrowDown' || e.key==='s'){ e.preventDefault(); duck(true); }
+  else if (e.key==='x' || e.key==='X'){ stomp(); }
+  else if (e.key==='p' || e.key==='P'){ togglePause(); }
+  else if (e.key==='q' || e.key==='Q'){ bpmTarget = Math.max(80, bpmTarget - 10); }
+  else if (e.key==='e' || e.key==='E'){ bpmTarget = Math.min(200, bpmTarget + 10); }
+});
+addEventListener('keyup', e => { if (e.key==='ArrowDown' || e.key==='s') duck(false); });
+if (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window) $('touch').style.display = 'grid';
+$('touch').querySelectorAll('button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); const a=b.dataset.a; if (a==='jump') jump(); else if (a==='duck') duck(true); else stomp(); });
+  b.addEventListener('pointerup', () => { if (b.dataset.a==='duck') duck(false); });
+});
+// swipe on the canvas for phones: up = jump, down = duck, tap = jump
+let sy = null;
+cv.addEventListener('touchstart', e => { sy = e.touches[0].clientY; }, {passive:true});
+cv.addEventListener('touchend', e => { if (sy===null) return; const dy = e.changedTouches[0].clientY - sy; if (dy > 30) duck(); else jump(); sy = null; }, {passive:true});
+
+// ------------------------------------------------------------- flow
+function startGame(){ actx(); $('intro').hidden = true; $('over').hidden = true; reset(); running = true; paused = false; music.start(); last = performance.now(); flashMsg('Go!'); }
+$('startBtn').addEventListener('click', startGame);
+$('again').addEventListener('click', startGame);
+$('pauseBtn').addEventListener('click', togglePause);
+$('tempoR').addEventListener('input', e => { bpmTarget = +e.target.value; });
+const paintMute = () => $('muteBtn').textContent = soundOn ? 'Sound on' : 'Sound off';
+$('muteBtn').addEventListener('click', () => { soundOn = !soundOn; store.set('sr.sound', soundOn); paintMute(); if (master) master.gain.value = soundOn ? .7 : 0; });
+paintMute();
+reset(); requestAnimationFrame(loop);
+// if MIDI was set up before, reconnect quietly (no prompt if permission was already granted)
+if (Object.keys(maps).length && navigator.permissions && navigator.permissions.query){ navigator.permissions.query({name:'midi'}).then(p => { if (p.state==='granted') connect(); }).catch(()=>{}); }
+if (new URLSearchParams(location.search).has('debug')) window.__sr = { get player(){return player;}, get obstacles(){return obstacles;}, get dist(){return dist;}, get bpm(){return bpm;}, set dist(v){dist=v;}, get letters(){return letters;}, onMidi, get dead(){return dead;} };
+})();
+</script>
+</body>
+</html>

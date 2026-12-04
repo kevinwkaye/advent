@@ -22,5 +22,11 @@
     "title": "Signal Path",
     "kind": "Cryptic crossword",
     "path": "days/04/"
+  },
+  {
+    "day": 5,
+    "title": "Stomp Run",
+    "kind": "Footswitch game",
+    "path": "days/05/"
   }
 ]
