@@ -28,5 +28,11 @@
     "title": "Stomp Run",
     "kind": "Footswitch game",
     "path": "days/05/"
+  },
+  {
+    "day": 6,
+    "title": "Bad Santa Kit",
+    "kind": "Sample pack",
+    "path": "days/06/"
   }
 ]

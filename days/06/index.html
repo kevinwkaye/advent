@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bad Santa Kit · Day 6</title>
+<meta name="description" content="Sixteen festive drum samples that should never have been recorded. For Ableton, or anything else.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120a10;--panel:#1f1219;--panel2:#2c1a24;--line:#3e2532;--text:#f6e9d8;--muted:#c4a9b4;--gold:#e8b44a;--red:#d2373f;--green:#3fae6a}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#4a1622,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-top:6px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(40px,7vw,76px);margin:2px 0 4px;line-height:.95}
+.tag{color:var(--muted);margin:0;font-size:18px}
+.parental{border:3px solid var(--text);padding:6px 10px;font-weight:700;font-size:12px;line-height:1.1;text-align:center;letter-spacing:.06em;transform:rotate(-3deg)}
+.parental b{display:block;font-size:16px;border-top:2px solid var(--text);border-bottom:2px solid var(--text);margin:3px 0;padding:2px 0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:16px}
+h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:26px;margin:0 0 8px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.pads{display:grid;grid-template-columns:repeat(8,1fr);gap:8px}
+@media (max-width:700px){.pads{grid-template-columns:repeat(4,1fr)}}
+.pad{aspect-ratio:1/1;border-radius:12px;border:none;background:linear-gradient(160deg,var(--c),color-mix(in srgb,var(--c) 55%,#000));color:#fff;font:inherit;font-weight:700;font-size:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:8px;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.25);transition:transform .05s,filter .1s;text-shadow:0 1px 2px #0008}
+.pad .key{font-size:11px;opacity:.75;background:rgba(0,0,0,.3);padding:1px 6px;border-radius:5px}
+.pad.hit{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.4);filter:brightness(1.5)}
+.seqtop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+select,input[type=range]{accent-color:var(--gold)}
+select{font:inherit;background:#120a10;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px}
+label.ctl{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:14px}
+.seqwrap{overflow-x:auto;padding-bottom:6px}
+.seq{display:grid;grid-template-columns:140px repeat(16,minmax(26px,1fr));gap:3px;min-width:640px}
+@media (max-width:600px){.seq{grid-template-columns:88px repeat(16,22px);min-width:0}.seq .name{font-size:10px}.step{height:22px}}
+.seq .name{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;cursor:pointer}
+.seq .name:hover{color:var(--text)}
+.step{height:24px;border-radius:5px;background:#2b1b23;border:none;padding:0;cursor:pointer}
+.step.beat{background:#382430}
+.step.on{background:var(--c)}
+.step.now{outline:2px solid #fff;outline-offset:-2px}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#1b1405;border-radius:14px;padding:14px 18px;font-weight:700;font-size:18px;border:none;text-align:left;cursor:pointer;font-family:inherit}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.dlbtn.alt{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+ol{color:var(--muted);line-height:1.7;padding-left:20px}
+ol b{color:var(--text)}
+.list{columns:2;column-gap:24px;color:var(--muted);font-size:14px;line-height:1.7}
+@media (max-width:600px){.list{columns:1}}
+.list b{color:var(--text)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="hero">
+    <div>
+      <div class="kicker">Day 6 · Sample pack for Ableton</div>
+      <h1>Bad Santa Kit</h1>
+      <p class="tag">Sixteen drum sounds that should never have been recorded.</p>
+    </div>
+    <div class="parental">PARENTAL<b>ADVISORY</b>FESTIVE CONTENT</div>
+  </div>
+
+  <section>
+    <h2>Have a bash</h2>
+    <p class="muted">Tap the pads, or use your keyboard: <b>1 to 8</b> for the top row and <b>Q to I</b> for the bottom row. Every sound was made from scratch out of oscillators and noise. No reindeer were sampled.</p>
+    <div class="pads" id="pads"></div>
+  </section>
+
+  <section>
+    <h2>Sixteen steps of shame</h2>
+    <div class="seqtop">
+      <button class="btn primary" id="play" type="button">▶ Play</button>
+      <select id="preset" aria-label="Pattern">
+        <option value="sleigh">Sleigh Ride Breakbeat</option>
+        <option value="naughty">Naughty List Trap</option>
+        <option value="silent">Silent Night (It Isn't)</option>
+        <option value="disco">Office Party Disco</option>
+        <option value="secret">Santa's Favourite</option>
+        <option value="empty">Empty (make your own)</option>
+      </select>
+      <label class="ctl">Tempo <input type="range" id="tempo" min="70" max="180" value="120"> <span id="tempoV">120</span></label>
+      <label class="ctl">Swing <input type="range" id="swing" min="0" max="60" value="0"> <span id="swingV">0%</span></label>
+      <button class="btn" id="export" type="button">Save loop as WAV</button>
+    </div>
+    <div class="seqwrap"><div class="seq" id="seq"></div></div>
+    <p class="muted" style="font-size:13px;margin-bottom:0">Click squares to add hits. Click a sound's name to hear it. Your pattern is saved in this browser.</p>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <div class="dl">
+      <a class="dlbtn" href="Bad-Santa-Kit.zip" download>Bad Santa Kit<small>16 WAVs · 44.1 kHz · 1 MB</small></a>
+      <button class="dlbtn alt" id="export2" type="button">This loop<small>The pattern above, as a 2-bar WAV</small></button>
+    </div>
+    <ol>
+      <li><b>Unzip</b> the kit somewhere sensible. Or on your desktop, like everyone actually does.</li>
+      <li>In Ableton, drop an <b>empty Drum Rack</b> on a MIDI track.</li>
+      <li><b>Select all 16 WAVs and drag them onto the Drum Rack</b> together. Live spreads them across the pads in order, from C1 upwards.</li>
+      <li>Save it as a preset, so you can inflict it on future projects.</li>
+    </ol>
+    <div class="list" id="list"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const KIT = [
+  ['01 Chimney Kick','Deep, round, slightly sooty.','#b3262e'],
+  ['02 Coal Lump Kick','Short, hard, and on the naughty list.','#8e1b22'],
+  ['03 Cracker Snare','A Christmas cracker going off over a tight snare.','#d65a1f'],
+  ['04 Wet Sprout Snare','Soggy. Nobody asked for it. Like sprouts.','#4c8a3a'],
+  ['05 Tinsel Hat','Closed hi-hat. Shiny, cheap, everywhere.','#c9a227'],
+  ['06 Tinsel Hat Open','Open hi-hat. Even more tinsel.','#e8b44a'],
+  ['07 Sleigh Bells','A fistful of tiny bells. Mandatory by law in December.','#d9c27a'],
+  ['08 Reindeer Hoof','Woody clop. Use on the roof.','#8a5a3b'],
+  ['09 Bauble Clink','A glass bauble being tapped. Don’t drop it.','#5aa7d6'],
+  ['10 Church Bell','One enormous bell. Four seconds of tail.','#7b6cd6'],
+  ['11 Sprout Tom Low','A low tom, round as a sprout.','#2f7a4d'],
+  ['12 Mince Pie Tom High','A high tom. Crumbly.','#b07a3e'],
+  ['13 Grinch Clap','Four hands, slightly out of time, none of them happy.','#3fae6a'],
+  ['14 Snowball Snap','A snap with a crunch.','#a9c4d8'],
+  ['15 Santa Sub Boom','An 808-ish sub that goes on far too long. Like the Queen’s speech. Sorry, the King’s.','#6a1a2a'],
+  ['16 Ho Ho Hit','A synthesised "HO". Not a real Santa. Real Santas are expensive.','#c0262f'],
+];
+const KEYS = ['1','2','3','4','5','6','7','8','q','w','e','r','t','y','u','i'];
+
+// --------------------------------------------------------------- audio
+let ac, master, buffers = [];
+function actx(){ if (!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .8; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -6; lim.ratio.value = 12; master.connect(lim).connect(ac.destination); load(); } if (ac.state==='suspended') ac.resume(); return ac; }
+let loading = null;
+function load(){ if (loading) return loading; loading = Promise.all(KIT.map(([n],i) => fetch('kit/'+encodeURIComponent(n)+'.wav').then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>buffers[i]=buf))); return loading; }
+function hit(i, when, ctx, dest){ const c = ctx || actx(); const b = buffers[i]; if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.connect(dest || master); s.start(when || 0);
+  if (!ctx){ const el = document.querySelector(`.pad[data-i="${i}"]`); if (el){ const delay = Math.max(0, ((when||c.currentTime) - c.currentTime)*1000); setTimeout(() => { el.classList.add('hit'); setTimeout(()=>el.classList.remove('hit'), 90); }, delay); } } }
+
+// --------------------------------------------------------------- pads
+$('pads').innerHTML = KIT.map(([n,,c],i) => `<button class="pad" data-i="${i}" style="--c:${c}" type="button"><span class="key">${KEYS[i].toUpperCase()}</span><span>${n.slice(3)}</span></button>`).join('');
+document.querySelectorAll('.pad').forEach(p => p.addEventListener('pointerdown', e => { e.preventDefault(); actx(); load().then(() => hit(+p.dataset.i)); }));
+addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (e.target.tagName==='SELECT'||e.target.tagName==='INPUT') return;
+  const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0){ actx(); load().then(() => hit(i)); } else if (e.key===' '){ e.preventDefault(); toggle(); } });
+$('list').innerHTML = KIT.map(([n,d]) => `<div><b>${n}</b>: ${d}</div>`).join('');
+
+// --------------------------------------------------------------- patterns
+const P = (rows) => { const g = KIT.map(() => Array(16).fill(0)); for (const [r, s] of Object.entries(rows)) s.split('').forEach((ch,i) => { if (ch!=='.') g[+r][i] = 1; }); return g; };
+const PRESETS = {
+  sleigh:  {bpm:126, swing:20, g:P({0:'x.....x...x.....', 2:'....x.......x...', 4:'x.x.x.x.x.x.x.x.', 6:'..x.......x....x', 7:'.x.x.x.x.x.x.x.x', 9:'...............x', 14:'.......x........'})},
+  naughty: {bpm:140, swing:0,  g:P({1:'x......x..x.....', 12:'....x.......x...', 4:'x.xxx.x.xxx.x.xx', 14:'x......x..x.....', 15:'...............x', 6:'......x.........'})},
+  silent:  {bpm:78,  swing:30, g:P({0:'x.........x.....', 3:'....x.......x...', 8:'x.....x.....x...', 9:'..x.......x.....', 6:'x...x...x...x...', 7:'........x.......'})},
+  disco:   {bpm:118, swing:0,  g:P({0:'x...x...x...x...', 12:'....x.......x...', 5:'..x...x...x...x.', 4:'x.x.x.x.x.x.x.x.', 6:'.x.x.x.x.x.x.x.x', 15:'x...............', 10:'..............xx', 11:'............xx..'})},
+  secret:  {bpm:100, swing:0,  g:P({
+            0:'x...x..xx...xxx.',
+            1:'x...x.x..x.x....',
+            2:'x.x.x.xxxx..xx..',
+            3:'x.x.x.x..x....x.',
+            4:'.x.x..x..x.xxx..'})},
+  empty:   {bpm:120, swing:0,  g:P({})},
+};
+let st = store.get('bsk.state', null);
+let grid = st && st.grid && st.grid.length===16 ? st.grid : PRESETS.sleigh.g.map(r=>r.slice());
+let bpm = st ? st.bpm : 126, swing = st ? st.swing : 20;
+if (st && st.preset) $('preset').value = st.preset;
+function save(){ store.set('bsk.state', {grid, bpm, swing, preset:$('preset').value}); }
+function renderSeq(){
+  const s = $('seq'); s.innerHTML = '';
+  KIT.forEach(([n,,c],r) => {
+    const nm = document.createElement('div'); nm.className='name'; nm.textContent = n.slice(3); nm.title = 'Hear it'; nm.addEventListener('click', () => { actx(); load().then(()=>hit(r)); }); s.appendChild(nm);
+    for (let i=0;i<16;i++){ const b = document.createElement('button'); b.type='button'; b.className = 'step' + (i%4===0?' beat':'') + (grid[r][i]?' on':''); b.style.setProperty('--c', c); b.id = `s${r}_${i}`;
+      b.setAttribute('aria-label', `${n.slice(3)} step ${i+1}`);
+      b.addEventListener('click', () => { grid[r][i] ^= 1; b.classList.toggle('on', !!grid[r][i]); if (grid[r][i]){ actx(); load().then(()=>hit(r)); } save(); }); s.appendChild(b); }
+  });
+}
+function paintCtl(){ $('tempo').value = bpm; $('tempoV').textContent = bpm; $('swing').value = swing; $('swingV').textContent = swing+'%'; }
+$('preset').addEventListener('change', e => { const p = PRESETS[e.target.value]; grid = p.g.map(r=>r.slice()); bpm = p.bpm; swing = p.swing; paintCtl(); renderSeq(); save(); });
+$('tempo').addEventListener('input', e => { bpm = +e.target.value; paintCtl(); save(); });
+$('swing').addEventListener('input', e => { swing = +e.target.value; paintCtl(); save(); });
+
+// --------------------------------------------------------------- transport
+let playing = false, step = 0, nextT = 0, timer = null, lastShown = -1;
+const stepTime = (i) => { const s = 60/bpm/4; return (i%2===1) ? s*(1+swing/100*.66) : s*(1-swing/100*.66); };
+function schedule(){
+  const c = actx();
+  while (nextT < c.currentTime + .12){
+    for (let r=0;r<16;r++) if (grid[r][step]) hit(r, nextT);
+    const s = step, when = nextT; setTimeout(() => showStep(s), Math.max(0,(when - c.currentTime)*1000));
+    nextT += stepTime(step); step = (step+1) % 16;
+  }
+}
+function showStep(s){ if (!playing) return; if (lastShown>=0) for (let r=0;r<16;r++) $(`s${r}_${lastShown}`).classList.remove('now'); for (let r=0;r<16;r++) $(`s${r}_${s}`).classList.add('now'); lastShown = s; }
+function toggle(){
+  actx(); if (playing){ playing = false; clearInterval(timer); if (lastShown>=0) for (let r=0;r<16;r++) $(`s${r}_${lastShown}`).classList.remove('now'); lastShown=-1; $('play').textContent = '▶ Play'; return; }
+  load().then(() => { playing = true; step = 0; nextT = ac.currentTime + .06; timer = setInterval(schedule, 25); schedule(); $('play').textContent = '■ Stop'; });
+}
+$('play').addEventListener('click', toggle);
+
+// --------------------------------------------------------------- export
+function exportLoop(){
+  actx(); load().then(() => {
+    let len = 0; for (let i=0;i<32;i++) len += stepTime(i);
+    const tail = 2.0, sr = 44100; const oc = new OfflineAudioContext(2, Math.ceil((len+tail)*sr), sr);
+    let t = 0; for (let i=0;i<32;i++){ for (let r=0;r<16;r++) if (grid[r][i%16]) hit(r, t, oc, oc.destination); t += stepTime(i); }
+    oc.startRendering().then(buf => {
+      // fold the tail back onto the start so it loops seamlessly
+      const n = Math.ceil(len*sr), out = [0,1].map(ch => { const d = buf.getChannelData(ch), o = new Float32Array(n); for (let i=0;i<d.length;i++) o[i % n] += d[i]; return o; });
+      let peak = 0; out.forEach(o => o.forEach(v => peak = Math.max(peak, Math.abs(v)))); const k = peak > .98 ? .98/peak : 1;
+      const data = new DataView(new ArrayBuffer(44 + n*4)); const w = (o,s) => [...s].forEach((c,i)=>data.setUint8(o+i,c.charCodeAt(0)));
+      w(0,'RIFF'); data.setUint32(4,36+n*4,true); w(8,'WAVE'); w(12,'fmt '); data.setUint32(16,16,true); data.setUint16(20,1,true); data.setUint16(22,2,true); data.setUint32(24,sr,true); data.setUint32(28,sr*4,true); data.setUint16(32,4,true); data.setUint16(34,16,true); w(36,'data'); data.setUint32(40,n*4,true);
+      for (let i=0;i<n;i++) for (let ch=0;ch<2;ch++) data.setInt16(44+(i*2+ch)*2, Math.max(-1,Math.min(1,out[ch][i]*k))*32767, true);
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data],{type:'audio/wav'})); a.download = `Bad Santa Loop ${bpm}bpm.wav`; document.body.appendChild(a); a.click(); a.remove();
+    });
+  });
+}
+$('export').addEventListener('click', exportLoop); $('export2').addEventListener('click', exportLoop);
+
+paintCtl(); renderSeq();
+if (new URLSearchParams(location.search).has('debug')) window.__bsk = { get buffers(){return buffers;}, load:()=>{actx(); return load();} };
+})();
+</script>
+</body>
+</html>
