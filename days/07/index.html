@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snowglobe · Day 7</title>
+<meta name="description" content="A shimmer reverb you can freeze and shake. VST3 for Windows and the Pi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1633;--panel:rgba(0,0,0,.28);--line:rgba(255,255,255,.12);--text:#f3ead8;--muted:#b9c3e0;--gold:#e8b44a;--ice:#9fd3ff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#1d2b5c,#0a1028);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center;margin:14px 0 20px}
+@media (max-width:720px){.hero{grid-template-columns:1fr;text-align:center}#globe{margin:0 auto}}
+#globe{width:300px;height:330px;display:block;cursor:grab;touch-action:none}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(48px,9vw,88px);margin:4px 0 6px;line-height:.9}
+.tag{font-size:20px;color:var(--muted);margin:0}
+.hint{color:var(--muted);font-size:14px;margin-top:10px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:28px;margin:0 0 6px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.demo{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-weight:700;font-size:16px}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.btn.on{background:var(--ice);color:#0e1633;border-color:var(--ice)}
+label.ctl{display:flex;gap:8px;align-items:center;color:var(--muted)}
+input[type=range]{accent-color:var(--ice)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#1b1405;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--ice);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b{color:var(--text)}
+code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:5px;font-size:.92em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="hero">
+    <canvas id="globe" width="600" height="660" aria-label="A snow globe. Drag it to shake it."></canvas>
+    <div>
+      <div class="kicker">Day 7 · VST3 plugin</div>
+      <h1>Snowglobe</h1>
+      <p class="tag">Shake well before use.</p>
+      <p class="hint">Go on, grab the globe and give it a shake.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p>Snowglobe is a big, glittery <b>shimmer reverb</b>. Everything you play floats up an octave and drifts down around you like snow.</p>
+    <p>Hit <b>Freeze</b> and the snow stops dead in mid-air. Whatever was ringing hangs there forever, so you can play over the top of it. Hit <b>Shake</b> and it nudges every setting somewhere new, so you never get the same snowstorm twice.</p>
+    <img class="shot" src="plugin.png" alt="The Snowglobe plugin window">
+  </section>
+
+  <section>
+    <h2>Have a listen</h2>
+    <p class="muted">A rough browser version, so you get the idea. The plugin sounds a lot nicer than this.</p>
+    <div class="demo">
+      <button class="btn gold" id="play" type="button">🎸 Play a little something</button>
+      <button class="btn" id="freeze" type="button">❄ Freeze</button>
+      <button class="btn" id="shake" type="button">🌨 Shake</button>
+    </div>
+    <div class="demo">
+      <label class="ctl">Size <input type="range" id="size" min="0" max="100" value="80"></label>
+      <label class="ctl">Shimmer <input type="range" id="shim" min="0" max="100" value="45"></label>
+      <label class="ctl">Mix <input type="range" id="mix" min="0" max="100" value="55"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-07/Snowglobe-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-07/Snowglobe-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Snowglobe.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan in Ableton.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Put it last in the chain. Snow goes on top of everything.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>SIZE</b><span>From a decent room to a frozen cathedral.</span></div>
+      <div class="knob"><b>DAMPING</b><span>How quickly the top end melts away.</span></div>
+      <div class="knob"><b>SHIMMER</b><span>How much of the octave-up sparkle goes back round. Turn Size and Shimmer all the way up and it never stops glowing. That's on purpose.</span></div>
+      <div class="knob"><b>TONE</b><span>Darker or brighter snow.</span></div>
+      <div class="knob"><b>WIDTH</b><span>Mono snow, or stereo snow all around you.</span></div>
+      <div class="knob"><b>FREEZE</b><span>Holds the tail forever. <b>Any MIDI note or CC (value 64+) toggles it</b>, so put it on a Chocolate Plus switch and stomp to freeze.</span></div>
+      <div class="knob"><b>SHAKE</b><span>Nudges everything at random. You can also drag the globe in the plugin to shake it.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+// ------------------------------------------------------------- the globe
+const cv = $('globe'), g = cv.getContext('2d'); const W = 600, H = 660, R = 260, CX = 300, CY = 290;
+const flakes = Array.from({length:220}, () => ({x:(Math.random()-.5)*1.6*R, y:(Math.random()-.6)*R*1.4, vx:0, vy:0, r:2+Math.random()*4}));
+let frozen = false, dragging = false, lx = 0, ly = 0;
+function shakeFlakes(s){ flakes.forEach(f => { f.vx += (Math.random()-.5)*16*s; f.vy -= Math.random()*20*s; }); }
+function step(){
+  if (!frozen && Math.random() < .5){ const f = flakes[Math.floor(Math.random()*flakes.length)]; if (f.y > R*.6){ f.vy = -6 - Math.random()*8; f.vx = (Math.random()-.5)*4; } }
+  if (!frozen) flakes.forEach(f => { f.vy += .12; f.vx *= .97; f.vy *= .97; f.x += f.vx + (Math.random()-.5)*.6; f.y += f.vy + .25*f.r/4;
+    const d = Math.hypot(f.x, f.y); if (d > R-10){ f.x *= (R-10)/d; f.y *= (R-10)/d; f.vx *= -.4; f.vy *= -.4; } if (f.y > R*.72){ f.y = R*.72; f.vy = 0; f.vx *= .5; } });
+  g.clearRect(0,0,W,H);
+  // base
+  g.fillStyle = '#5a2a14'; g.beginPath(); g.roundRect ? g.roundRect(CX-200, CY+R-50, 400, 120, 18) : g.rect(CX-200, CY+R-50, 400, 120); g.fill();
+  g.fillStyle = '#e8b44a'; g.font = '700 22px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.fillText('MADE IN LAPLAND', CX, CY+R+40);
+  // dome
+  const grd = g.createRadialGradient(CX-60, CY-80, 20, CX, CY, R); grd.addColorStop(0, 'rgba(180,220,255,.35)'); grd.addColorStop(1, 'rgba(120,170,255,.08)');
+  g.fillStyle = grd; g.beginPath(); g.arc(CX, CY, R, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(CX, CY, R, 0, 7); g.clip();
+  // ground, cabin, tree
+  g.fillStyle = '#fff'; g.beginPath(); g.ellipse(CX, CY+R*.8, R*.95, 50, 0, 0, 7); g.fill();
+  g.fillStyle = '#2f7a4d'; g.beginPath(); g.moveTo(CX+70, CY+R*.75-150); g.lineTo(CX+20, CY+R*.75); g.lineTo(CX+120, CY+R*.75); g.fill();
+  g.fillStyle = '#7a3b1e'; g.fillRect(CX-110, CY+R*.75-70, 110, 70);
+  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(CX-125, CY+R*.75-70); g.lineTo(CX-55, CY+R*.75-125); g.lineTo(CX+15, CY+R*.75-70); g.fill();
+  g.fillStyle = frozen ? '#9fd3ff' : '#ffd27a'; g.fillRect(CX-85, CY+R*.75-50, 26, 22);
+  g.fillStyle = '#fff'; flakes.forEach(f => { g.beginPath(); g.arc(CX+f.x, CY+f.y, f.r, 0, 7); g.fill(); });
+  if (frozen){ g.fillStyle = 'rgba(159,211,255,.18)'; g.fillRect(0,0,W,H); }
+  g.restore();
+  g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 5; g.beginPath(); g.arc(CX, CY, R, 0, 7); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 4; g.beginPath(); g.ellipse(CX-120, CY-170, 50, 22, -.5, 0, 7); g.stroke();
+  requestAnimationFrame(step);
+}
+step();
+const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)/r.width*W, (e.clientY-r.top)/r.height*H]; };
+cv.addEventListener('pointerdown', e => { dragging = true; [lx, ly] = pos(e); cv.setPointerCapture(e.pointerId); cv.style.cursor='grabbing'; });
+cv.addEventListener('pointermove', e => { if (!dragging) return; const [x,y] = pos(e); const d = Math.hypot(x-lx, y-ly); lx = x; ly = y; shakeFlakes(Math.min(1, d/40)); if (d > 30 && Math.random() < .08) shakeParams(); });
+cv.addEventListener('pointerup', () => { dragging = false; cv.style.cursor='grab'; });
+
+// ------------------------------------------------------------- audio demo
+let ac, dryG, wetG, conv, shimG, pad = null, irSize = -1;
+function actx(){ if (!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.ratio.value = 10; lim.connect(ac.destination);
+  dryG = ac.createGain(); wetG = ac.createGain(); shimG = ac.createGain(); conv = ac.createConvolver(); conv.connect(wetG).connect(lim); dryG.connect(lim); shimG.connect(conv); applyParams(); }
+  if (ac.state==='suspended') ac.resume(); return ac; }
+function makeIR(secs){ const sr = ac.sampleRate, n = Math.floor(sr*secs), b = ac.createBuffer(2, n, sr);
+  for (let ch=0; ch<2; ch++){ const d = b.getChannelData(ch); let lp = 0; for (let i=0;i<n;i++){ lp += .35*((Math.random()*2-1) - lp); d[i] = lp*Math.pow(1-i/n, 2.2); } } return b; }
+function applyParams(){ if (!ac) return; const size = +$('size').value/100, mix = +$('mix').value/100;
+  const secs = 1.5 + size*6.5; if (Math.abs(secs - irSize) > .4){ conv.buffer = makeIR(secs); irSize = secs; }
+  dryG.gain.value = 1 - mix*.6; wetG.gain.value = mix*1.6; shimG.gain.value = (+$('shim').value/100) * .9; }
+['size','shim','mix'].forEach(id => $(id).addEventListener('input', applyParams));
+function pluck(midi, t, gain){ const sr = ac.sampleRate, f = 440*Math.pow(2,(midi-69)/12), P = Math.max(2, Math.round(sr/f)), n = Math.floor(sr*1.6), b = ac.createBuffer(1, n, sr), y = b.getChannelData(0); let l = 0;
+  for (let i=0;i<P;i++){ const x = Math.random()*2-1; l = l*.5 + x*.5; y[i] = l; } for (let i=P;i<n;i++) y[i] = .996*.5*(y[i-P]+y[i-P+1]);
+  const s = ac.createBufferSource(); s.buffer = b; const gg = ac.createGain(); gg.gain.value = gain; s.connect(gg); gg.connect(dryG); gg.connect(conv); s.start(t); }
+function sparkle(midi, t){ // the "shimmer": soft octave and twelfth swells into the reverb
+  [12, 19].forEach((iv, k) => { const o = ac.createOscillator(), gg = ac.createGain(); o.type = 'sine'; o.frequency.value = 440*Math.pow(2,(midi+iv-69)/12);
+    gg.gain.setValueAtTime(0, t); gg.gain.linearRampToValueAtTime(k ? .05 : .09, t+.35); gg.gain.exponentialRampToValueAtTime(.0001, t+2.4); o.connect(gg).connect(shimG); o.start(t); o.stop(t+2.5); }); }
+let lastChord = [52,59,64,67];
+function play(){ actx(); applyParams(); const t0 = ac.currentTime + .05;
+  const notes = [[52,0],[59,.3],[64,.6],[67,.9],[71,1.2],[66,1.8],[64,2.1],[59,2.4]];
+  notes.forEach(([m, dt]) => { pluck(m, t0+dt, .5); sparkle(m, t0+dt); });
+  [52,59,64,67,71].forEach((m,i) => { pluck(m-12+12, t0+3.0+i*.02, .32); sparkle(m, t0+3.0); }); lastChord = [52,59,64,67,71]; }
+function setFreeze(on){ actx(); frozen = on; $('freeze').classList.toggle('on', on); $('freeze').textContent = on ? '❄ Frozen' : '❄ Freeze';
+  if (on){ pad = ac.createGain(); pad.gain.setValueAtTime(0, ac.currentTime); pad.gain.linearRampToValueAtTime(.06, ac.currentTime+.6); pad.connect(conv); pad.connect(wetG);
+    pad._osc = lastChord.flatMap(m => [0,12].map(iv => { const o = ac.createOscillator(); o.type='triangle'; o.frequency.value = 440*Math.pow(2,(m+iv-69)/12); const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .2+Math.random()*.3; lg.gain.value = 2; l.connect(lg).connect(o.detune); l.start(); o.connect(pad); o.start(); return [o,l]; })).flat(); }
+  else if (pad){ const p = pad; p.gain.cancelScheduledValues(ac.currentTime); p.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(() => { p._osc.forEach(o => { try{o.stop();}catch{} }); p.disconnect(); }, 2500); pad = null; } }
+function shakeParams(){ ['size','shim','mix'].forEach(id => { const el = $(id); el.value = Math.max(id==='size'?40:10, Math.min(100, +el.value + (Math.random()-.5)*50)); }); applyParams(); shakeFlakes(1); }
+$('play').addEventListener('click', play);
+$('freeze').addEventListener('click', () => setFreeze(!frozen));
+$('shake').addEventListener('click', shakeParams);
+})();
+</script>
+</body>
+</html>
