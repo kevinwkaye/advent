@@ -1,0 +1,16 @@
+name: Day 7 · Snowglobe
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/snowglobe/**", ".github/workflows/day07-snowglobe.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: snowglobe
+      product: Snowglobe
+      tag: day-07
+      title: "Day 7 · Snowglobe"
