@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Load-In · Day 8</title>
+<meta name="description" content="Pack the band's gear into the van. Everything must fit. Nothing ever does.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141019;--panel:#1f1a26;--line:#352c41;--text:#f2e9da;--muted:#b4a9c2;--gold:#e8b44a;--van:#e7e1d4;--floor:#3b3340;--ok:#56d48b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#3a2a4a,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;overscroll-behavior:none}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(32px,5vw,50px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.pill{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap}
+.pill b{color:var(--gold)}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
+.lv{font-weight:700}.quip{color:var(--muted)}
+.dots{margin-left:auto;display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line);border:none;padding:0;cursor:pointer}
+.dot.done{background:var(--gold)}.dot.cur{outline:2px solid var(--text);outline-offset:2px}.dot:disabled{cursor:default}
+.stage{position:relative;user-select:none;-webkit-user-select:none;touch-action:none}
+.vanwrap{display:flex;justify-content:center;padding:10px 0 6px}
+.van{position:relative;background:var(--van);border-radius:18px 46px 14px 14px;padding:16px 70px 34px 16px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.van::before{content:"";position:absolute;right:10px;top:16px;width:46px;height:44%;background:#9cc6e8;border-radius:6px 30px 6px 6px;box-shadow:inset 0 0 0 3px #0003}
+.wheel{position:absolute;bottom:-18px;width:44px;height:44px;border-radius:50%;background:#1a1a1a;border:7px solid #555}
+.plate{position:absolute;right:14px;bottom:8px;background:#f5d33b;color:#111;font:700 12px/1 ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:3px;letter-spacing:.08em;border:1px solid #0006}
+.vanname{position:absolute;left:100px;bottom:7px;font-family:Fraunces,serif;font-weight:900;color:#8e1b22;font-size:14px}
+.grid{position:relative;background:var(--floor);border-radius:6px;box-shadow:inset 0 0 0 3px #0006}
+.grid .cell{position:absolute;border:1px dashed rgba(255,255,255,.08)}
+.tray{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:flex-start;min-height:90px;margin-top:22px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.tray .slot{position:relative}
+.piece{position:absolute;cursor:grab;touch-action:none;transition:transform .12s}
+.piece.drag{cursor:grabbing;z-index:50;transition:none;filter:drop-shadow(0 10px 14px rgba(0,0,0,.6))}
+.piece .b{position:absolute;border-radius:5px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.25)}
+.piece .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:11px;line-height:1.05;color:#fff;text-shadow:0 1px 2px #000;pointer-events:none;padding:2px}
+.piece .lab span{font-size:18px;display:block}
+.piece.bad .b{outline:2px solid #ff5d5d}
+.ghost{position:absolute;pointer-events:none;border-radius:4px;background:rgba(86,212,139,.35)}
+.ghost.no{background:rgba(255,93,93,.3)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:8px 14px;border-radius:10px;font-weight:500}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--gold);color:#1b1405;border-color:var(--gold);font-weight:700}
+.hint{color:var(--muted);font-size:13px}
+.van.go{animation:drive 1.6s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes drive{0%{transform:translateX(0)}10%{transform:translateX(-10px) rotate(-1deg)}100%{transform:translateX(120vw)}}
+.overlay{position:fixed;inset:0;background:rgba(8,6,12,.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:80;padding:16px}
+.overlay[hidden]{display:none}
+.modal{background:linear-gradient(180deg,#2c2338,#1b1622);border:1px solid var(--line);border-radius:18px;max-width:500px;width:100%;padding:22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:32px;margin:6px 0}
+.modal p{color:var(--muted);line-height:1.5}
+.mrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="top">
+    <h1><small>Day 8</small>Load-In</h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill">Moves <b id="moves">0</b></span>
+      <span class="pill">Time <b id="time">0:00</b></span>
+    </div>
+  </div>
+  <div class="bar"><span class="lv" id="lv"></span><span class="quip" id="quip"></span><div class="dots" id="dots"></div></div>
+  <div class="stage" id="stage">
+    <div class="vanwrap"><div class="van" id="van"><div class="grid" id="grid"></div><div class="wheel" style="left:40px"></div><div class="wheel" style="right:60px"></div><div class="vanname">THE BAND</div><div class="plate" id="plate"></div></div></div>
+    <div class="tray" id="tray"></div>
+  </div>
+  <div class="row">
+    <button class="btn" id="reset" type="button">Unload everything</button>
+    <span class="hint">Drag gear into the van. Tap a piece (or press R while dragging, or right-click) to turn it. Every square of the van must be filled.</span>
+  </div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="modal">
+    <div style="font-size:46px">🚐🎸🥁</div>
+    <h2>Load-In</h2>
+    <p>The gig is in two hours, the van is too small, and nobody else is helping. They're "getting coffee".</p>
+    <p>Fit every bit of the band's gear into the van. Every square must be filled, and nothing can hang out of the back doors. Seven vans, getting fuller.</p>
+    <div class="mrow"><button class="btn primary" id="start" type="button">Start loading</button></div>
+  </div>
+</div>
+<div class="overlay" id="win" hidden>
+  <div class="modal">
+    <div style="font-size:46px" id="winEmoji">🚐💨</div>
+    <h2 id="winTitle">Loaded!</h2>
+    <p id="winText"></p>
+    <div class="mrow"><button class="btn primary" id="next" type="button">Next van</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+function rng(seed){ let a=seed>>>0; return () => { a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+// ------------------------------------------------------------ gear
+// shapes as cell lists; names chosen by shape
+const SHAPES = [
+  {c:[[0,0]], n:[['🎛️','Pedal'],['🎤','Mic'],['🍺','Rider'],['🔌','Cable bag']]},
+  {c:[[0,0],[0,1]], n:[['🎸','Gig bag'],['🎹','Keytar'],['📦','Merch']]},
+  {c:[[0,0],[0,1],[0,2]], n:[['🎸','Guitar case'],['🎚️','Mic stands'],['🎻','Bass case']]},
+  {c:[[0,0],[0,1],[1,0],[1,1]], n:[['🥁','Kick drum'],['🔊','2x12 cab'],['🧳','Bassist’s suitcase']]},
+  {c:[[0,0],[0,1],[0,2],[1,0]], n:[['🥁','Drum hardware'],['💡','Lights'],['🪑','Drum throne + bits']]},
+  {c:[[0,0],[0,1],[1,1],[1,2]], n:[['🪢','Cable spaghetti'],['🎄','Stage tree']]},
+  {c:[[0,0],[0,1],[0,2],[1,1]], n:[['🎹','Keyboard stand'],['🎛️','Pedalboard']]},
+  {c:[[0,0],[0,1],[0,2],[0,3]], n:[['🎹','88 keys'],['🪜','Speaker poles']]},
+  {c:[[0,0],[0,1],[1,0],[1,1],[2,0],[2,1]], n:[['🔊','4x12 cab'],['🎚️','Mixing desk']]},
+  {c:[[0,0],[0,1],[0,2],[1,0],[1,2]], n:[['🦌','Inflatable reindeer'],['🛷','Sledge (don’t ask)']]},
+];
+const COLORS = ['#b3262e','#2f7a4d','#3d6fb5','#c48a1f','#7b5cd6','#d65a1f','#1f8a8a','#8a5a3b','#b04a8c','#5a7a2f'];
+const LEVELS = [
+  {w:4,h:3, max:3, name:'Van 1 · The car, really', quip:'It’s a hatchback. You’re a solo act.'},
+  {w:5,h:3, max:4, name:'Van 2 · The duo', quip:'Two people, nine guitars.'},
+  {w:5,h:4, max:4, name:'Van 3 · Borrowed van', quip:'Smells of someone else’s band.'},
+  {w:6,h:4, max:5, name:'Van 4 · Proper tour van', quip:'Has a cassette player. Only plays one tape.'},
+  {w:7,h:4, max:6, name:'Van 5 · The drummer’s brought everything', quip:'He’s brought a gong. Nobody asked for a gong.'},
+  {w:7,h:5, max:6, name:'Van 6 · Christmas gig', quip:'There’s an inflatable reindeer. It’s non-negotiable.'},
+  {w:8,h:5, max:6, name:'Van 7 · The big one', quip:'Festival slot. Third on the bill. Before lunch.', plate:'IN51 DE'},
+];
+const rot = cells => { const r = cells.map(([y,x]) => [x,-y]); const my = Math.min(...r.map(c=>c[0])), mx = Math.min(...r.map(c=>c[1])); return r.map(([y,x]) => [y-my,x-mx]); };
+const norm = cells => { const my = Math.min(...cells.map(c=>c[0])), mx = Math.min(...cells.map(c=>c[1])); return cells.map(([y,x]) => [y-my,x-mx]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]); };
+function variants(cells){ const out=[]; let c=cells; const seen=new Set(); for(let i=0;i<4;i++){ const k=JSON.stringify(norm(c)); if(!seen.has(k)){ seen.add(k); out.push(norm(c)); } c=rot(c); } return out; }
+
+function generate(L, seed){
+  const R = rng(seed);
+  for (let attempt=0; attempt<400; attempt++){
+    const g = Array.from({length:L.h}, () => Array(L.w).fill(-1)); const pieces = [];
+    let ok = true;
+    while (true){
+      let fy=-1, fx=-1; outer: for (let y=0;y<L.h;y++) for (let x=0;x<L.w;x++) if (g[y][x]<0){ fy=y; fx=x; break outer; }
+      if (fy<0) break;
+      const pool = SHAPES.map((s,i)=>i).filter(i => SHAPES[i].c.length <= L.max).sort(() => R()-.5).sort((a,b) => (R()<.7 ? SHAPES[b].c.length-SHAPES[a].c.length : 0));
+      let placed = false;
+      for (const si of pool){
+        for (const v of variants(SHAPES[si].c).sort(()=>R()-.5)){
+          // anchor: the first cell of v (in scan order) goes to (fy,fx)
+          const [ay,ax] = v[0]; const cells = v.map(([y,x]) => [y-ay+fy, x-ax+fx]);
+          if (cells.every(([y,x]) => y>=0&&x>=0&&y<L.h&&x<L.w&&g[y][x]<0)){
+            const id = pieces.length; cells.forEach(([y,x]) => g[y][x]=id); pieces.push({si, cells:norm(v), at:[Math.min(...cells.map(c=>c[0])), Math.min(...cells.map(c=>c[1]))]}); placed = true; break;
+          }
+        }
+        if (placed) break;
+      }
+      if (!placed){ ok = false; break; }
+    }
+    const singles = pieces.filter(p => p.cells.length===1).length;
+    if (ok && singles <= Math.max(1, Math.floor(pieces.length/5)) && pieces.length >= 3) return pieces;
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ state
+let prog = store.get('li.prog', 0), lvl = Math.min(prog, LEVELS.length-1);
+let L, pieces, cell = 48, moves = 0, secs = 0, timer = null, won = false;
+function size(){ const avail = Math.min(innerWidth - 32 - 120, 720); cell = Math.max(30, Math.min(64, Math.floor(avail / L.w))); }
+function load(i){
+  lvl = i; L = LEVELS[i]; won = false; moves = 0; secs = 0; clearInterval(timer); timer = null; $('moves').textContent = 0; $('time').textContent = '0:00';
+  const R = rng(1000 + i*7919);
+  const gen = generate(L, 1000 + i*7919);
+  pieces = gen.map((p, k) => { const S = SHAPES[p.si]; const nm = S.n[Math.floor(R()*S.n.length)];
+    // hand it over in a random orientation
+    let cells = p.cells; const turns = Math.floor(R()*4); for (let t=0;t<turns;t++) cells = norm(rot(cells));
+    return {id:k, cells, emoji:nm[0], name:nm[1], color:COLORS[k % COLORS.length], at:null, sol:{cells:p.cells, at:p.at}}; });
+  pieces.sort(() => R()-.5);
+  $('lv').textContent = L.name; $('quip').textContent = L.quip; $('plate').textContent = L.plate || ['GIG 2NITE','B4ND V4N','L8 4 SND','N0 P4RK','R0AD13','T0UR 26'][i % 6];
+  $('van').classList.remove('go'); dots(); size(); render();
+}
+function dots(){ $('dots').innerHTML = LEVELS.map((_,i) => `<button class="dot ${i<prog?'done':''} ${i===lvl?'cur':''}" data-i="${i}" ${i>prog?'disabled':''} title="${LEVELS[i].name}"></button>`).join('');
+  $('dots').querySelectorAll('.dot').forEach(d => d.addEventListener('click', () => load(+d.dataset.i))); }
+
+// ------------------------------------------------------------ render
+function pieceEl(p){
+  const el = document.createElement('div'); el.className = 'piece'; el.dataset.id = p.id;
+  const h = Math.max(...p.cells.map(c=>c[0]))+1, w = Math.max(...p.cells.map(c=>c[1]))+1;
+  el.style.width = w*cell+'px'; el.style.height = h*cell+'px';
+  p.cells.forEach(([y,x]) => { const b = document.createElement('div'); b.className = 'b'; Object.assign(b.style, {left:x*cell+1+'px', top:y*cell+1+'px', width:cell-2+'px', height:cell-2+'px', background:p.color}); el.appendChild(b); });
+  // label sits on the first cell of the biggest row
+  const [ly,lx] = p.cells[0]; const lab = document.createElement('div'); lab.className = 'lab';
+  Object.assign(lab.style, {left:lx*cell+'px', top:ly*cell+'px', width:(p.cells.filter(c=>c[0]===ly).length)*cell+'px', height:cell+'px', inset:'auto'});
+  lab.innerHTML = `<div><span>${p.emoji}</span>${cell>=44 ? p.name : ''}</div>`; el.title = p.name; el.appendChild(lab);
+  el.addEventListener('pointerdown', e => startDrag(e, p, el));
+  el.addEventListener('contextmenu', e => { e.preventDefault(); turn(p); });
+  return el;
+}
+function render(){
+  const g = $('grid'); g.innerHTML = ''; g.style.width = L.w*cell+'px'; g.style.height = L.h*cell+'px';
+  for (let y=0;y<L.h;y++) for (let x=0;x<L.w;x++){ const c = document.createElement('div'); c.className='cell'; Object.assign(c.style,{left:x*cell+'px',top:y*cell+'px',width:cell+'px',height:cell+'px'}); g.appendChild(c); }
+  const tray = $('tray'); tray.innerHTML = '';
+  pieces.forEach(p => {
+    const el = pieceEl(p);
+    if (p.at){ el.style.left = p.at[1]*cell+'px'; el.style.top = p.at[0]*cell+'px'; g.appendChild(el); }
+    else { const h = Math.max(...p.cells.map(c=>c[0]))+1, w = Math.max(...p.cells.map(c=>c[1]))+1; const s = document.createElement('div'); s.className='slot'; s.style.width = w*cell+'px'; s.style.height = h*cell+'px'; el.style.left='0'; el.style.top='0'; s.appendChild(el); tray.appendChild(s); }
+  });
+  if (!pieces.some(p => !p.at)) tray.innerHTML = '<span class="hint">Tray empty.</span>';
+}
+
+// ------------------------------------------------------------ logic
+function occupied(except){ const o = new Set(); pieces.forEach(p => { if (p.at && p!==except) p.cells.forEach(([y,x]) => o.add((p.at[0]+y)+','+(p.at[1]+x))); }); return o; }
+function fits(p, at){ const o = occupied(p); return p.cells.every(([y,x]) => { const yy=at[0]+y, xx=at[1]+x; return yy>=0&&xx>=0&&yy<L.h&&xx<L.w&&!o.has(yy+','+xx); }); }
+function turn(p){ if (won) return; const old = p.cells; p.cells = norm(rot(p.cells)); if (p.at && !fits(p, p.at)){ p.at = null; } moves++; tick(); render(); }
+function checkWin(){
+  if (won || pieces.some(p => !p.at)) return;
+  won = true; clearInterval(timer); prog = Math.max(prog, lvl+1); store.set('li.prog', prog); dots(); sfx.slam();
+  setTimeout(() => { $('van').classList.add('go'); sfx.drive(); }, 450);
+  const last = lvl === LEVELS.length-1;
+  $('winTitle').textContent = last ? 'Everything fits!' : pick(['Loaded!','Doors shut!','It fits!','Sorted.']);
+  $('winEmoji').textContent = last ? '🚐🎄💨' : '🚐💨';
+  $('winText').textContent = last
+    ? `Every last cable, in ${moves} moves. The band arrives with minutes to spare, and immediately asks where you put their capo. Funny number plate on that van, by the way.`
+    : `${pick(['Not a millimetre to spare.','The doors closed first time. A Christmas miracle.','The drummer says he could have done it faster. He was getting coffee.','Tetris champions hate this one weird trick.'])} (${moves} moves, ${fmt(secs)})`;
+  $('next').textContent = last ? 'Back to the calendar' : 'Next van';
+  setTimeout(() => $('win').hidden = false, 1700);
+}
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const fmt = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function tick(){ if (!timer && !won) timer = setInterval(() => { secs++; $('time').textContent = fmt(secs); }, 1000); $('moves').textContent = moves; }
+
+// ------------------------------------------------------------ drag
+let drag = null;
+function startDrag(e, p, el){
+  if (won || e.button === 2) return; e.preventDefault();
+  const r = el.getBoundingClientRect();
+  drag = {p, el, ox: e.clientX - r.left, oy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved:false, from: p.at};
+  el.setPointerCapture(e.pointerId);
+}
+function ghost(at, ok){ let gh = $('gh'); if (!at){ gh && gh.remove(); return; } const g = $('grid');
+  if (!gh){ gh = document.createElement('div'); gh.id='gh'; g.appendChild(gh); }
+  gh.innerHTML = ''; gh.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
+  drag.p.cells.forEach(([y,x]) => { const d = document.createElement('div'); d.className = 'ghost'+(ok?'':' no'); Object.assign(d.style,{left:(at[1]+x)*cell+'px',top:(at[0]+y)*cell+'px',width:cell+'px',height:cell+'px'}); gh.appendChild(d); }); }
+function target(e, d = drag){ const gr = $('grid').getBoundingClientRect(); const x = e.clientX - d.ox - gr.left, y = e.clientY - d.oy - gr.top; return [Math.round(y/cell), Math.round(x/cell)]; }
+addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX-drag.sx, e.clientY-drag.sy) < 6) return;
+  if (!drag.moved){ drag.moved = true; const r = drag.el.getBoundingClientRect(); document.body.appendChild(drag.el); drag.el.classList.add('drag'); drag.el.style.position='fixed'; }
+  drag.el.style.left = (e.clientX - drag.ox)+'px'; drag.el.style.top = (e.clientY - drag.oy)+'px';
+  const at = target(e); const inside = at[0] > -2 && at[1] > -2 && at[0] < L.h+1 && at[1] < L.w+1; ghost(inside ? at : null, inside && fits(drag.p, at));
+  drag.lastE = e;
+});
+addEventListener('pointerup', e => {
+  if (!drag) return; const d = drag; drag = null; ghost(null); if (d.moved) d.el.remove();
+  if (!d.moved){ turn(d.p); sfx.click(); return; }
+  const at = target(e, d);
+  if (fits(d.p, at)){ d.p.at = at; sfx.thunk(); } else { d.p.at = null; if (at[0] > -2 && at[1] > -2 && at[0] < L.h+1 && at[1] < L.w+1) sfx.nope(); }
+  moves++; tick(); render(); checkWin();
+});
+addEventListener('keydown', e => { if ((e.key==='r'||e.key==='R') && drag && drag.moved){ drag.p.cells = norm(rot(drag.p.cells)); const p = drag.p; const old = drag.el; const el = pieceEl(p); el.classList.add('drag'); el.style.position='fixed'; el.style.left=old.style.left; el.style.top=old.style.top; old.replaceWith(el); drag.el = el; if (drag.lastE){ const at = target(drag.lastE); ghost(at, fits(p, at)); } } });
+
+// ------------------------------------------------------------ sound
+let ac; const actx = () => { if (!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if (ac.state==='suspended') ac.resume(); return ac; };
+function tone(type,f0,f1,d,v){ const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.02); }
+const sfx = { click(){ tone('square',900,0,.03,.04); }, thunk(){ tone('sine',160,70,.15,.25); }, nope(){ tone('sawtooth',140,90,.2,.08); },
+  slam(){ tone('triangle',90,40,.35,.35); }, drive(){ tone('sawtooth',60,180,1.4,.08); } };
+
+// ------------------------------------------------------------ go
+$('start').addEventListener('click', () => { actx(); $('intro').hidden = true; });
+$('reset').addEventListener('click', () => { if (won) return; pieces.forEach(p => p.at = null); moves++; tick(); render(); });
+$('next').addEventListener('click', () => { $('win').hidden = true; if (lvl === LEVELS.length-1) location.href = '../../'; else load(lvl+1); });
+let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { size(); render(); }, 150); });
+load(lvl);
+if (new URLSearchParams(location.search).has('debug')) window.__li = { get pieces(){return pieces;}, solve(){ pieces.forEach(p => { p.cells = p.sol.cells; p.at = p.sol.at; }); render(); checkWin(); }, solveBut1(){ pieces.forEach((p,i) => { if (i) { p.cells = p.sol.cells; p.at = p.sol.at; } }); render(); }, gen: generate, LEVELS, load, get lvl(){return lvl;} };
+})();
+</script>
+</body>
+</html>
