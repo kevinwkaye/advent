@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Rehearsal Room 4 · Day 9</title>
+<meta name="description" content="The band left. Someone locked the door from outside. Again.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120f16;--panel:#1f1a26;--line:#352c41;--text:#f2e9da;--muted:#b4a9c2;--gold:#e8b44a;--ok:#56d48b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#33283f,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(30px,5vw,50px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.pills{display:flex;gap:8px}
+.pill{background:var(--panel);border:1px solid var(--line);padding:6px 12px;border-radius:99px;font-size:14px;white-space:nowrap;color:var(--text);font-family:inherit}
+.pill b{color:var(--gold)}
+button.pill{cursor:pointer}button.pill:hover{border-color:var(--gold)}
+.scene{margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5);background:#000;user-select:none;-webkit-user-select:none}
+.scene svg{display:block;width:100%;height:auto}
+.hs{cursor:pointer;fill:transparent;stroke:transparent;stroke-width:3;transition:stroke .15s}
+.hs:hover{stroke:rgba(232,180,74,.7);stroke-dasharray:8 6}
+body.using .hs:hover{stroke:var(--ok)}
+#dark{transition:opacity 1.2s;pointer-events:none}
+.flicker{animation:flick 3.5s infinite}
+@keyframes flick{0%,100%{opacity:.86}47%{opacity:.86}48%{opacity:.7}49%{opacity:.9}50%{opacity:.78}52%{opacity:.86}}
+.say{min-height:52px;margin:12px 0;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;font-size:15px;line-height:1.45}
+.say b{color:var(--gold)}
+.inv{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.inv .lab{color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.12em;margin-right:4px}
+.item{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--text);font:inherit;font-size:14px}
+.item span{font-size:20px}
+.item.sel{border-color:var(--ok);box-shadow:0 0 0 2px rgba(86,212,139,.35)}
+.empty{color:var(--muted);font-size:14px}
+.help{color:var(--muted);font-size:13px;margin-top:12px;line-height:1.5}
+.modal{position:fixed;inset:0;background:rgba(8,6,12,.78);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10;backdrop-filter:blur(3px)}
+.modal[hidden]{display:none}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:640px;width:100%;max-height:92vh;overflow:auto;position:relative}
+.card h2{font-family:Fraunces,serif;margin:0 0 10px;font-size:26px}
+.x{position:absolute;right:12px;top:10px;background:none;border:none;color:var(--muted);font-size:26px;cursor:pointer}
+.btn{background:var(--gold);color:#1a1205;border:none;border-radius:10px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
+.wb{background:#f4f4f0;color:#1b3f8f;border-radius:8px;padding:16px 18px;font-family:Caveat,cursive;font-size:24px;line-height:1.3;border:8px solid #b9bcc4}
+.wb s{color:#b02a2a}.wb .red{color:#b02a2a}
+.tab{background:#fbf6e8;color:#222;border-radius:6px;padding:14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;white-space:pre;overflow:auto;transform:rotate(-1deg);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tab .hand{font-family:Caveat,cursive;font-size:22px;color:#a3241f;white-space:normal;display:block;margin-bottom:6px}
+.fb{display:grid;grid-template-columns:44px repeat(6,1fr);gap:0;margin:10px 0;background:#3a2414;border-radius:6px;overflow:hidden}
+.fb .nut{background:#e9dfc8;color:#222;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:13px;border-right:4px solid #fff}
+.fb .f{height:38px;position:relative;border-right:3px solid #b8b8b8;cursor:pointer}
+.fb .f::before{content:"";position:absolute;left:0;right:0;top:50%;height:var(--g,2px);background:linear-gradient(#eee,#999);transform:translateY(-50%)}
+.fb .f:hover::after,.fb .f.hit::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;background:var(--gold);transform:translate(-50%,-50%)}
+.fb .f.hit::after{background:var(--ok)}
+.fb .fn{color:#d9c7a8;font-size:11px;text-align:center;padding:2px 0;background:#2a190d}
+.tuner{display:flex;align-items:center;gap:16px;background:#0d0b10;border-radius:10px;padding:10px 16px;margin-top:6px}
+.tuner .note{font-family:Fraunces,serif;font-size:46px;color:var(--ok);min-width:70px;text-align:center;text-shadow:0 0 14px rgba(86,212,139,.6)}
+.tuner .hist{color:var(--muted);font-size:14px}
+.dials{display:flex;gap:12px;justify-content:center;margin:16px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial button{background:var(--line);border:none;color:var(--text);border-radius:8px;width:54px;height:30px;cursor:pointer;font-size:16px}
+.dial .v{width:54px;height:64px;border-radius:8px;background:linear-gradient(#777,#ccc 40%,#ccc 60%,#777);color:#111;font-family:Fraunces,serif;font-size:36px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #444}
+.box{background:linear-gradient(#5a5f66,#3b3f45);border-radius:12px;padding:16px;text-align:center;color:#ddd;font-size:13px;letter-spacing:.2em}
+.fob{display:inline-block;margin-top:10px;background:#f4d35e;color:#222;border-radius:6px 22px 22px 6px;padding:10px 22px;font-family:Caveat,cursive;font-size:24px;transform:rotate(-3deg);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.mut{color:var(--muted)}
+@media (max-width:560px){.fb{grid-template-columns:34px repeat(6,1fr)}.fb .f{height:34px}.tuner .note{font-size:36px}.say{font-size:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="top">
+    <h1><small>Day 9</small>Rehearsal Room 4</h1>
+    <div class="pills"><span class="pill">Time <b id="time">0:00</b></span><button class="pill" id="hint">💡 Hint</button></div>
+  </div>
+
+  <div class="scene" id="scene">
+  <svg viewBox="0 0 1000 560" id="svg" aria-label="A grotty rehearsal room">
+    <defs>
+      <pattern id="foam" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#3a3044"/><path d="M0 0h20v20H0zM20 20h20v20H20z" fill="#332a3c"/><path d="M0 10h20M30 20v20M20 30h20M10 0v20" stroke="#2a2232" stroke-width="2"/></pattern>
+      <pattern id="carpet" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#4a2a2e"/><circle cx="4" cy="4" r="1.5" fill="#5b3338"/><circle cx="12" cy="12" r="1.5" fill="#3d2226"/></pattern>
+      <radialGradient id="exitglow"><stop offset="0" stop-color="#3dff8a" stop-opacity=".55"/><stop offset="1" stop-color="#3dff8a" stop-opacity="0"/></radialGradient>
+      <linearGradient id="ampg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2b2b"/><stop offset="1" stop-color="#161616"/></linearGradient>
+    </defs>
+    <!-- room -->
+    <rect width="1000" height="380" fill="url(#foam)"/>
+    <rect y="380" width="1000" height="180" fill="url(#carpet)"/>
+    <rect y="372" width="1000" height="10" fill="#1e1822"/>
+    <!-- whiteboard -->
+    <g><rect x="60" y="56" width="240" height="146" rx="4" fill="#b9bcc4"/><rect x="68" y="64" width="224" height="130" fill="#eceee9"/>
+      <path d="M84 90q30-8 60 0t60-4M84 114q40 6 90-2M84 140q24-6 50 2t70-4M84 166q30 4 80-4" stroke="#2b4fa8" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <path d="M230 150l30 30M260 150l-30 30" stroke="#b02a2a" stroke-width="3"/><rect x="100" y="198" width="160" height="6" fill="#999"/></g>
+    <!-- poster -->
+    <g transform="rotate(3 380 120)"><rect x="330" y="46" width="100" height="144" fill="#e2c13a"/><text x="380" y="80" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="20" fill="#2a1a10">THE</text><text x="380" y="104" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="15" fill="#2a1a10">MUFFLERS</text><circle cx="380" cy="140" r="22" fill="#2a1a10"/><circle cx="380" cy="140" r="6" fill="#e2c13a"/><text x="380" y="182" text-anchor="middle" font-family="Space Grotesk" font-size="9" fill="#2a1a10">FAREWELL TOUR #6</text></g>
+    <!-- clock -->
+    <g><circle cx="482" cy="84" r="30" fill="#ddd" stroke="#555" stroke-width="5"/><path d="M482 84V64M482 84l14 6" stroke="#222" stroke-width="3" stroke-linecap="round"/></g>
+    <!-- shelf + lockbox -->
+    <rect x="520" y="172" width="170" height="10" fill="#6b4a2c"/><path d="M535 182l10 18M675 182l-10 18" stroke="#4a321d" stroke-width="5"/>
+    <g><rect x="560" y="136" width="64" height="36" rx="5" fill="#5a5f66"/><rect x="566" y="146" width="52" height="16" rx="3" fill="#333"/><rect x="570" y="149" width="10" height="10" fill="#bbb"/><rect x="582" y="149" width="10" height="10" fill="#bbb"/><rect x="594" y="149" width="10" height="10" fill="#bbb"/><rect x="606" y="149" width="10" height="10" fill="#bbb"/></g>
+    <g><rect x="640" y="140" width="14" height="32" fill="#7b2" /><rect x="656" y="146" width="14" height="26" fill="#c33"/></g>
+    <!-- fuse box -->
+    <g><rect x="764" y="160" width="58" height="76" rx="3" fill="#8d9097" stroke="#555" stroke-width="2"/><path d="M772 176h42M772 194h42M772 212h42" stroke="#555" stroke-width="2"/><circle cx="793" cy="226" r="3" fill="#c33"/></g>
+    <!-- door -->
+    <g><rect x="840" y="110" width="128" height="268" fill="#5b4636"/><rect x="852" y="122" width="104" height="244" fill="#6d5543"/><rect x="872" y="148" width="64" height="54" fill="#1a1a1a" stroke="#333" stroke-width="3"/><text x="904" y="184" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="30" fill="#e8b44a">4</text><circle cx="940" cy="258" r="8" fill="#c9b27a"/><rect x="934" y="270" width="12" height="16" rx="2" fill="#333"/></g>
+    <!-- sofa -->
+    <g><rect x="30" y="290" width="250" height="90" rx="20" fill="#5a6b3a"/><rect x="18" y="330" width="40" height="110" rx="14" fill="#4d5c31"/><rect x="252" y="330" width="40" height="110" rx="14" fill="#4d5c31"/><rect x="50" y="360" width="210" height="64" rx="12" fill="#66793f"/><path d="M155 362v60" stroke="#4d5c31" stroke-width="4"/><rect x="40" y="438" width="14" height="16" fill="#222"/><rect x="258" y="438" width="14" height="16" fill="#222"/><path d="M90 380q14-10 30 0" stroke="#3a4625" stroke-width="3" fill="none"/></g>
+    <!-- drums -->
+    <g><ellipse cx="480" cy="268" rx="62" ry="10" fill="#c9a73a"/><path d="M480 270v120" stroke="#999" stroke-width="4"/>
+      <ellipse cx="340" cy="352" rx="44" ry="14" fill="#ddd"/><rect x="296" y="352" width="88" height="34" fill="#a42c2c"/><ellipse cx="340" cy="386" rx="44" ry="14" fill="#8b2424"/><path d="M330 400l-20 60M350 400l20 60" stroke="#999" stroke-width="3"/>
+      <circle cx="430" cy="410" r="76" fill="#a42c2c"/><circle cx="430" cy="410" r="66" fill="#f0e7d4"/><circle cx="430" cy="410" r="66" fill="none" stroke="#999" stroke-width="5"/><text x="430" y="400" text-anchor="middle" font-family="Fraunces,serif" font-weight="900" font-size="16" fill="#a42c2c">MUFFLERS</text><circle cx="448" cy="432" r="14" fill="#1a1a1a"/></g>
+    <!-- guitar on stand -->
+    <g><path d="M546 450l18-40 18 40" stroke="#333" stroke-width="5" fill="none"/>
+      <rect x="560" y="210" width="8" height="150" fill="#6b4a2c"/><rect x="556" y="196" width="16" height="22" rx="3" fill="#222"/>
+      <path d="M564 330c-30 0-36 30-28 50-12 18-8 52 28 52s40-34 28-52c8-20 2-50-28-50z" fill="#c4372b"/><circle cx="564" cy="372" r="9" fill="#111"/><rect x="552" y="398" width="24" height="6" fill="#ddd"/></g>
+    <!-- amp -->
+    <g><rect x="604" y="290" width="148" height="160" rx="8" fill="url(#ampg)"/><rect x="612" y="298" width="132" height="30" rx="4" fill="#b8a77a"/><g fill="#222"><circle cx="630" cy="313" r="6"/><circle cx="652" cy="313" r="6"/><circle cx="674" cy="313" r="6"/><circle cx="696" cy="313" r="6"/></g><circle id="ampled" cx="730" cy="313" r="5" fill="#511"/>
+      <rect x="614" y="336" width="128" height="106" rx="4" fill="#3a3530"/><path d="M614 350h128M614 364h128M614 378h128M614 392h128M614 406h128M614 420h128M614 434h128" stroke="#2c2824" stroke-width="3"/><text x="678" y="455" text-anchor="middle" font-family="Fraunces,serif" font-size="11" fill="#b8a77a">Bludgeon 50</text>
+      <path id="cord" d="M612 318q-40 10-48 50" stroke="#111" stroke-width="5" fill="none" opacity="0"/></g>
+    <!-- bin -->
+    <g><path d="M770 400h60l-6 72h-48z" fill="#555"/><rect x="764" y="394" width="72" height="10" rx="3" fill="#666"/><path d="M780 396l18-16 14 14" fill="#c9a065" stroke="#8a6a3a"/></g>
+
+    <!-- darkness -->
+    <rect id="dark" class="flicker" width="1000" height="560" fill="#050308" opacity=".86"/>
+    <g id="fglow"><circle cx="793" cy="226" r="16" fill="#f33" opacity=".18"/><circle cx="793" cy="226" r="3.5" fill="#f55"/></g>
+    <g id="exit" opacity="1"><circle cx="904" cy="96" r="70" fill="url(#exitglow)"/><rect x="872" y="86" width="64" height="20" rx="2" fill="#0a4"/><text x="904" y="101" text-anchor="middle" font-family="Space Grotesk" font-weight="700" font-size="13" fill="#eafff2">EXIT</text></g>
+
+    <!-- hotspots -->
+    <rect class="hs" data-h="whiteboard" x="56" y="52" width="250" height="156" rx="6"/>
+    <rect class="hs" data-h="poster" x="326" y="44" width="110" height="152" rx="6"/>
+    <rect class="hs" data-h="clock" x="448" y="50" width="68" height="68" rx="34"/>
+    <rect class="hs" data-h="lockbox" x="554" y="130" width="76" height="48" rx="6"/>
+    <rect class="hs" data-h="fusebox" x="758" y="154" width="70" height="88" rx="6"/>
+    <rect class="hs" data-h="door" x="840" y="112" width="128" height="266" rx="6"/>
+    <rect class="hs" data-h="sofa" x="14" y="286" width="282" height="172" rx="20"/>
+    <rect class="hs" data-h="cymbal" x="414" y="254" width="132" height="30" rx="10"/>
+    <rect class="hs" data-h="snare" x="292" y="336" width="96" height="66" rx="10"/>
+    <circle class="hs" data-h="kick" cx="430" cy="410" r="78"/>
+    <rect class="hs" data-h="guitar" x="530" y="190" width="68" height="250" rx="10"/>
+    <rect class="hs" data-h="amp" x="600" y="286" width="156" height="172" rx="10"/>
+    <rect class="hs" data-h="bin" x="760" y="374" width="80" height="102" rx="8"/>
+  </svg>
+  </div>
+
+  <div class="say" id="say">Click things to look at them. Pick up stuff, select it in your pockets, then click where you want to use it.</div>
+  <div class="inv" id="inv"></div>
+  <p class="help">Tap or click anything in the room. Selected items glow green; click a hotspot to use them there. Click the tab sheet or the key in your pockets to look at them properly.</p>
+</div>
+
+<!-- intro -->
+<div class="modal" id="intro"><div class="card">
+  <h2>Rehearsal Room 4</h2>
+  <p>Practice overran. The band packed up while you were in the toilet, and on the way out somebody locked the door. From the outside. With your coat still on the hook.</p>
+  <p class="mut">Nobody's answering their phone. They're all at the pub. Of course they are. You'll have to get yourself out.</p>
+  <button class="btn" id="start">Look around</button>
+</div></div>
+
+<div class="modal" id="m" hidden><div class="card"><button class="x" id="mx" aria-label="Close">×</button><div id="mbody"></div></div></div>
+
+<div class="modal" id="win" hidden><div class="card" style="text-align:center">
+  <div style="font-size:52px">🚪🎸🍺</div>
+  <h2>You're out!</h2>
+  <p id="winText"></p>
+  <a class="btn" href="../../" style="display:inline-block;text-decoration:none">Back to the calendar</a>
+</div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+
+// ------------------------------------------------------------ audio
+let ac; const actx = () => { if (!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if (ac.state==='suspended') ac.resume(); return ac; };
+function tone(type,f0,f1,d,v){ const a=actx(),t=a.currentTime,o=a.createOscillator(),g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,t); if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(a.destination); o.start(t); o.stop(t+d+.02); }
+function noise(d,v,f){ const a=actx(),t=a.currentTime,b=a.createBuffer(1,a.sampleRate*d,a.sampleRate),ch=b.getChannelData(0); for(let i=0;i<ch.length;i++) ch[i]=(Math.random()*2-1)*(1-i/ch.length)**2; const s=a.createBufferSource(); s.buffer=b; const fl=a.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=f; const g=a.createGain(); g.gain.value=v; s.connect(fl).connect(g).connect(a.destination); s.start(t); }
+function pluck(freq){ // crunchy amp pluck
+  const a=actx(),t=a.currentTime; const o=a.createOscillator(), o2=a.createOscillator(), g=a.createGain(), f=a.createBiquadFilter(), ws=a.createWaveShaper();
+  const c=new Float32Array(256); for(let i=0;i<256;i++){ const x=i/128-1; c[i]=Math.tanh(x*4); } ws.curve=c;
+  o.type='sawtooth'; o2.type='square'; o.frequency.value=freq; o2.frequency.value=freq*1.003;
+  f.type='lowpass'; f.frequency.setValueAtTime(3200,t); f.frequency.exponentialRampToValueAtTime(500,t+1.2);
+  g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(.16,t+.005); g.gain.exponentialRampToValueAtTime(.0001,t+1.6);
+  o.connect(ws); o2.connect(ws); ws.connect(f).connect(g).connect(a.destination); o.start(t); o2.start(t); o.stop(t+1.7); o2.stop(t+1.7); }
+const sfx = { pick(){ tone('sine',660,990,.12,.12); }, nope(){ tone('square',160,120,.18,.05); }, clunk(){ tone('triangle',120,50,.25,.3); noise(.1,.4,800); },
+  hum(){ tone('sawtooth',50,50,1.2,.05); }, crash(){ noise(1.4,.5,6000); }, snare(){ noise(.25,.7,1800); tone('triangle',200,120,.1,.2); },
+  kick(){ tone('sine',120,40,.35,.6); }, click(){ tone('square',1200,0,.02,.05); }, unlock(){ tone('triangle',500,0,.08,.15); setTimeout(()=>tone('triangle',800,0,.12,.15),90); } };
+
+// ------------------------------------------------------------ state
+const ITEMS = { fuse:['🔌','Fuse'], cable:['〰️','Patch cable'], stick:['🥢','Half a drumstick'], tab:['📄','Tab sheet'], key:['🔑','Spare key'] };
+const S = { lights:false, inv:[], got:{}, plugged:false, boxOpen:false, done:false, sel:null, played:[], hints:0, secs:0, look:{} };
+let timer = null;
+function say(html){ $('say').innerHTML = html; }
+function give(k){ if (S.got[k]) return; S.got[k] = true; S.inv.push(k); sfx.pick(); renderInv(); }
+function drop(k){ S.inv = S.inv.filter(x => x !== k); if (S.sel === k) S.sel = null; renderInv(); }
+function renderInv(){
+  const el = $('inv'); document.body.classList.toggle('using', !!S.sel);
+  el.innerHTML = '<span class="lab">Pockets</span>' + (S.inv.length ? S.inv.map(k => `<button class="item ${S.sel===k?'sel':''}" data-k="${k}"><span>${ITEMS[k][0]}</span>${ITEMS[k][1]}</button>`).join('') : '<span class="empty">Lint. A plectrum. Regret.</span>');
+  el.querySelectorAll('.item').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; S.sel = S.sel===k ? null : k; renderInv();
+    if (k === 'tab') showTab(); else if (k === 'key') showKey(); else if (S.sel) say(`Using <b>${ITEMS[k][1]}</b>. Click where you want to use it.`); }));
+}
+function lightsOn(){ S.lights = true; const d = $('dark'); d.classList.remove('flicker'); d.style.opacity = 0; $('exit').style.opacity = .5; $('fglow').style.display = 'none'; $('ampled').setAttribute('fill','#f33'); }
+function vary(k, lines){ const n = S.look[k] = (S.look[k]||0) + 1; return lines[Math.min(n-1, lines.length-1)]; }
+const DARK = ["It's too dark to see that properly. The exit sign is doing its best, which isn't much.", "You pat around in the dark. Something is sticky. You stop patting.", "Still dark. The fuse box by the door is glowing faintly. Probably unrelated. Probably."];
+
+// ------------------------------------------------------------ hotspots
+const H = {
+  sofa(){ if (!S.got.fuse){ give('fuse'); say("You dig down the back of the sofa. Found: 40p, three plectrums, a chip of uncertain vintage, and <b>a fuse</b>. You keep the fuse. Everyone knows what the chip did."); }
+    else say(vary('sofa', ["That sofa has seen things. Mostly the bassist asleep on it.", "There's nothing else down there. Nothing you want, anyway.", "The sofa looks at you. You look at the sofa. Neither of you is getting out of this room."])); },
+  fusebox(){ if (S.lights) return say("Humming happily. Someone has written 'DO NOT TOUCH (BEN)' on it, which is how you know Ben touched it.");
+    if (S.sel === 'fuse'){ drop('fuse'); sfx.clunk(); setTimeout(sfx.hum, 200); lightsOn(); return say("<b>Clunk.</b> The strip lights stutter on. The room is somehow worse with the lights on. The amp's standby light glows red."); }
+    say("A fuse box. One slot is empty. Someone 'borrowed' a fuse for their amp, almost certainly without asking."); },
+  door(){ if (S.sel === 'key'){ return escape(); }
+    say(vary('door', ["Locked. From the outside. You knock. Nobody comes. Somewhere, a pint is being poured.", "You try the handle again, harder this time. It is still a door.", "You shout 'GUYS?' through the keyhole. A distant laugh. Possibly unrelated."])); },
+  whiteboard(){ if (!S.lights) return say(vary('dark', DARK));
+    openM(`<h2>The whiteboard</h2><div class="wb">ROOM 4 RULES<br>1. No wah after 10pm. <span class="red">(Dave.)</span><br>2. Bassist: STOP hiding things in the kick drum!!<br>3. Spare key is in the lockbox on the shelf. Combo = the notes of the riff. <s>Write it down</s> YOU KNOW THE RIFF.<br>4. Whoever nicked the fuse, we know it was you.</div>`); say("Rule 3 looks useful. Rule 2 also looks useful, in a different way."); },
+  poster(){ say(S.lights ? "The Mufflers, 'Farewell Tour #6'. They've split up five times. They're playing the Crown on Friday." : vary('dark', DARK)); },
+  clock(){ say(S.lights ? "It's stopped at quarter past. Nobody knows which day. Possibly 2009." : "Tick. Tick. Actually no, it's not ticking. It's just a circle on the wall."); },
+  cymbal(){ sfx.crash(); say(vary('cym', ["<b>KSSSSHHH.</b> Satisfying. Pointless, but satisfying.", "<b>KSSSSHHH.</b> Still pointless. Still satisfying.", "<b>KSSSSHHH.</b> The room next door bangs on the wall. You've been waiting years to be on this side of that."])); },
+  snare(){ sfx.snare(); say(vary('snare', ["<b>Crack.</b> The snare is tuned like a biscuit tin.", "<b>Crack.</b> Ba-dum-tss would need a cymbal. Go on, you know you want to."])); },
+  kick(){ sfx.kick(); if (!S.lights) return say("<b>Boom.</b> Something rattles inside the kick drum. Hard to see in the dark.");
+    if (S.got.tab) return say("<b>Boom.</b> Just a damp sock and a pillow left in there. The pillow is load-bearing.");
+    if (S.sel === 'stick'){ drop('stick'); give('tab'); return say("You fish around through the port hole with the drumstick. Out comes: a sock, half a sandwich, and <b>a folded tab sheet</b>. You keep the tab sheet."); }
+    say("<b>Boom.</b> There's something paper-ish inside the port hole, but your hand won't fit. You need something long and thin."); },
+  bin(){ if (!S.lights) return say(vary('dark', DARK));
+    if (!S.got.cable){ give('cable'); give('stick'); return say("Under a pizza box (Hawaiian, contentious): <b>a patch cable</b>, slightly chewed, and <b>half a drumstick</b>. You take both. You don't take the pizza. You consider it."); }
+    say("Just the pizza now. It's looking at you."); },
+  guitar(){ if (!S.lights) return say(vary('dark', DARK)); return ampOrGuitar('guitar'); },
+  amp(){ if (!S.lights) return say("The amp is dead. Like the room. Like your hopes."); return ampOrGuitar('amp'); },
+  lockbox(){ if (!S.lights) return say(vary('dark', DARK)); if (S.boxOpen) return say("The lockbox is open and empty. You already have the key."); openBox(); }
+};
+function ampOrGuitar(which){
+  if (S.plugged) return openFret();
+  if (S.sel === 'cable'){ drop('cable'); S.plugged = true; $('cord').setAttribute('opacity', 1); sfx.hum(); say("You plug the guitar into the amp. It hums like a fridge with ambitions. The amp has a built-in tuner. Neat."); return setTimeout(openFret, 500); }
+  say(which === 'amp' ? "A 'Bludgeon 50'. Standby light on, but nothing's plugged into it." : "A red guitar on a stand. Nobody's plugged it in, which is the most respectful anyone's been to it all night.");
+}
+
+// ------------------------------------------------------------ close-ups
+function openM(html){ $('mbody').innerHTML = html; $('m').hidden = false; }
+function closeM(){ $('m').hidden = true; }
+$('mx').addEventListener('click', closeM); $('m').addEventListener('click', e => { if (e.target.id === 'm') closeM(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') closeM(); });
+
+function showTab(){ S.sel = null; renderInv();
+  openM(`<h2>Tab sheet</h2><div class="tab"><span class="hand">THE RIFF (don't tell Dave)</span>e|-----------------|
+B|-----------------|
+G|-----------------|
+D|-------------2---|
+A|-----0---3-------|
+E|-1---------------|</div><p class="mut">Four notes. Somebody's drawn a little smiley face next to it.</p>`); say("A tab sheet. If only there was a guitar somewhere."); }
+function showKey(){ S.sel = 'key'; renderInv();
+  openM(`<h2>Spare key</h2><p>A worn key for Room 4 on a yellow plastic fob. Someone's written on the fob in marker:</p><div style="text-align:center"><span class="fob">SPARE · RM 4<br>Do NOT lend to: <b>YOU</b></span></div><p class="mut">Rude. Accurate, but rude. It's selected. Use it on the door.</p>`); say("The key is selected. Click the door."); }
+
+// fretboard
+const OPEN = [64,59,55,50,45,40]; const SN = ['e','B','G','D','A','E']; const NN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function openFret(){
+  let h = '<h2>Guitar, plugged in</h2><p class="mut">Tap a string at a fret to play it. The amp\'s tuner shows the note.</p><div class="fb">';
+  h += '<div></div>' + [0,1,2,3,4,5].map(f => `<div class="fn">${f===0?'open':f}</div>`).join('');
+  SN.forEach((n, s) => { h += `<div class="nut">${n}</div>`; for (let f=0; f<6; f++) h += `<div class="f" data-s="${s}" data-f="${f}" style="--g:${1+s*.5}px"></div>`; });
+  h += '</div><div class="tuner"><div class="note" id="note">–</div><div class="hist">Last notes: <b id="hist">nothing yet</b></div></div>';
+  openM(h);
+  $('mbody').querySelectorAll('.f').forEach(c => c.addEventListener('pointerdown', () => { const s = +c.dataset.s, f = +c.dataset.f; play(s, f); c.classList.add('hit'); setTimeout(() => c.classList.remove('hit'), 250); }));
+  say("The tuner on the amp shows whatever note you play.");
+}
+function play(s, f){ const m = OPEN[s] + f; pluck(440 * 2 ** ((m-69)/12)); const n = NN[m % 12]; S.played.push(n); S.played = S.played.slice(-6);
+  if ($('note')) $('note').textContent = n; if ($('hist')) $('hist').textContent = S.played.join(' ');
+  if (S.played.slice(-4).join('') === 'FACE' && !S.boxOpen) say("F, A, C, E. Your bandmates have the musical imagination of a primary school teacher, but it's a nice riff."); }
+
+// lockbox
+const DL = ['A','B','C','D','E','F','G']; let dials = [0,0,0,0];
+function openBox(){
+  const r = () => openM(`<h2>Lockbox</h2><div class="box">ROOM 4 · SPARES<div class="dials">${dials.map((v,i) => `<div class="dial"><button data-i="${i}" data-d="1" aria-label="Up">▲</button><div class="v">${DL[v]}</div><button data-i="${i}" data-d="-1" aria-label="Down">▼</button></div>`).join('')}</div>FOUR LETTERS · A TO G</div><p style="text-align:center;margin-bottom:0"><button class="btn" id="tryBox">Try it</button></p>`);
+  r(); const wire = () => { $('mbody').querySelectorAll('.dial button').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.i; dials[i] = (dials[i] + +b.dataset.d + 7) % 7; sfx.click(); r(); wire(); }));
+    $('tryBox').addEventListener('click', () => { if (dials.map(v => DL[v]).join('') === 'FACE'){ S.boxOpen = true; sfx.unlock(); give('key'); closeM(); say("<b>Click.</b> The lockbox pops open. Inside: <b>the spare key</b>, on a fob with something written on it. Click it in your pockets for a proper look."); } else { sfx.nope(); say("The lockbox doesn't budge. Letters A to G only, so it's musical. Very on-brand."); } }); };
+  wire(); say("A lockbox with four letter dials, A to G.");
+}
+
+// ------------------------------------------------------------ hints
+function hint(){ S.hints++; const h =
+  !S.got.fuse ? "Lost things in rehearsal rooms always end up in the same place: down the back of the sofa." :
+  !S.lights ? "Select the fuse in your pockets, then click the fuse box by the door." :
+  !S.got.cable ? "Bins in rehearsal rooms are full of treasure. And pizza." :
+  !S.got.tab ? "The whiteboard mentions the kick drum. Use the drumstick on it." :
+  !S.plugged ? "Use the patch cable on the amp (or the guitar) to plug in." :
+  !S.boxOpen ? "Play the tab on the guitar. Fret numbers say where to press; watch the tuner's note names. Then dial those letters into the lockbox on the shelf." :
+  "Select the key and click the door. Freedom smells like the corridor: damp, and faintly of Lynx.";
+  say('💡 ' + h); }
+$('hint').addEventListener('click', hint);
+
+// ------------------------------------------------------------ escape
+function escape(){ if (S.done) return; S.done = true; clearInterval(timer); sfx.unlock(); store.set('rr4.done', true);
+  const t = `${Math.floor(S.secs/60)}:${String(S.secs%60).padStart(2,'0')}`;
+  $('winText').innerHTML = `Escaped in <b>${t}</b>${S.hints ? ` with ${S.hints} hint${S.hints>1?'s':''}` : ', no hints'}. You get to the pub. The band say they "thought you'd already left". Your pint is warm and it's your round.<br><br><span class="mut">Strange thing to write on a key fob, by the way.</span>`;
+  setTimeout(() => $('win').hidden = false, 500); }
+
+// ------------------------------------------------------------ go
+document.querySelectorAll('.hs').forEach(el => el.addEventListener('click', () => { if (S.done) return; actx(); H[el.dataset.h](); }));
+$('start').addEventListener('click', () => { actx(); $('intro').hidden = true; timer = setInterval(() => { if (!S.done){ S.secs++; $('time').textContent = `${Math.floor(S.secs/60)}:${String(S.secs%60).padStart(2,'0')}`; } }, 1000); });
+renderInv();
+if (new URLSearchParams(location.search).has('debug')) window.__rr = { S, H, give, play, get dials(){return dials;}, setDials(a){ dials = a; } };
+</script>
+</body>
+</html>

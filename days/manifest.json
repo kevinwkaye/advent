@@ -46,5 +46,11 @@
     "title": "Load-In",
     "kind": "Puzzle game",
     "path": "days/08/"
+  },
+  {
+    "day": 9,
+    "title": "Rehearsal Room 4",
+    "kind": "Escape room",
+    "path": "days/09/"
   }
 ]
