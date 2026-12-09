@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Enclosure Studio · Day 10</title>
+<meta name="description" content="Design the artwork for your next pedal build and export a print-ready decal and drill template.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Fraunces:opsz,wght@9..144,900&family=Metal+Mania&family=Monoton&family=Pacifico&family=Rubik+Mono+One&family=Space+Grotesk:wght@400;500;700&family=Special+Elite&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#121016;--panel:#1d1924;--panel2:#26202f;--line:#372e43;--text:#f2e9da;--muted:#b0a6bd;--gold:#e8b44a;--ok:#56d48b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#33283f,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(30px,5vw,50px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.sub{color:var(--muted);margin:8px 0 16px;max-width:720px;line-height:1.45}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}
+.bench{position:sticky;top:10px;background:repeating-linear-gradient(90deg,#3b2a1d 0 60px,#3f2d1f 60px 120px);border-radius:16px;border:1px solid var(--line);padding:18px;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:inset 0 0 80px rgba(0,0,0,.5)}
+#stage{width:100%;display:flex;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+#stage svg{height:min(64vh,600px);width:auto;max-width:100%;filter:drop-shadow(0 18px 24px rgba(0,0,0,.55))}
+#stage [data-id]{cursor:grab}
+.meter{background:rgba(0,0,0,.45);border-radius:10px;padding:8px 14px;font-size:14px;text-align:center;max-width:100%}
+.meter b{color:var(--gold);font-size:18px}
+.meter i{color:var(--muted);font-style:normal;display:block;font-size:13px}
+.panel{display:flex;flex-direction:column;gap:12px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sec h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.row label{font-size:13px;color:var(--muted);min-width:62px}
+select,input[type=text],input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px;min-width:0}
+input[type=text]{flex:1}
+input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);padding:2px;cursor:pointer}
+input[type=range]{flex:1;accent-color:var(--gold)}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--gold)}
+.btn.main{background:var(--gold);color:#1a1205;border-color:var(--gold);font-weight:700}
+.btn.del{color:#ff8a8a}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme{border-radius:8px;border:1px solid var(--line);padding:10px 4px;font-size:12px;cursor:pointer;text-align:center;font-weight:700}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.45;margin:6px 0 0}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ok);color:#06260f;padding:10px 18px;border-radius:99px;font-weight:700;transition:transform .3s;z-index:20}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media (max-width:860px){.app{grid-template-columns:1fr}.bench{position:relative;top:0}#stage svg{height:56vh}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <h1><small>Day 10</small>Enclosure Studio</h1>
+  <p class="sub">Every build deserves better than a bare box and a label-maker. Design the face of your next pedal, drag the parts where the holes go, then export a true-size decal and a drill template for the bench.</p>
+
+  <div class="app">
+    <div class="bench">
+      <div id="stage"></div>
+      <div class="meter" id="meter"></div>
+    </div>
+
+    <div class="panel">
+      <div class="sec">
+        <h3>The box</h3>
+        <div class="row"><label>Enclosure</label><select id="encl"></select></div>
+        <div class="row"><label>Name</label><input type="text" id="name" maxlength="28"><button class="btn" id="gen" title="Generate a name">🎲</button></div>
+        <div class="row"><label>Type</label><input type="text" id="type" maxlength="28"></div>
+        <div class="row"><button class="btn main" id="surprise">✨ Surprise me</button><button class="btn" id="resetBtn">Start again</button></div>
+      </div>
+
+      <div class="sec">
+        <h3>Paint job</h3>
+        <div class="themes" id="themes"></div>
+        <div class="row"><label>Base</label><input type="color" id="c1"><label style="min-width:0">Pattern</label><select id="pattern"></select><input type="color" id="c2"></div>
+        <div class="row"><label>Title font</label><select id="font"></select></div>
+        <div class="row"><label>Ink</label><input type="color" id="ink"><label style="min-width:0">Labels</label><select id="lfont"></select></div>
+      </div>
+
+      <div class="sec">
+        <h3>Parts</h3>
+        <div class="grid2">
+          <button class="btn" data-add="knob">＋ Knob</button><button class="btn" data-add="switch">＋ Footswitch</button>
+          <button class="btn" data-add="led">＋ LED</button><button class="btn" data-add="text">＋ Text</button>
+          <button class="btn" data-add="toggle">＋ Mini toggle</button><button class="btn" data-add="sticker">＋ Sticker</button>
+        </div>
+        <p class="hint">Drag parts on the box. Click one to edit it. Arrow keys nudge, Delete removes. It snaps to the centre line.</p>
+      </div>
+
+      <div class="sec" id="selSec" hidden>
+        <h3 id="selTitle">Selected</h3>
+        <div id="selBody"></div>
+      </div>
+
+      <div class="sec">
+        <h3>Export</h3>
+        <label class="chk"><input type="checkbox" id="optGuides" checked> Hole cut guides on the decal</label>
+        <label class="chk"><input type="checkbox" id="optBleed" checked> 2mm bleed (for trimming)</label>
+        <div class="grid2" style="margin-top:8px">
+          <button class="btn main" id="expSvg">Decal (SVG)</button><button class="btn" id="expPng">Decal (PNG, 600dpi)</button>
+        </div>
+        <div class="row"><button class="btn" id="expDrill" style="flex:1">Drill template (SVG)</button></div>
+        <p class="hint">Exports are true size in millimetres. Print at 100% (no "fit to page") onto waterslide decal paper, or straight onto a sticker sheet if you're feeling lazy.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ------------------------------------------------------------ data
+const ENCL = { '1590A':{w:38,h:92,label:'1590A · tiny (38×92mm)'}, '1590B':{w:60,h:112,label:'1590B · classic (60×112mm)'}, '125B':{w:66,h:121,label:'125B · roomy (66×121mm)'}, '1590BB':{w:94,h:119,label:'1590BB · big (94×119mm)'} };
+const HOLE = { knob:7, switch:12, led:5, toggle:6 };
+const FONTS = { 'Bungee':'Bungee', 'Monoton':'Monoton', 'Pacifico':'Pacifico', 'Special Elite':'Special Elite', 'Rubik Mono One':'Rubik Mono One', 'Metal Mania':'Metal Mania', 'Fraunces':'Fraunces:opsz,wght@9..144,900', 'Space Grotesk':'Space Grotesk:wght@700' };
+const FW = f => f === 'Fraunces' || f === 'Space Grotesk' ? 900 : 400;
+const PATTERNS = ['solid','stripes','dots','checker','sunburst','snow','waves','sparkle'];
+const STICKERS = ['star','bolt','snowflake','holly','skull','heart','ring','moon'];
+const THEMES = {
+  'Festive':   {c1:'#a3121f', c2:'#ffffff', pattern:'snow',    font:'Pacifico',       ink:'#fff7e6', lfont:'Space Grotesk'},
+  'Doom':      {c1:'#0d0b0b', c2:'#4a0b0b', pattern:'sunburst',font:'Metal Mania',    ink:'#e8d9b0', lfont:'Special Elite'},
+  'Boutique':  {c1:'#ece2cc', c2:'#d8cbb0', pattern:'solid',   font:'Fraunces',       ink:'#3b2a1a', lfont:'Space Grotesk'},
+  'Neon':      {c1:'#0b0b1e', c2:'#1d1d4a', pattern:'stripes', font:'Monoton',        ink:'#ff4fb0', lfont:'Space Grotesk'},
+  'Hammertone':{c1:'#3f5e4f', c2:'#56796a', pattern:'dots',    font:'Bungee',         ink:'#f3e9c6', lfont:'Bungee'},
+  'Candy cane':{c1:'#fbf7f2', c2:'#d3122d', pattern:'stripes', font:'Rubik Mono One', ink:'#14301f', lfont:'Rubik Mono One'},
+};
+const ADJ = ['Furious','Damp','Haunted','Lukewarm','Festive','Unholy','Sleepy','Velvet','Rusty','Overcooked','Polite','Feral','Tinsel','Grumpy','Cosmic','Soggy','Glacial','Suspicious','Brutal','Gentle','Second-hand','Forbidden','Medium'];
+const NOUN = ['Biscuit','Reindeer','Sprout','Goblin','Nan','Avalanche','Gravy','Bauble','Yeti','Kazoo','Cardigan','Elf','Wizard','Tractor','Pudding','Walrus','Crumpet','Chimney','Snowman','Badger','Trifle'];
+const TYPES = ['Fuzz','Overdrive','Boost','Chorus','Destroyer','Sustainer','Phaser','Tremolo','Bitcrusher','Octave Fuzz','Distortion','Wobbler'];
+const LABELS = [['LEVEL','GAIN','TONE'],['VOLUME','FILTH','TONE'],['LOUD','HAIR','BRIGHT'],['OUTPUT','DRIVE','MIDDLE','BITE'],['VOL','SPROUTS','GRAVY'],['MIX','DECAY','CHAOS'],['LEVEL','FUZZ','NAN']];
+const QUIPS = [[0,'Honest. Suspiciously honest.'],[150,'"Hand-wired" (by a machine named Hand).'],[220,'Includes mojo. Mojo not included.'],[300,'Hand-wired by elves on minimum wage.'],[380,'Comes in a velvet bag you\'ll never use.'],[460,'Two-year waiting list. Sounds like a pedal.'],[560,'The capacitors are "vintage". They\'re from a drawer.']];
+
+// ------------------------------------------------------------ design
+let d, sel = null, nid = 1;
+const newName = () => `${pick(ADJ)} ${pick(NOUN)}`;
+function fresh(themeName){
+  const t = THEMES[themeName || 'Festive'];
+  d = { encl:'1590B', name:newName(), type:pick(TYPES), ...t, parts:[] }; nid = 1;
+  layout(pick(LABELS).slice(0,3)); sel = null;
+}
+function layout(labels){
+  const E = ENCL[d.encl], W = E.w, H = E.h; d.parts = [];
+  const n = d.encl === '1590A' ? 1 : labels.length, ks = d.encl === '1590A' ? 0 : (W - 14) / Math.max(1, n - 1);
+  if (n === 1) add('knob', {x:W/2, y:H*.2, label:labels[0]}, false);
+  else if (n === 3 && W < 70) { add('knob',{x:W*.27,y:H*.17,label:labels[0]},false); add('knob',{x:W*.73,y:H*.17,label:labels[2]},false); add('knob',{x:W/2,y:H*.32,label:labels[1]},false); }
+  else labels.forEach((l,i) => add('knob', {x:7 + i*ks, y:H*.18, label:l}, false));
+  add('text', {x:W/2, y:H*.55, text:'{name}', size:Math.min(9, W/7), outline:false}, false);
+  add('text', {x:W/2, y:H*.55 + Math.min(9, W/7)*.95, text:'{type}', size:3.6, outline:false, lab:true}, false);
+  add('led', {x:W/2, y:H*.68, col:'#ff2a2a'}, false);
+  add('switch', {x:W/2, y:H*.84}, false);
+}
+function add(type, props = {}, doSel = true){
+  const E = ENCL[d.encl];
+  const base = { knob:{label:'KNOB', size:16}, switch:{}, led:{col:'#ff2a2a'}, toggle:{label:'', a:'ON', b:'OFF'}, text:{text:'Text', size:5, outline:false}, sticker:{kind:pick(STICKERS), size:10, col:'#ffd23f', rot:0} }[type];
+  const p = { id:nid++, type, x:E.w/2, y:E.h/2, ...base, ...props };
+  d.parts.push(p); if (doSel){ sel = p.id; panelSel(); save(); render(); }
+  return p;
+}
+const save = () => store.set('es.design', d);
+function load(){ const s = store.get('es.design', null); if (s && s.parts && ENCL[s.encl]){ d = s; nid = Math.max(0, ...d.parts.map(p => p.id)) + 1; } else fresh(); }
+
+// ------------------------------------------------------------ svg
+function seeded(seed){ let s = seed>>>0; return () => (s = (s*1664525 + 1013904223)>>>0) / 4294967296; }
+function patternMarkup(W, H, b){
+  const c2 = d.c2, r = `x="${-b}" y="${-b}" width="${W+2*b}" height="${H+2*b}"`;
+  switch (d.pattern){
+    case 'stripes': return `<pattern id="pt" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><rect width="4" height="8" fill="${c2}"/></pattern><rect ${r} fill="url(#pt)"/>`;
+    case 'dots': return `<pattern id="pt" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.1" fill="${c2}"/></pattern><rect ${r} fill="url(#pt)"/>`;
+    case 'checker': return `<pattern id="pt" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="${c2}"/><rect x="5" y="5" width="5" height="5" fill="${c2}"/></pattern><rect ${r} fill="url(#pt)"/>`;
+    case 'waves': return `<pattern id="pt" width="12" height="6" patternUnits="userSpaceOnUse"><path d="M0 3q3-3 6 0t6 0" stroke="${c2}" stroke-width="1.2" fill="none"/></pattern><rect ${r} fill="url(#pt)"/>`;
+    case 'sunburst': { let s = ''; const cx = W/2, cy = H*.55, R = H*1.2; for (let i=0;i<28;i+=2){ const a0 = i/28*Math.PI*2, a1 = (i+1)/28*Math.PI*2; s += `<path d="M${cx} ${cy}L${(cx+R*Math.cos(a0)).toFixed(2)} ${(cy+R*Math.sin(a0)).toFixed(2)}L${(cx+R*Math.cos(a1)).toFixed(2)} ${(cy+R*Math.sin(a1)).toFixed(2)}z" fill="${c2}"/>`; } return s; }
+    case 'snow': { const R = seeded(W*H); let s = `<g fill="${c2}">`; for (let i=0;i<Math.round(W*H/22);i++) s += `<circle cx="${(R()*(W+2*b)-b).toFixed(2)}" cy="${(R()*(H+2*b)-b).toFixed(2)}" r="${(.25+R()*.75).toFixed(2)}" opacity="${(.45+R()*.55).toFixed(2)}"/>`; return s + '</g>'; }
+    case 'sparkle': { const R = seeded(W+H); let s = `<g fill="${c2}">`; for (let i=0;i<Math.round(W*H/90);i++){ const x = R()*W, y = R()*H, k = .6+R()*1.6; s += `<path d="M${x.toFixed(2)} ${(y-k*2).toFixed(2)}q${(k*.3).toFixed(2)} ${(k*1.7).toFixed(2)} ${(k*2).toFixed(2)} ${(k*2).toFixed(2)}q${(-k*1.7).toFixed(2)} ${(k*.3).toFixed(2)} ${(-k*2).toFixed(2)} ${(k*2).toFixed(2)}q${(-k*.3).toFixed(2)} ${(-k*1.7).toFixed(2)} ${(-k*2).toFixed(2)} ${(-k*2).toFixed(2)}q${(k*1.7).toFixed(2)} ${(-k*.3).toFixed(2)} ${(k*2).toFixed(2)} ${(-k*2).toFixed(2)}z"/>`; } return s + '</g>'; }
+    default: return '';
+  }
+}
+function stickerPath(kind, col){
+  // all in a 20x20 box centred on 0,0
+  switch (kind){
+    case 'star': { let pts = []; for (let i=0;i<10;i++){ const r = i%2 ? 4.2 : 10, a = -Math.PI/2 + i*Math.PI/5; pts.push((r*Math.cos(a)).toFixed(2)+','+(r*Math.sin(a)).toFixed(2)); } return `<polygon points="${pts.join(' ')}" fill="${col}"/>`; }
+    case 'bolt': return `<path d="M2 -10L-7 2h6l-3 8 10-12h-6l3-8z" fill="${col}"/>`;
+    case 'snowflake': { let s = `<g stroke="${col}" stroke-width="1.6" stroke-linecap="round" fill="none">`; for (let i=0;i<6;i++) s += `<g transform="rotate(${i*60})"><path d="M0 0V-9M0 -5l-3 -3M0 -5l3 -3"/></g>`; return s + '</g>'; }
+    case 'holly': return `<path d="M0 0c-3-6-8-6-10-3 2 0 2 2 1 3 2 0 3 1 2 3 3-1 5 -1 7-3z" fill="#2f7d3a"/><path d="M0 0c3-6 8-6 10-3-2 0-2 2-1 3-2 0-3 1-2 3-3-1-5-1-7-3z" fill="#2f7d3a"/><circle cx="-1.6" cy="1.6" r="2.2" fill="${col}"/><circle cx="1.8" cy="2" r="2.2" fill="${col}"/><circle cx="0" cy="-1" r="2.2" fill="${col}"/>`;
+    case 'skull': return `<path d="M0 -9c-6 0-9 4-9 8 0 3 2 5 3 6v3h12v-3c1-1 3-3 3-6 0-4-3-8-9-8z" fill="${col}"/><circle cx="-3.4" cy="0" r="2.4" fill="#000" opacity=".8"/><circle cx="3.4" cy="0" r="2.4" fill="#000" opacity=".8"/><path d="M-1 4l1-2 1 2z" fill="#000" opacity=".8"/>`;
+    case 'heart': return `<path d="M0 8C-9 2-10-3-8-6s6-3 8 1c2-4 6-4 8-1s1 8-8 14z" fill="${col}"/>`;
+    case 'ring': return `<circle r="8.5" fill="none" stroke="${col}" stroke-width="2"/><circle r="4.5" fill="none" stroke="${col}" stroke-width="1"/>`;
+    case 'moon': return `<path d="M3 -9a9 9 0 1 0 6 13 7 7 0 1 1 -6 -13z" fill="${col}"/>`;
+  }
+  return '';
+}
+const tx = s => esc(s.replace('{name}', d.name).replace('{type}', d.type));
+function svgMarkup(o = {}){
+  const E = ENCL[d.encl], W = E.w, H = E.h, b = o.bleed ? 2 : 0, ed = !!o.editor, m = ed ? 3 : b;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" ${ed ? '' : `width="${W+2*m}mm" height="${H+2*m}mm" `}viewBox="${-m} ${-m} ${W+2*m} ${H+2*m}">`;
+  if (o.fontCss) s += `<style>${o.fontCss}</style>`;
+  s += `<defs><clipPath id="cl"><rect x="${-b}" y="${-b}" width="${W+2*b}" height="${H+2*b}" rx="${ed?3.5:b?0:3.5}"/></clipPath><radialGradient id="kg" cx=".35" cy=".3"><stop offset="0" stop-color="#555"/><stop offset="1" stop-color="#0c0c0c"/></radialGradient><radialGradient id="mg" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a8a8a"/></radialGradient></defs>`;
+  s += `<g clip-path="url(#cl)"><rect x="${-b}" y="${-b}" width="${W+2*b}" height="${H+2*b}" fill="${d.c1}"/>${d.pattern==='solid'?'':patternMarkup(W,H,b)}`;
+  if (ed) s += `<rect width="${W}" height="${H}" rx="3.5" fill="url(#mg)" opacity=".08"/>`;
+  s += '</g>';
+  const lf = `font-family="${d.lfont}" font-weight="${FW(d.lfont)}"`;
+  // artwork layer
+  d.parts.filter(p => p.type === 'sticker').forEach(p => { s += `<g transform="translate(${p.x} ${p.y}) rotate(${p.rot||0}) scale(${p.size/20})" data-id="${p.id}">${stickerPath(p.kind, p.col)}${ed?`<circle r="11" fill="transparent"/>`:''}</g>`; });
+  d.parts.filter(p => p.type === 'text').forEach(p => { const f = p.lab ? d.lfont : d.font; const st = p.outline ? `stroke="${d.c1}" stroke-width="${(p.size*.18).toFixed(2)}" paint-order="stroke" stroke-linejoin="round"` : '';
+    s += `<text x="${p.x}" y="${p.y}" text-anchor="middle" dominant-baseline="middle" font-family="${f}" font-weight="${FW(f)}" font-size="${p.size}" fill="${d.ink}" ${st} data-id="${p.id}">${tx(p.text)}</text>`; });
+  d.parts.filter(p => p.type === 'knob').forEach(p => { s += `<text x="${p.x}" y="${p.y + p.size/2 + 3.6}" text-anchor="middle" ${lf} font-size="3" letter-spacing=".25" fill="${d.ink}">${esc(p.label)}</text>`; });
+  d.parts.filter(p => p.type === 'toggle').forEach(p => { if (p.label) s += `<text x="${p.x}" y="${p.y + 8.5}" text-anchor="middle" ${lf} font-size="2.6" fill="${d.ink}">${esc(p.label)}</text>`; if (p.a) s += `<text x="${p.x}" y="${p.y - 5.5}" text-anchor="middle" ${lf} font-size="2.2" fill="${d.ink}">${esc(p.a)}</text>`; if (p.b) s += `<text x="${p.x}" y="${p.y + 6}" text-anchor="middle" ${lf} font-size="2.2" fill="${d.ink}" opacity="${p.label?0:1}">${esc(p.b)}</text>`; });
+  // hardware (editor preview) or cut guides (export)
+  d.parts.filter(p => HOLE[p.type]).forEach(p => {
+    if (ed){
+      if (p.type === 'knob'){ const r = p.size/2, a = ((p.id*73)%270) - 135; s += `<g data-id="${p.id}" transform="translate(${p.x} ${p.y})"><circle r="${r+.6}" fill="#000" opacity=".35" cy=".8"/><circle r="${r}" fill="url(#kg)"/><circle r="${r*.72}" fill="#1b1b1b" stroke="#333" stroke-width=".3"/><line x1="0" y1="${-r*.15}" x2="0" y2="${-r*.92}" stroke="#eee" stroke-width=".9" stroke-linecap="round" transform="rotate(${a})"/></g>`; }
+      if (p.type === 'switch') s += `<g data-id="${p.id}" transform="translate(${p.x} ${p.y})"><polygon points="${[0,1,2,3,4,5].map(i => (8.5*Math.cos(i*Math.PI/3)).toFixed(2)+','+(8.5*Math.sin(i*Math.PI/3)).toFixed(2)).join(' ')}" fill="#9a9a9a" stroke="#666" stroke-width=".3"/><circle r="6" fill="url(#mg)"/><circle r="4.2" fill="#cfcfcf" stroke="#999" stroke-width=".3"/></g>`;
+      if (p.type === 'led') s += `<g data-id="${p.id}" transform="translate(${p.x} ${p.y})"><circle r="6" fill="${p.col}" opacity=".25"/><circle r="3.6" fill="#bbb"/><circle r="2.5" fill="${p.col}"/><circle r="1" cx="-.8" cy="-.8" fill="#fff" opacity=".7"/></g>`;
+      if (p.type === 'toggle') s += `<g data-id="${p.id}" transform="translate(${p.x} ${p.y})"><circle r="4.4" fill="#aaa" stroke="#666" stroke-width=".3"/><circle r="3" fill="#ddd"/><rect x="-.9" y="-6" width="1.8" height="6" rx=".9" fill="#eee" stroke="#888" stroke-width=".2"/><circle r="7" fill="transparent"/></g>`;
+    } else if (o.guides){ const r = HOLE[p.type]/2; s += `<g stroke="#000" stroke-width=".15" fill="none" opacity=".55"><circle cx="${p.x}" cy="${p.y}" r="${r}" stroke-dasharray=".6 .6"/></g>`; }
+  });
+  if (ed){
+    const p = d.parts.find(q => q.id === sel);
+    if (p){ const bb = bbox(p); s += `<rect x="${bb[0]}" y="${bb[1]}" width="${bb[2]}" height="${bb[3]}" fill="none" stroke="#56d48b" stroke-width=".5" stroke-dasharray="1.4 1" rx="1" pointer-events="none"/>`; }
+    if (o.snapX) s += `<line x1="${W/2}" y1="0" x2="${W/2}" y2="${H}" stroke="#56d48b" stroke-width=".3" pointer-events="none"/>`;
+    s += `<rect width="${W}" height="${H}" rx="3.5" fill="none" stroke="#000" stroke-opacity=".35" stroke-width=".5" pointer-events="none"/>`;
+  }
+  return s + '</svg>';
+}
+function bbox(p){
+  const pad = 1.2;
+  if (p.type === 'knob') return [p.x - p.size/2 - pad, p.y - p.size/2 - pad, p.size + 2*pad, p.size + 2*pad + 4];
+  if (p.type === 'switch') return [p.x-10, p.y-10, 20, 20];
+  if (p.type === 'led') return [p.x-5, p.y-5, 10, 10];
+  if (p.type === 'toggle') return [p.x-6, p.y-8, 12, 18];
+  if (p.type === 'sticker') return [p.x - p.size*.55, p.y - p.size*.55, p.size*1.1, p.size*1.1];
+  const w = Math.max(6, tx(p.text).length * p.size * .62); return [p.x - w/2, p.y - p.size*.7, w, p.size*1.4];
+}
+
+// ------------------------------------------------------------ render + drag
+let snapX = false;
+function render(){ $('stage').innerHTML = svgMarkup({editor:true, snapX}); meter(); }
+function meter(){
+  const k = d.parts.filter(p => p.type==='knob').length, st = d.parts.filter(p => p.type==='sticker').length, tg = d.parts.filter(p => p.type==='toggle').length;
+  const price = 99 + k*38 + tg*25 + st*9 + (d.pattern!=='solid'?30:0) + (['Monoton','Metal Mania'].includes(d.font)?45:0) + (d.encl==='1590BB'?60:0) + (d.name.length > 16 ? 20 : 0);
+  const q = QUIPS.filter(x => price >= x[0]).pop()[1];
+  $('meter').innerHTML = `Boutique-o-meter: <b>£${price}</b><i>${q}</i>`;
+}
+function svgPt(e){ const svg = $('stage').querySelector('svg'); const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+let drag = null;
+$('stage').addEventListener('pointerdown', e => {
+  const t = e.target.closest('[data-id]'); if (!t){ sel = null; panelSel(); render(); return; }
+  const p = d.parts.find(q => q.id === +t.dataset.id); if (!p) return;
+  e.preventDefault(); sel = p.id; const pt = svgPt(e); drag = {p, dx: pt.x - p.x, dy: pt.y - p.y};
+  $('stage').setPointerCapture(e.pointerId); panelSel(); render();
+});
+$('stage').addEventListener('pointermove', e => {
+  if (!drag) return; const E = ENCL[d.encl], pt = svgPt(e);
+  let x = Math.round((pt.x - drag.dx)*2)/2, y = Math.round((pt.y - drag.dy)*2)/2;
+  snapX = Math.abs(x - E.w/2) < 1.5; if (snapX) x = E.w/2;
+  drag.p.x = Math.max(0, Math.min(E.w, x)); drag.p.y = Math.max(0, Math.min(E.h, y)); render();
+});
+const endDrag = () => { if (!drag) return; drag = null; snapX = false; save(); render(); };
+$('stage').addEventListener('pointerup', endDrag); $('stage').addEventListener('pointercancel', endDrag);
+addEventListener('keydown', e => {
+  if (!sel || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  const p = d.parts.find(q => q.id === sel); if (!p) return;
+  const mv = {ArrowLeft:[-.5,0], ArrowRight:[.5,0], ArrowUp:[0,-.5], ArrowDown:[0,.5]}[e.key];
+  if (mv){ e.preventDefault(); p.x += mv[0]; p.y += mv[1]; save(); render(); }
+  if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); removeSel(); }
+});
+function removeSel(){ d.parts = d.parts.filter(q => q.id !== sel); sel = null; panelSel(); save(); render(); }
+
+// ------------------------------------------------------------ panels
+function opts(el, list, cur, lab = x => x){ el.innerHTML = list.map(v => `<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(lab(v))}</option>`).join(''); }
+function panelMain(){
+  opts($('encl'), Object.keys(ENCL), d.encl, k => ENCL[k].label);
+  opts($('pattern'), PATTERNS, d.pattern); opts($('font'), Object.keys(FONTS), d.font); opts($('lfont'), Object.keys(FONTS), d.lfont);
+  $('name').value = d.name; $('type').value = d.type; $('c1').value = d.c1; $('c2').value = d.c2; $('ink').value = d.ink;
+  $('font').style.fontFamily = d.font;
+}
+function panelSel(){
+  const p = d.parts.find(q => q.id === sel); $('selSec').hidden = !p; if (!p) return;
+  const nm = {knob:'Knob', switch:'Footswitch', led:'LED', toggle:'Mini toggle', text:'Text', sticker:'Sticker'}[p.type];
+  $('selTitle').textContent = 'Selected: ' + nm;
+  let h = '';
+  if (p.type === 'knob') h += `<div class="row"><label>Label</label><input type="text" data-k="label" value="${esc(p.label)}" maxlength="14"></div><div class="row"><label>Knob size</label><input type="range" min="10" max="24" step="1" data-k="size" data-n="1" value="${p.size}"></div>`;
+  if (p.type === 'toggle') h += `<div class="row"><label>Up</label><input type="text" data-k="a" value="${esc(p.a)}" maxlength="8"><label style="min-width:0">Down</label><input type="text" data-k="b" value="${esc(p.b)}" maxlength="8"></div><div class="row"><label>Label</label><input type="text" data-k="label" value="${esc(p.label)}" maxlength="12"></div>`;
+  if (p.type === 'led') h += `<div class="row"><label>Colour</label><input type="color" data-k="col" value="${p.col}"></div>`;
+  if (p.type === 'text') h += `<div class="row"><label>Text</label><input type="text" data-k="text" value="${esc(p.text)}" maxlength="30"></div><p class="hint" style="margin:0 0 6px">{name} and {type} are filled in from the box settings.</p><div class="row"><label>Size</label><input type="range" min="2" max="16" step=".5" data-k="size" data-n="1" value="${p.size}"></div><label class="chk"><input type="checkbox" data-k="outline" data-b="1" ${p.outline?'checked':''}> Outline (for busy patterns)</label><label class="chk"><input type="checkbox" data-k="lab" data-b="1" ${p.lab?'checked':''}> Use the label font</label>`;
+  if (p.type === 'sticker') h += `<div class="row"><label>Shape</label><select data-k="kind">${STICKERS.map(k => `<option ${k===p.kind?'selected':''}>${k}</option>`).join('')}</select><input type="color" data-k="col" value="${p.col}"></div><div class="row"><label>Size</label><input type="range" min="4" max="40" step="1" data-k="size" data-n="1" value="${p.size}"></div><div class="row"><label>Rotate</label><input type="range" min="-180" max="180" step="5" data-k="rot" data-n="1" value="${p.rot||0}"></div>`;
+  if (HOLE[p.type]) h += `<p class="hint">Drill hole: ${HOLE[p.type]}mm.</p>`;
+  h += `<div class="row"><button class="btn" id="dup">Duplicate</button><button class="btn del" id="delBtn">Remove</button></div>`;
+  $('selBody').innerHTML = h;
+  $('selBody').querySelectorAll('[data-k]').forEach(el => el.addEventListener('input', () => { const k = el.dataset.k; p[k] = el.dataset.b ? el.checked : el.dataset.n ? +el.value : el.value; save(); render(); }));
+  $('delBtn').addEventListener('click', removeSel);
+  $('dup').addEventListener('click', () => { const c = {...p, id:nid++, x:p.x + 4, y:p.y + 4}; d.parts.push(c); sel = c.id; panelSel(); save(); render(); });
+}
+$('themes').innerHTML = Object.entries(THEMES).map(([n,t]) => `<div class="theme" data-t="${n}" style="background:${t.pattern==='stripes'?`repeating-linear-gradient(35deg,${t.c1} 0 6px,${t.c2} 6px 12px)`:t.c1};color:${t.ink};font-family:${t.font}">${n}</div>`).join('');
+$('themes').querySelectorAll('.theme').forEach(el => el.addEventListener('click', () => { Object.assign(d, THEMES[el.dataset.t]); panelMain(); save(); render(); }));
+$('encl').addEventListener('change', () => { const o = ENCL[d.encl], n = ENCL[$('encl').value]; d.parts.forEach(p => { p.x = +(p.x / o.w * n.w).toFixed(1); p.y = +(p.y / o.h * n.h).toFixed(1); }); d.encl = $('encl').value; save(); render(); });
+['name','type'].forEach(k => $(k).addEventListener('input', () => { d[k] = $(k).value; save(); render(); }));
+['c1','c2','ink','pattern','font','lfont'].forEach(k => $(k).addEventListener('input', () => { d[k] = $(k).value; if (k === 'font') $('font').style.fontFamily = d.font; save(); render(); }));
+$('gen').addEventListener('click', () => { d.name = newName(); d.type = pick(TYPES); panelMain(); save(); render(); });
+$('surprise').addEventListener('click', () => { const keep = d.encl; fresh(pick(Object.keys(THEMES))); d.encl = keep; layout(pick(LABELS)); if (Math.random() < .5) add('toggle', {x:ENCL[d.encl].w*.82, y:ENCL[d.encl].h*.68, a:pick(['ON','LOUD','YES','NICE']), b:pick(['OFF','LOUDER','NO','NAUGHTY'])}, false);
+  const nS = 1 + Math.floor(Math.random()*3); for (let i=0;i<nS;i++) add('sticker', {x:ENCL[d.encl].w*(.15+Math.random()*.7), y:ENCL[d.encl].h*(.38+Math.random()*.1), size:6+Math.random()*6, rot:Math.round(Math.random()*60-30), col:pick(['#ffd23f','#ffffff','#56d48b','#ff4fb0','#e8b44a'])}, false);
+  sel = null; panelMain(); panelSel(); save(); render(); });
+$('resetBtn').addEventListener('click', () => { fresh(); panelMain(); panelSel(); save(); render(); });
+document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { const E = ENCL[d.encl]; add(b.dataset.add, {x:E.w/2 + (Math.random()*8-4), y:E.h*.45 + (Math.random()*8-4)}); }));
+
+// ------------------------------------------------------------ export
+const fontCache = {};
+async function fontCss(families){
+  const fams = [...new Set(families)].filter(f => FONTS[f]); const key = fams.join('|'); if (key in fontCache) return fontCache[key];
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 5000);
+    const css = await (await fetch('https://fonts.googleapis.com/css2?' + fams.map(f => 'family=' + FONTS[f].replace(/ /g,'+')).join('&') + '&display=swap', {signal:ctl.signal})).text();
+    const blocks = css.split('/*').filter(bk => /^\s*latin\s*\*\//.test(bk)).map(bk => bk.replace(/^[^*]*\*\//, ''));
+    let out = '';
+    for (const bk of blocks.length ? blocks : [css]){
+      const m = bk.match(/url\((https:[^)]+)\)/); if (!m) continue;
+      const blob = await (await fetch(m[1], {signal:ctl.signal})).blob();
+      const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(blob); });
+      out += bk.replace(m[1], data).replace(/unicode-range:[^;]+;/, '');
+    }
+    clearTimeout(to); return fontCache[key] = out;
+  } catch { return fontCache[key] = ''; }
+}
+function slug(){ return (d.name + ' ' + d.type).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'pedal'; }
+function download(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2400); }
+const usedFonts = () => [d.font, d.lfont];
+async function decalSvg(){ const css = await fontCss(usedFonts()); return svgMarkup({guides:$('optGuides').checked, bleed:$('optBleed').checked, fontCss:css}); }
+$('expSvg').addEventListener('click', async () => { const s = await decalSvg(); download(slug() + '-decal.svg', new Blob([s], {type:'image/svg+xml'})); toast('Decal saved. Print at 100%.'); });
+$('expPng').addEventListener('click', async () => {
+  const s = await decalSvg(), E = ENCL[d.encl], m = $('optBleed').checked ? 2 : 0, px = mm => Math.round(mm/25.4*600);
+  const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = px(E.w + 2*m); c.height = px(E.h + 2*m); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    c.toBlob(b => { download(slug() + '-decal-600dpi.png', b); toast('PNG saved. 600dpi, true size.'); }, 'image/png'); };
+  img.onerror = () => toast('PNG export failed. Try the SVG.');
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+});
+$('expDrill').addEventListener('click', () => {
+  const E = ENCL[d.encl], W = E.w, H = E.h, M = 14;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${W+2*M}mm" height="${H+2*M+16}mm" viewBox="${-M} ${-M} ${W+2*M} ${H+2*M+16}" font-family="Arial, sans-serif">`;
+  s += `<rect x="${-M}" y="${-M}" width="${W+2*M}" height="${H+2*M+16}" fill="#fff"/><rect width="${W}" height="${H}" rx="3.5" fill="none" stroke="#000" stroke-width=".3"/>`;
+  s += `<line x1="${W/2}" y1="-4" x2="${W/2}" y2="${H+4}" stroke="#999" stroke-width=".15" stroke-dasharray="2 1"/>`;
+  d.parts.filter(p => HOLE[p.type]).forEach(p => { const r = HOLE[p.type]/2;
+    s += `<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="none" stroke="#c00" stroke-width=".25"/><path d="M${p.x-r-2} ${p.y}h${2*r+4}M${p.x} ${p.y-r-2}v${2*r+4}" stroke="#c00" stroke-width=".15"/><text x="${p.x + r + 1}" y="${p.y - r - .6}" font-size="2.4" fill="#c00">Ø${HOLE[p.type]}</text>`; });
+  s += `<text x="${W/2}" y="${H+7}" text-anchor="middle" font-size="3.2" font-weight="bold">${esc(d.name)} · ${esc(d.type)} · ${d.encl} drill template</text><text x="${W/2}" y="${H+11.5}" text-anchor="middle" font-size="2.6" fill="#555">Print at 100%. Check: this line is exactly 50mm.</text><line x1="${W/2-25}" y1="${H+14}" x2="${W/2+25}" y2="${H+14}" stroke="#000" stroke-width=".4"/>`;
+  s += `<text x="0" y="-6" font-size="2.4" fill="#555">Tape to the box, centre-punch the crosses, pilot drill, then step up. Measure twice. Swear once.</text></svg>`;
+  download(slug() + '-drill-template.svg', new Blob([s], {type:'image/svg+xml'})); toast('Drill template saved.');
+});
+
+// ------------------------------------------------------------ go
+load(); panelMain(); render();
+document.fonts && document.fonts.ready.then(render);
+if (new URLSearchParams(location.search).has('debug')) window.__es = { get d(){return d;}, svgMarkup, decalSvg, fontCss };
+</script>
+</body>
+</html>

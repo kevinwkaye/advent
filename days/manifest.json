@@ -52,5 +52,11 @@
     "title": "Rehearsal Room 4",
     "kind": "Escape room",
     "path": "days/09/"
+  },
+  {
+    "day": 10,
+    "title": "Enclosure Studio",
+    "kind": "Design tool",
+    "path": "days/10/"
   }
 ]
