@@ -1,0 +1,16 @@
+name: Day 11 · Tinsel
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/tinsel/**", ".github/workflows/day11-tinsel.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: tinsel
+      product: Tinsel
+      tag: day-11
+      title: "Day 11 · Tinsel"
