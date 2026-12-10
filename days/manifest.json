@@ -58,5 +58,11 @@
     "title": "Enclosure Studio",
     "kind": "Design tool",
     "path": "days/10/"
+  },
+  {
+    "day": 11,
+    "title": "Tinsel",
+    "kind": "VST3 plugin",
+    "path": "days/11/"
   }
 ]

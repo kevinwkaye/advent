@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tinsel · Day 11</title>
+<meta name="description" content="A wobbly tape chorus and vibrato with an expression input and a footswitch that tangles the tape. VST3 for Windows and the Pi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(0,0,0,.26);--line:rgba(255,255,255,.12);--text:#f3ead8;--muted:#b7cbbf;--gold:#e8b44a;--red:#d23a3a;--silver:#d9dee6}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#1f4030,#0c1a13);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:340px 1fr;gap:28px;align-items:center;margin:14px 0 20px}
+@media (max-width:720px){.hero{grid-template-columns:1fr;text-align:center}#tape{margin:0 auto}}
+#tape{width:340px;max-width:100%;height:auto;aspect-ratio:340/250;display:block}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(48px,9vw,88px);margin:4px 0 6px;line-height:.9}
+.tag{font-size:20px;color:var(--muted);margin:0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:28px;margin:0 0 6px}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.demo{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:rgba(255,255,255,.08);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-weight:700;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#1b1405;border-color:var(--gold)}
+.btn.on{background:var(--silver);color:#12261c;border-color:var(--silver)}
+.btn.held{background:var(--red);border-color:var(--red)}
+label.ctl{display:flex;gap:8px;align-items:center;color:var(--muted)}
+input[type=range]{accent-color:var(--gold)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#1b1405;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.25);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--gold);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol,ul{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b,ul b{color:var(--text)}
+code{background:rgba(0,0,0,.35);padding:1px 6px;border-radius:5px;font-size:.92em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+.note{font-family:Caveat,cursive;font-size:22px;color:var(--gold);margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="hero">
+    <canvas id="tape" width="680" height="500" aria-label="A cassette tape with its reels turning"></canvas>
+    <div>
+      <div class="kicker">Day 11 · VST3 plugin</div>
+      <h1>Tinsel</h1>
+      <p class="tag">Tape chorus and vibrato. Wobbly, warm, and a bit tangled.</p>
+      <p class="note">Found in the loft, in a shoebox marked "XMAS MIX '94".</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p>Tinsel makes your guitar sound like it's coming off an old cassette: the gentle seasick <b>wow</b> of a stretched tape, the fast <b>flutter</b> of a tired motor, and a lush <b>chorus</b> (or full-on <b>vibrato</b>) on top. Turn up <b>Age</b> and the tape gets darker, crunchier and hissier, like it's been played every Christmas since 1994.</p>
+    <p>Then there's <b>Tangle</b>. Hold it, or stand on a footswitch, and the tape grinds to a halt like a cassette eating itself. Let go and it spins back up and catches up with you.</p>
+    <img class="shot" src="plugin.png" alt="The Tinsel plugin window">
+  </section>
+
+  <section>
+    <h2>Have a listen</h2>
+    <p class="muted">A rough browser version, so you get the idea. The real thing is much nicer, and it doesn't need you to play a fake chord.</p>
+    <div class="demo">
+      <button class="btn gold" id="play" type="button">🎸 Play a chord</button>
+      <button class="btn" id="mode" type="button">Mode: Chorus</button>
+      <button class="btn" id="tangle" type="button">🧶 Hold to tangle</button>
+    </div>
+    <div class="demo">
+      <label class="ctl">Rate <input type="range" id="rate" min="10" max="600" value="90"></label>
+      <label class="ctl">Depth <input type="range" id="depth" min="0" max="100" value="50"></label>
+      <label class="ctl">Wow <input type="range" id="wow" min="0" max="100" value="35"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-11/Tinsel-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-11/Tinsel-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Tinsel.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan in Ableton.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Goes nicely after drive and before reverb. Or after the reverb, if you want the whole room to be seasick.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Pedals and feet</h2>
+    <ul>
+      <li><b>Expression pedal:</b> send <b>MIDI CC 4 or CC 11</b> and it moves the EXP control. The EX-P going through a MIDI controller is perfect for this. Or just map the <b>Expression</b> parameter in Ableton.</li>
+      <li><b>EXP target:</b> pick what the pedal does: Depth (heel = dry-ish, toe = maximum seasick), Rate, both at once, or Mix.</li>
+      <li><b>Footswitch:</b> any MIDI note, or any other CC at 64 or above, <b>holds Tangle</b> while pressed. Put it on a Chocolate Plus switch in momentary mode and stomp for tape stops.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>RATE</b><span>How fast the chorus swirls, from a slow drift to a manic warble.</span></div>
+      <div class="knob"><b>DEPTH</b><span>How far it swings. Vibrato on full is properly queasy.</span></div>
+      <div class="knob"><b>WOW</b><span>Slow, random pitch drift, like a tape that's been left on a radiator.</span></div>
+      <div class="knob"><b>FLUTTER</b><span>Fast, jittery wobble from a motor that's seen better days.</span></div>
+      <div class="knob"><b>AGE</b><span>Saturation, a darker top end, a thinner bottom, and a bit of hiss.</span></div>
+      <div class="knob"><b>MIX</b><span>How much tape against your dry signal, in Chorus mode. Vibrato is always all wet.</span></div>
+      <div class="knob"><b>CHORUS / VIBRATO</b><span>Chorus blends in a stereo wobbly copy. Vibrato is only the wobbly copy, so the pitch itself bends.</span></div>
+      <div class="knob"><b>TANGLE</b><span>Hold to stop the tape. Let go to untangle it. No pencil needed.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let speed = 1, wob = 0, held = false;
+
+// ------------------------------------------------------------- the cassette
+const cv = $('tape'), g = cv.getContext('2d'); const W = 680, H = 500; let ang = 0, t = 0;
+function rr(x,y,w,h,r){ g.beginPath(); g.roundRect(x,y,w,h,r); }
+function draw(){
+  t += 1/60; speed += ((held ? 0 : 1) - speed) * (held ? .05 : .08); ang += .06 * speed * (1 + wob*.3);
+  g.clearRect(0,0,W,H);
+  // tinsel garland
+  [['#d9dee6',0],['#e8b44a',1],['#d23a3a',2]].forEach(([c,k]) => { g.strokeStyle = c; g.lineWidth = 3; g.beginPath();
+    for (let x=0;x<=W;x+=8){ const y = 18 + k*9 + 26*Math.sin(Math.PI*x/W) + Math.sin(x*.04 + t*3 + k)*(3 + 6*Math.abs(wob)); x ? g.lineTo(x,y) : g.moveTo(x,y);
+      g.save(); g.globalAlpha = .55; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x,y); g.lineTo(x+3+(x*7+k)%5, y+8+(x*13)%8); g.stroke(); g.restore(); g.beginPath(); g.moveTo(x,y); }
+  });
+  const cx = 40, cy = 92, cw = 600, ch = 380, u = cw/100;
+  g.fillStyle = 'rgba(0,0,0,.35)'; rr(cx, cy+10, cw, ch, 22); g.fill();
+  const gr = g.createLinearGradient(0,cy,0,cy+ch); gr.addColorStop(0,'#2a2d33'); gr.addColorStop(1,'#17191d'); g.fillStyle = gr; rr(cx, cy, cw, ch, 22); g.fill();
+  const lx = cx+6*u, ly = cy+5*u, lw = cw-12*u, lh = ch*.62;
+  g.fillStyle = '#f3ead8'; rr(lx, ly, lw, lh, 10); g.fill();
+  g.fillStyle = '#d23a3a'; g.fillRect(lx, ly+3*u, lw, 5*u); g.fillStyle = '#2f7d4f'; g.fillRect(lx, ly+9*u, lw, 2.5*u);
+  g.fillStyle = '#2b3a8f'; g.font = `600 ${7.5*u}px Caveat, cursive`; g.textBaseline = 'middle'; g.fillText("XMAS MIX '94", lx+3*u, ly+14.5*u);
+  g.fillStyle = '#d23a3a'; g.font = `700 ${3.6*u}px "Space Grotesk", sans-serif`; g.textAlign = 'right'; g.fillText('DO NOT TAPE OVER!!', lx+lw-3*u, ly+14.5*u); g.textAlign = 'left';
+  const wx = cx+cw/2-30*u, wy = ly+lh-22*u; g.fillStyle = '#3b2a20'; rr(wx, wy, 60*u, 18*u, 4*u); g.fill();
+  for (const side of [0,1]){ const x = wx + (side?46:14)*u, y = wy+9*u, wound = (side?10.5:8)*u, r = 7.5*u;
+    g.fillStyle = '#4a2e1c'; g.beginPath(); g.ellipse(x, y, wound, wound*.82, 0, 0, Math.PI*2); g.fill();
+    g.fillStyle = '#d9dee6'; g.beginPath(); g.arc(x, y, r*.6, 0, Math.PI*2); g.fill(); g.fillStyle = '#222';
+    for (let k=0;k<6;k++){ const a = ang*(side?.8:1) + k*Math.PI/3; g.beginPath(); g.arc(x+Math.cos(a)*r*.32, y+Math.sin(a)*r*.32, .85*u, 0, Math.PI*2); g.fill(); }
+    g.beginPath(); g.arc(x, y, 1.2*u, 0, Math.PI*2); g.fill(); }
+  g.fillStyle = '#101114'; g.beginPath(); g.moveTo(cx+18*u, cy+ch); g.lineTo(cx+24*u, cy+ch-16*u); g.lineTo(cx+cw-24*u, cy+ch-16*u); g.lineTo(cx+cw-18*u, cy+ch); g.fill();
+  if (speed < .97){ const a = 1-speed; g.strokeStyle = '#6b3f22'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx+cw/2-10*u, cy+ch-6*u); g.bezierCurveTo(cx+cw/2-30*u, cy+ch+20*u*a, cx+cw/2+40*u, cy+ch+26*u*a, cx+cw/2+8*u, cy+ch-6*u); g.stroke(); }
+  requestAnimationFrame(draw);
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(draw));
+
+// ------------------------------------------------------------- the demo
+let ac, nodes = null, vib = false, voices = [];
+function setup(){
+  ac = new (window.AudioContext || window.webkitAudioContext)();
+  const inp = ac.createGain(), dry = ac.createGain(), wet = ac.createGain(), out = ac.createGain(), tone = ac.createBiquadFilter();
+  tone.type = 'lowpass'; tone.frequency.value = 6500; out.gain.value = .9;
+  const merger = ac.createChannelMerger(2), dL = ac.createDelay(.1), dR = ac.createDelay(.1);
+  const lfoL = ac.createOscillator(), lfoR = ac.createOscillator(), dep = ac.createGain(), depR = ac.createGain();
+  const wowSrc = ac.createConstantSource(), wowG = ac.createGain();
+  lfoL.frequency.value = lfoR.frequency.value = .9; dL.delayTime.value = dR.delayTime.value = .009;
+  lfoL.connect(dep).connect(dL.delayTime); lfoR.connect(depR).connect(dR.delayTime);
+  wowSrc.offset.value = 0; wowSrc.connect(wowG); wowG.connect(dL.delayTime); wowG.connect(dR.delayTime);
+  inp.connect(dry).connect(tone); inp.connect(dL); inp.connect(dR); dL.connect(merger, 0, 0); dR.connect(merger, 0, 1); merger.connect(wet).connect(tone); tone.connect(out).connect(ac.destination);
+  lfoL.start(); lfoR.start(ac.currentTime + .25); wowSrc.start();
+  nodes = { inp, dry, wet, dL, dR, lfoL, lfoR, dep, depR, wowSrc, wowG, out };
+  apply();
+  // wow: wander the delay time slowly and randomly
+  setInterval(() => { if (!nodes) return; const v = (Math.random()*2-1); nodes.wowSrc.offset.setTargetAtTime(v, ac.currentTime, .35); }, 700);
+}
+function apply(){
+  if (!nodes) return; const now = ac.currentTime, rate = $('rate').value/100, depth = $('depth').value/100, wowAmt = $('wow').value/100;
+  nodes.lfoL.frequency.setTargetAtTime(rate, now, .05); nodes.lfoR.frequency.setTargetAtTime(rate, now, .05);
+  const base = vib ? .005 : .009, swing = (vib ? .0032 : .006) * .5 * depth;
+  nodes.dL.delayTime.setTargetAtTime(base + swing, now, .05); nodes.dR.delayTime.setTargetAtTime(base + swing, now, .05);
+  nodes.dep.gain.setTargetAtTime(swing, now, .05); nodes.depR.gain.setTargetAtTime(swing, now, .05);
+  nodes.wowG.gain.setTargetAtTime(.0012 * wowAmt, now, .05);
+  nodes.dry.gain.setTargetAtTime(vib ? 0 : .75, now, .05); nodes.wet.gain.setTargetAtTime(vib ? 1 : .55, now, .05);
+}
+function chord(){
+  if (!ac) setup(); if (ac.state === 'suspended') ac.resume();
+  const now = ac.currentTime, notes = [196, 246.94, 293.66, 392, 493.88];
+  notes.forEach((f, i) => { const o = ac.createOscillator(), o2 = ac.createOscillator(), gg = ac.createGain(), lp = ac.createBiquadFilter();
+    o.type = 'sawtooth'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f*2.003; lp.type = 'lowpass'; lp.frequency.setValueAtTime(3200, now+i*.03); lp.frequency.exponentialRampToValueAtTime(700, now+i*.03+2.2);
+    gg.gain.setValueAtTime(.0001, now+i*.03); gg.gain.exponentialRampToValueAtTime(.09, now+i*.03+.01); gg.gain.exponentialRampToValueAtTime(.0001, now+i*.03+3.2);
+    o.connect(lp); o2.connect(lp); lp.connect(gg).connect(nodes.inp); o.start(now+i*.03); o2.start(now+i*.03); o.stop(now+3.4); o2.stop(now+3.4);
+    voices.push(o, o2); o.onended = () => { voices = voices.filter(v => v !== o && v !== o2); };
+    if (held){ o.detune.value = o2.detune.value = -1800; } });
+}
+function tangle(on){
+  held = on; $('tangle').classList.toggle('held', on); $('tangle').textContent = on ? '🧶 Tangled! Let go' : '🧶 Hold to tangle';
+  if (!nodes) return; const now = ac.currentTime;
+  voices.forEach(v => { v.detune.cancelScheduledValues(now); v.detune.setTargetAtTime(on ? -1800 : 0, now, on ? .18 : .08); });
+  nodes.out.gain.cancelScheduledValues(now); nodes.out.gain.setTargetAtTime(on ? 0 : .9, now, on ? .25 : .05);
+}
+$('play').addEventListener('click', chord);
+$('mode').addEventListener('click', () => { vib = !vib; $('mode').textContent = 'Mode: ' + (vib ? 'Vibrato' : 'Chorus'); $('mode').classList.toggle('on', vib); apply(); });
+['rate','depth','wow'].forEach(id => $(id).addEventListener('input', apply));
+const tb = $('tangle');
+tb.addEventListener('pointerdown', e => { e.preventDefault(); tb.setPointerCapture(e.pointerId); tangle(true); });
+['pointerup','pointercancel'].forEach(ev => tb.addEventListener(ev, () => { if (held) tangle(false); }));
+addEventListener('keydown', e => { if (e.key === ' ' && document.activeElement === tb && !held){ e.preventDefault(); tangle(true); } });
+addEventListener('keyup', e => { if (e.key === ' ' && held) tangle(false); });
+// the reels wobble along with the rate knob even without sound
+setInterval(() => { wob = Math.sin(performance.now()/1000 * 2*Math.PI * ($('rate').value/100)) * ($('depth').value/100); }, 30);
+})();
+</script>
+</body>
+</html>
