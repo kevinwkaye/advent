@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Shred or Dead · Day 12</title>
+<meta name="description" content="Undead carol singers are shambling up the path. Play the right notes on your real guitar to zap them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0a10;--panel:#19161f;--line:#2f2838;--text:#f2e9da;--muted:#aaa0b6;--gold:#e8b44a;--zap:#8ff3ff;--blood:#d23a3a;--ok:#7dff9b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(900px 500px at 50% -10%,#2a1f3a,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-family:"Metal Mania",Georgia,serif;font-weight:400;font-size:clamp(40px,7vw,68px);margin:6px 0 0;line-height:1;letter-spacing:.02em}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:4px}
+.game{position:relative;margin-top:14px;border-radius:14px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.6);background:#000}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(6,4,10,.72);padding:16px;text-align:center}
+.ov[hidden]{display:none}
+.ov .card{max-width:560px}
+.ov h2{font-family:"Metal Mania",serif;font-weight:400;font-size:clamp(30px,6vw,52px);margin:0 0 8px;color:var(--zap);text-shadow:0 0 18px rgba(143,243,255,.5)}
+.ov p{line-height:1.5;margin:6px 0;color:#ddd}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--gold);color:#1b1405;border:none;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.btn.alt{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
+.tuner{display:flex;align-items:center;gap:14px;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex-wrap:wrap}
+.tuner .n{font-family:"Metal Mania",serif;font-size:40px;min-width:64px;text-align:center;color:var(--zap)}
+.meter{flex:1;min-width:160px;height:10px;background:#0006;border-radius:5px;position:relative}
+.meter i{position:absolute;top:-4px;width:4px;height:18px;border-radius:2px;background:var(--zap);left:50%;transition:left .08s}
+.meter::after{content:"";position:absolute;left:50%;top:-2px;width:2px;height:14px;background:#fff6}
+.tuner small{color:var(--muted)}
+.pads{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin-top:10px}
+.pad{background:var(--panel);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:12px 0;font:inherit;font-weight:700;cursor:pointer;touch-action:manipulation}
+.pad.sharp{background:#100e14}
+.pad:active,.pad.hit{background:var(--zap);color:#081015}
+.help{color:var(--muted);font-size:13px;line-height:1.5;margin-top:10px}
+kbd{background:#0006;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+@media (max-width:640px){.pads{grid-template-columns:repeat(6,1fr)}.tuner .n{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <h1><small>Day 12</small>Shred or Dead</h1>
+
+  <div class="game">
+    <canvas id="cv" width="960" height="540"></canvas>
+    <div class="ov" id="ov"><div class="card">
+      <h2>Shred or Dead</h2>
+      <p>It's Christmas Eve. The <b>undead carol singers</b> are shambling up your garden path, and they will not stop until they've sung <i>all</i> the verses.</p>
+      <p>Each one is moaning a note. <b>Play that note on your real guitar</b> to zap them back to the grave. Any octave, any string.</p>
+      <div class="btns"><button class="btn" id="micBtn">🎸 Plug in (use the microphone)</button><button class="btn alt" id="padBtn">No guitar to hand? Use the buttons</button></div>
+      <p style="font-size:13px;color:#aaa;margin-top:12px">Works best with an amp or an audio interface. Headphones help so the game doesn't hear itself.</p>
+    </div></div>
+  </div>
+
+  <div class="tuner">
+    <div class="n" id="tn">–</div>
+    <div class="meter"><i id="tm"></i></div>
+    <small id="ts">Microphone off</small>
+  </div>
+  <div class="pads" id="pads"></div>
+  <p class="help">Play the note in each caroller's speech bubble. Two-note bubbles need both notes, in order. The front-most matching caroller gets zapped first. Keyboard works too: <kbd>A</kbd> to <kbd>J</kbd> are C D E F G A B, with <kbd>W</kbd> <kbd>E</kbd> <kbd>T</kbd> <kbd>Y</kbd> <kbd>U</kbd> for the sharps.</p>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const NN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const pick = a => a[Math.floor(Math.random()*a.length)];
+
+// ------------------------------------------------------------ pitch detection (McLeod-style NSDF)
+function detect(buf, sr){
+  let rms = 0; for (let i=0;i<buf.length;i++) rms += buf[i]*buf[i]; rms = Math.sqrt(rms/buf.length);
+  if (rms < 0.008) return {f:-1, rms};
+  const minLag = Math.floor(sr/1300), maxLag = Math.min(Math.floor(sr/70), buf.length>>1), N = buf.length - maxLag;
+  const nsdf = new Float32Array(maxLag+2);
+  for (let t=minLag; t<=maxLag; t++){ let acf=0, m=0; for (let i=0;i<N;i++){ const a=buf[i], b=buf[i+t]; acf+=a*b; m+=a*a+b*b; } nsdf[t] = m>0 ? 2*acf/m : 0; }
+  // collect key maxima between positive zero crossings
+  const peaks = []; let t = minLag; while (t<=maxLag && nsdf[t] > 0) t++;
+  while (t<=maxLag){ while (t<=maxLag && nsdf[t] <= 0) t++; let best=-1, bt=-1; while (t<=maxLag && nsdf[t] > 0){ if (nsdf[t] > best){ best = nsdf[t]; bt = t; } t++; } if (bt > 0 && bt < maxLag) peaks.push(bt); }
+  if (!peaks.length) return {f:-1, rms};
+  const top = Math.max(...peaks.map(p => nsdf[p])); if (top < 0.6) return {f:-1, rms, clarity:top};
+  const p = peaks.find(q => nsdf[q] >= 0.88*top);
+  const a = nsdf[p-1], b = nsdf[p], c = nsdf[p+1], d = (a - c) / (2*(a - 2*b + c) || 1);
+  return {f: sr / (p + (isFinite(d) ? d : 0)), rms, clarity: top};
+}
+const noteOf = f => { const m = 12*Math.log2(f/440) + 69; const r = Math.round(m); return {n: NN[((r%12)+12)%12], cents: Math.round((m - r)*100), midi:r}; };
+
+// ------------------------------------------------------------ audio
+let ac, analyser, micOn = false, buf, lastStable = null, stableCount = 0, sfxQuiet = 0, envRms = 0;
+const actx = () => { if (!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if (ac.state==='suspended') ac.resume(); return ac; };
+async function startMic(){
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false, noiseSuppression:false, autoGainControl:false}});
+    actx(); const src = ac.createMediaStreamSource(s); analyser = ac.createAnalyser(); analyser.fftSize = 2048; src.connect(analyser);
+    buf = new Float32Array(analyser.fftSize); micOn = true; $('ts').textContent = 'Listening. Play a note.'; return true;
+  } catch (e) { $('ts').textContent = 'No microphone. Use the buttons below.'; return false; }
+}
+function noise(d, v, f, q=1){ const a=actx(), t=a.currentTime, b=a.createBuffer(1, Math.ceil(a.sampleRate*d), a.sampleRate), ch=b.getChannelData(0); for (let i=0;i<ch.length;i++) ch[i]=(Math.random()*2-1)*(1-i/ch.length)**2;
+  const s=a.createBufferSource(); s.buffer=b; const fl=a.createBiquadFilter(); fl.type='bandpass'; fl.frequency.value=f; fl.Q.value=q; const g=a.createGain(); g.gain.value=v; s.connect(fl).connect(g).connect(a.destination); s.start(t); sfxQuiet = performance.now() + d*1000 + 60; }
+const sfx = { zap(){ noise(.25,.5,3500,.6); }, hurt(){ noise(.5,.7,300,.8); }, groan(){ noise(.6,.25,500,4); }, partial(){ noise(.08,.3,5000,1); } };
+function pluck(n){ // only for the on-screen buttons, never while the mic is listening
+  if (micOn) return; const a=actx(), t=a.currentTime, f=110*2**((NN.indexOf(n)-9+12)%12/12)*2, o=a.createOscillator(), g=a.createGain(), lp=a.createBiquadFilter();
+  o.type='sawtooth'; o.frequency.value=f; lp.type='lowpass'; lp.frequency.setValueAtTime(2500,t); lp.frequency.exponentialRampToValueAtTime(400,t+.6);
+  g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.0001,t+.8); o.connect(lp).connect(g).connect(a.destination); o.start(t); o.stop(t+.85); }
+function listen(){
+  if (!micOn) return; analyser.getFloatTimeDomainData(buf);
+  if (performance.now() < sfxQuiet){ stableCount = 0; return; }
+  const r = detect(buf, ac.sampleRate);
+  // a fresh pluck of the same note counts again: look for a jump in level
+  if (r.rms > 0.02 && r.rms > envRms * 1.8) stableCount = 0;
+  envRms = envRms * 0.7 + r.rms * 0.3;
+  if (r.f > 0){ const nt = noteOf(r.f); $('tn').textContent = nt.n; $('tm').style.left = `calc(${50 + nt.cents}% - 2px)`; $('ts').textContent = `${r.f.toFixed(1)} Hz`;
+    if (lastStable === nt.n) stableCount++; else { lastStable = nt.n; stableCount = 1; }
+    if (stableCount === 3) input(nt.n);
+  } else { stableCount = 0; lastStable = null; }
+}
+
+// ------------------------------------------------------------ game
+const cv = $('cv'), g = cv.getContext('2d'), W = 960, H = 540, HOUSE = 170, GROUND = 430;
+const NAMES = ['Uncle Clive','Moaning Maureen','Sir Groans-a-lot','Dead Derek','Auntie Rot','Gravy Gary','Little Ghoulie','Brian (Deceased)','Rotting Rita','Carol','Also Carol','Decomposing Dave','Barry Bones','The Vicar'];
+const WAVES = [
+  {name:'Open strings', notes:['E','A','D','G','B'], n:6, speed:24, gap:2.6, pairs:0},
+  {name:'All the naturals', notes:['C','D','E','F','G','A','B'], n:10, speed:28, gap:2.1, pairs:0},
+  {name:'Sharp dressed dead', notes:NN, n:12, speed:32, gap:1.8, pairs:0},
+  {name:'Two-note moaners', notes:['E','G','A','B','D','C'], n:9, speed:26, gap:2.4, pairs:1},
+  {name:'The Choirmaster', boss:true},
+];
+const JINGLE = ['E','E','E','E','E','E','E','G','C','D','E'];
+let S = null, raf = 0, last = 0, snow = Array.from({length:90}, () => ({x:Math.random()*W, y:Math.random()*H, r:.6+Math.random()*2, v:12+Math.random()*30}));
+function newGame(){ S = { wave:0, enemies:[], parts:[], bolts:[], floats:[], lives:3, score:0, combo:0, best:0, hits:0, wrong:0, t:0, spawned:0, nextSpawn:1.2, banner:2.2, over:false, won:false, shake:0 }; }
+function waveDef(){ return WAVES[S.wave]; }
+function spawn(){
+  const wv = waveDef(); let notes;
+  if (wv.pairs){ const a = pick(wv.notes); let b = pick(wv.notes); while (b === a) b = pick(wv.notes); notes = [a,b]; } else notes = [pick(wv.notes)];
+  S.enemies.push({x:W+40, y:GROUND - Math.random()*30, notes, idx:0, speed:wv.speed*(0.85+Math.random()*.3), name:pick(NAMES), ph:Math.random()*6, flash:0, hat:Math.random()<.6, scale:.9+Math.random()*.2});
+  if (Math.random() < .3) sfx.groan();
+}
+function spawnBoss(){ S.enemies.push({boss:true, x:W-70, y:GROUND, notes:JINGLE, idx:0, speed:9, name:'The Choirmaster', ph:0, flash:0, scale:1.9}); S.minionT = 5; }
+function input(n){
+  if (!S || S.over || S.banner > 0.6) { flashPad(n); return; }
+  flashPad(n);
+  const cands = S.enemies.filter(e => !e.dead && e.x < W - 10 && e.notes[e.idx] === n).sort((a,b) => a.x - b.x);
+  if (!cands.length){ S.combo = 0; S.wrong++; S.floats.push({x:HOUSE+40, y:GROUND-150, t:0, txt:'✗ ' + n, col:'#d23a3a'}); return; }
+  const e = cands[0]; e.idx++; e.flash = .25; S.combo++; S.best = Math.max(S.best, S.combo); S.hits++;
+  S.bolts.push({x0:HOUSE-10, y0:GROUND-110, x1:e.x, y1:e.y - (e.boss?120:60), t:0});
+  if (e.idx >= e.notes.length){ e.dead = true; const pts = Math.round((e.boss ? 2000 : 100*e.notes.length) * (1 + Math.min(S.combo, 20)*.1)); S.score += pts;
+    S.floats.push({x:e.x, y:e.y - 110, t:0, txt:'+' + pts, col:'#e8b44a'}); burst(e.x, e.y - 50, e.boss ? 140 : 40); sfx.zap(); S.shake = e.boss ? .6 : .15;
+    if (e.boss) S.enemies.forEach(m => { if (!m.dead){ m.dead = true; burst(m.x, m.y-50, 25); } }); }
+  else { S.score += 25; sfx.partial(); if (e.boss) e.x += 14; }
+}
+function burst(x, y, n){ const cols = ['#d23a3a','#e8b44a','#d9dee6','#7dff9b','#8ff3ff']; for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, s = 60 + Math.random()*260; S.parts.push({x, y, vx:Math.cos(a)*s, vy:Math.sin(a)*s - 120, t:0, life:.7+Math.random()*.8, col:pick(cols), w:2+Math.random()*4}); } }
+function update(dt){
+  if (!S) return; S.t += dt; S.shake = Math.max(0, S.shake - dt);
+  snow.forEach(f => { f.y += f.v*dt; f.x -= 8*dt; if (f.y > H){ f.y = -4; f.x = Math.random()*W; } if (f.x < 0) f.x = W; });
+  if (S.over) return;
+  if (S.banner > 0){ S.banner -= dt; return; }
+  const wv = waveDef();
+  if (wv.boss){ if (!S.bossSpawned){ S.bossSpawned = true; spawnBoss(); }
+    S.minionT -= dt; const boss = S.enemies.find(e => e.boss && !e.dead); if (boss && S.minionT <= 0){ S.minionT = 6.5; S.enemies.push({x:W+30, y:GROUND - Math.random()*30, notes:[pick(['A','B','D','G'])], idx:0, speed:30, name:pick(NAMES), ph:Math.random()*6, flash:0, hat:true, scale:.9}); }
+  } else if (S.spawned < wv.n){ S.nextSpawn -= dt; if (S.nextSpawn <= 0){ spawn(); S.spawned++; S.nextSpawn = wv.gap * (.7 + Math.random()*.6); } }
+  S.enemies.forEach(e => { if (e.dead) return; e.x -= e.speed*dt; e.ph += dt*3; e.flash = Math.max(0, e.flash - dt);
+    if (e.x < HOUSE + 30){ e.dead = true; S.lives -= e.boss ? 3 : 1; S.combo = 0; S.shake = .4; sfx.hurt(); S.floats.push({x:HOUSE+30, y:GROUND-170, t:0, txt: e.boss ? 'THE CHOIRMASTER GOT IN' : pick(['They got in!','Ow! Tinsel in the eye','They\'re singing in the hall!','Not the good biscuits!']), col:'#d23a3a'}); } });
+  S.enemies = S.enemies.filter(e => !e.dead || false);
+  S.parts.forEach(p => { p.t += dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 420*dt; }); S.parts = S.parts.filter(p => p.t < p.life);
+  S.bolts.forEach(b => b.t += dt); S.bolts = S.bolts.filter(b => b.t < .22);
+  S.floats.forEach(f => { f.t += dt; f.y -= 30*dt; }); S.floats = S.floats.filter(f => f.t < 1.4);
+  if (S.lives <= 0){ return end(false); }
+  const cleared = wv.boss ? (S.bossSpawned && !S.enemies.some(e => e.boss)) : (S.spawned >= wv.n && !S.enemies.length);
+  if (cleared){ if (S.wave === WAVES.length - 1) return end(true); S.wave++; S.spawned = 0; S.nextSpawn = 1; S.banner = 2.4; S.lives = Math.min(3, S.lives + 1); }
+}
+function end(won){ S.over = true; S.won = won; S.bolts = []; const hi = store.get('sd.hi', 0); const isHi = S.score > hi; if (isHi) store.set('sd.hi', S.score);
+  const acc = S.hits + S.wrong ? Math.round(100*S.hits/(S.hits+S.wrong)) : 0;
+  setTimeout(() => {
+    $('ov').innerHTML = `<div class="card"><h2>${won ? 'Silent night' : 'Dead and buried'}</h2>
+      <p>${won ? 'The Choirmaster has been sent back to the crypt, mid-verse. The street is quiet. Somebody, somewhere, is still humming \'jingle <b>ALL</b> the way\'. You decide not to think about it.' : 'The carollers made it inside. They are now singing all fourteen verses in your kitchen. You will be undead by Boxing Day.'}</p>
+      <p><b style="color:var(--gold);font-size:22px">${S.score.toLocaleString()}</b> points${isHi ? ' · <b style="color:var(--ok)">new high score!</b>' : ` · best ${Math.max(hi, S.score).toLocaleString()}`}</p>
+      <p>Best combo ${S.best} · ${acc}% of your notes hit something</p>
+      <div class="btns"><button class="btn" id="again">${won ? 'Play again' : 'One more go'}</button><a class="btn alt" href="../../" style="text-decoration:none">Back to the calendar</a></div></div>`;
+    $('ov').hidden = false; $('again').addEventListener('click', go); }, 900);
+}
+
+// ------------------------------------------------------------ drawing
+function zombie(e){
+  const s = e.scale, bob = Math.sin(e.ph)*4, y = e.y; let x = e.x;
+  g.save(); g.translate(x, y + bob*0.4); g.scale(s, s);
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(0, 4, 26, 6, 0, 0, Math.PI*2); g.fill();
+  // legs, shambling
+  g.strokeStyle = '#2b2a3a'; g.lineWidth = 9; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(-6, -36); g.lineTo(-10 + Math.sin(e.ph)*7, 0); g.moveTo(6, -36); g.lineTo(10 - Math.sin(e.ph)*7, 0); g.stroke();
+  // coat
+  g.fillStyle = e.boss ? '#3a1530' : ['#7a2a2a','#2a4a7a','#4a2a6a','#2f5a3a'][Math.floor(e.ph*0) + (e.name.length % 4)];
+  g.beginPath(); g.moveTo(-18, -36); g.lineTo(-14, -84); g.lineTo(14, -84); g.lineTo(18, -36); g.closePath(); g.fill();
+  // scarf
+  g.fillStyle = '#e8b44a'; g.fillRect(-14, -86, 28, 6); g.fillRect(6, -84, 6, 18);
+  // arms out, holding a carol book
+  g.strokeStyle = '#7fae6a'; g.lineWidth = 7; g.beginPath(); g.moveTo(-12, -76); g.lineTo(-34, -66 + bob); g.moveTo(12, -76); g.lineTo(-30, -60 + bob); g.stroke();
+  g.fillStyle = '#5a1010'; g.fillRect(-46, -72 + bob, 16, 12); g.fillStyle = '#e8d9b0'; g.fillRect(-44, -70 + bob, 12, 8);
+  // head
+  g.fillStyle = e.flash > 0 ? '#ffffff' : '#8fbf74'; g.beginPath(); g.arc(-2, -100, 15, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#1a1a1a'; g.beginPath(); g.arc(-8, -103, 3.2, 0, Math.PI*2); g.arc(3, -102, 2.4, 0, Math.PI*2); g.fill();
+  g.beginPath(); g.ellipse(-4, -92, 5, 3 + Math.abs(Math.sin(e.ph*2))*3, 0, 0, Math.PI*2); g.fill();
+  if (e.hat || e.boss){ g.fillStyle = '#c8202a'; g.beginPath(); g.moveTo(-17, -108); g.lineTo(13, -110); g.lineTo(-14, -134); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.fillRect(-18, -112, 32, 5); g.beginPath(); g.arc(-15, -134, 4, 0, Math.PI*2); g.fill(); }
+  g.restore();
+  // speech bubble with the note(s)
+  const bh = e.boss ? 280*0.5 + 30 : 0, by = y - 150*s - (e.boss ? 40 : 0);
+  const txt = e.boss ? e.notes.slice(e.idx, e.idx + 5).join(' ') + (e.idx + 5 < e.notes.length ? ' …' : '') : e.notes.map((n,i) => i < e.idx ? '✓' : n).join(' → ');
+  const fs = Math.round(30 * Math.max(1, Math.min(2, 520 / (cv.clientWidth || 960)))); g.font = `${fs}px "Metal Mania", serif`; const tw = g.measureText(txt).width + 26; const ex = x; x = Math.max(tw/2 + 8, Math.min(W - tw/2 - 8, x));
+  g.fillStyle = e.flash > 0 ? '#8ff3ff' : '#f2e9da'; g.beginPath(); g.roundRect(x - tw/2, by - fs*.7, tw, fs*1.4, 12); g.fill();
+  g.beginPath(); g.moveTo(ex - 6, by + fs*.68); g.lineTo(ex + 2, by + fs*.68 + 12); g.lineTo(ex + 8, by + fs*.68); g.fill();
+  g.fillStyle = '#1a1020'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, by + 1);
+  g.font = '700 12px "Space Grotesk", sans-serif'; g.fillStyle = 'rgba(242,233,218,.7)'; g.fillText(e.name, Math.min(W - 60, ex), y + 18*s);
+  if (e.boss){ g.fillStyle = '#0008'; g.fillRect(x - 70, by - 48, 140, 10); g.fillStyle = '#d23a3a'; g.fillRect(x - 70, by - 48, 140*(1 - e.idx/e.notes.length), 10); g.font = '700 12px "Space Grotesk"'; g.fillStyle = '#f2e9da'; g.fillText('Play the whole tune!', x, by - 60); }
+}
+function draw(){
+  const sh = S && S.shake > 0 ? S.shake*14 : 0; g.save(); g.translate((Math.random()-.5)*sh, (Math.random()-.5)*sh);
+  // sky + moon
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0d0820'); sky.addColorStop(1, '#2b1f3f'); g.fillStyle = sky; g.fillRect(-20, -20, W+40, H+40);
+  g.fillStyle = '#efe6c8'; g.beginPath(); g.arc(800, 90, 40, 0, Math.PI*2); g.fill(); g.fillStyle = '#0d0820'; g.beginPath(); g.arc(785, 80, 36, 0, Math.PI*2); g.fill();
+  // graveyard silhouettes
+  g.fillStyle = '#17102a'; for (let i=0;i<9;i++){ const x = 360 + i*68; g.beginPath(); g.roundRect(x, 330 - (i%3)*8, 30, 60, [14,14,0,0]); g.fill(); }
+  g.fillRect(560, 300, 6, 90); g.fillRect(546, 318, 34, 6);
+  // ground
+  g.fillStyle = '#d9dcea'; g.fillRect(-20, GROUND, W+40, H - GROUND + 20); g.fillStyle = '#b8bccf'; g.fillRect(-20, GROUND, W+40, 6);
+  g.fillStyle = '#a59e93'; g.beginPath(); g.moveTo(HOUSE, GROUND+6); g.lineTo(W, GROUND+6); g.lineTo(W, GROUND+40); g.lineTo(HOUSE, GROUND+60); g.fill();
+  // house + you
+  g.fillStyle = '#3d2a24'; g.fillRect(0, 210, HOUSE, GROUND - 210); g.fillStyle = '#5a1f1f'; g.beginPath(); g.moveTo(-10, 214); g.lineTo(HOUSE/2, 140); g.lineTo(HOUSE + 10, 214); g.fill();
+  g.fillStyle = '#f2e9da'; g.beginPath(); g.moveTo(-10, 214); g.lineTo(HOUSE/2, 140); g.lineTo(HOUSE+10, 214); g.lineTo(HOUSE, 220); g.lineTo(HOUSE/2, 150); g.lineTo(0, 220); g.fill();
+  g.fillStyle = '#ffcf6b'; g.fillRect(24, 250, 44, 40); g.fillStyle = '#2b1a12'; g.fillRect(44, 250, 4, 40); g.fillRect(24, 268, 44, 4);
+  g.fillStyle = '#2b4a2a'; g.fillRect(100, 330, 46, GROUND - 330); g.fillStyle = '#e8b44a'; g.beginPath(); g.arc(136, 384, 3, 0, Math.PI*2); g.fill();
+  g.strokeStyle = '#2f7d3a'; g.lineWidth = 6; g.beginPath(); g.arc(123, 350, 11, 0, Math.PI*2); g.stroke();
+  // fairy lights
+  for (let i=0;i<10;i++){ const lx = 8 + i*17, ly = 222 + Math.sin(i)*3; g.fillStyle = ['#d23a3a','#e8b44a','#7dff9b','#8ff3ff'][i%4]; g.globalAlpha = .5 + .5*Math.sin(performance.now()/300 + i); g.beginPath(); g.arc(lx, ly, 3.4, 0, Math.PI*2); g.fill(); } g.globalAlpha = 1;
+  // amp stack on the porch
+  g.fillStyle = '#151515'; g.fillRect(HOUSE - 52, GROUND - 92, 56, 92); g.fillStyle = '#b8a77a'; g.fillRect(HOUSE - 48, GROUND - 88, 48, 12);
+  g.fillStyle = '#2a2622'; g.fillRect(HOUSE - 48, GROUND - 72, 48, 66);
+  const pulse = S && S.bolts.length ? 1 : 0; g.fillStyle = pulse ? '#8ff3ff' : '#511'; g.beginPath(); g.arc(HOUSE - 6, GROUND - 82, 3, 0, Math.PI*2); g.fill();
+  // snow
+  g.fillStyle = '#fff'; snow.forEach(f => { g.globalAlpha = .7; g.beginPath(); g.arc(f.x, f.y, f.r, 0, Math.PI*2); g.fill(); }); g.globalAlpha = 1;
+  if (S){
+    [...S.enemies].sort((a,b) => a.y - b.y).forEach(zombie);
+    // bolts
+    S.bolts.forEach(b => { g.save(); g.strokeStyle = '#8ff3ff'; g.shadowColor = '#8ff3ff'; g.shadowBlur = 18; g.lineWidth = 4 * (1 - b.t/.22) + 1;
+      g.beginPath(); g.moveTo(b.x0, b.y0); const n = 9; for (let i=1;i<n;i++){ const t = i/n; g.lineTo(b.x0 + (b.x1-b.x0)*t + (Math.random()-.5)*10, b.y0 + (b.y1-b.y0)*t + (Math.random()-.5)*36); } g.lineTo(b.x1, b.y1); g.stroke(); g.restore(); });
+    S.parts.forEach(p => { g.globalAlpha = 1 - p.t/p.life; g.fillStyle = p.col; g.save(); g.translate(p.x, p.y); g.rotate(p.t*8); g.fillRect(-p.w/2, -p.w, p.w, p.w*2); g.restore(); }); g.globalAlpha = 1;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    S.floats.forEach(f => { g.globalAlpha = 1 - f.t/1.4; g.fillStyle = f.col; g.font = '700 20px "Space Grotesk"'; g.fillText(f.txt, f.x, f.y); }); g.globalAlpha = 1;
+    // HUD
+    g.textAlign = 'left'; g.font = '700 18px "Space Grotesk"'; g.fillStyle = '#f2e9da';
+    g.fillText(`Score ${S.score.toLocaleString()}`, 190, 28); g.fillText(`Combo ×${S.combo}`, 360, 28);
+    g.fillText(`Wave ${S.wave+1}/${WAVES.length} · ${waveDef().name}`, 510, 28);
+    g.font = '24px sans-serif'; for (let i=0;i<3;i++){ g.globalAlpha = i < S.lives ? 1 : .2; g.fillText('🎄', 14 + i*30, 30); } g.globalAlpha = 1;
+    if (S.banner > 0 && !S.over){ g.globalAlpha = Math.min(1, S.banner); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 200, W, 110);
+      g.textAlign = 'center'; g.fillStyle = '#8ff3ff'; g.font = '56px "Metal Mania"'; g.fillText(waveDef().boss ? 'BOSS: The Choirmaster' : `Wave ${S.wave+1}: ${waveDef().name}`, W/2, 245);
+      g.fillStyle = '#f2e9da'; g.font = '500 18px "Space Grotesk"'; g.fillText(waveDef().boss ? 'He wants you to play the whole tune. You know the one.' : S.wave ? 'You got a Christmas tree back. Merry whatever.' : 'Play the note in the speech bubble', W/2, 285); g.globalAlpha = 1; }
+  }
+  g.restore();
+}
+function loop(ts){ const dt = Math.min(.05, (ts - last)/1000 || 0); last = ts; listen(); update(dt); draw(); raf = requestAnimationFrame(loop); }
+
+// ------------------------------------------------------------ controls
+const KEYS = {a:'C', w:'C#', s:'D', e:'D#', d:'E', f:'F', t:'F#', g:'G', y:'G#', h:'A', u:'A#', j:'B'};
+$('pads').innerHTML = NN.map(n => `<button class="pad ${n.includes('#')?'sharp':''}" data-n="${n}">${n}</button>`).join('');
+$('pads').querySelectorAll('.pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); actx(); pluck(b.dataset.n); input(b.dataset.n); }));
+function flashPad(n){ const b = $('pads').querySelector(`[data-n="${n}"]`); if (b){ b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 140); } }
+addEventListener('keydown', e => { if (e.repeat) return; const n = KEYS[e.key.toLowerCase()]; if (n){ actx(); pluck(n); input(n); } });
+function go(){ actx(); newGame(); $('ov').hidden = true; }
+$('micBtn').addEventListener('click', async () => { await startMic(); go(); });
+$('padBtn').addEventListener('click', go);
+raf = requestAnimationFrame(loop);
+if (new URLSearchParams(location.search).has('debug')) window.__sd = { detect, noteOf, input, get S(){return S;}, WAVES, skipTo(w){ S.wave = w; S.spawned = 0; S.enemies = []; S.banner = 0; S.bossSpawned = false; }, end };
+})();
+</script>
+</body>
+</html>

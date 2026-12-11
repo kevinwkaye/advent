@@ -64,5 +64,11 @@
     "title": "Tinsel",
     "kind": "VST3 plugin",
     "path": "days/11/"
+  },
+  {
+    "day": 12,
+    "title": "Shred or Dead",
+    "kind": "Guitar game",
+    "path": "days/12/"
   }
 ]
