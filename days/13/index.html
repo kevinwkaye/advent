@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Corrupted Firmware · Day 13</title>
+<meta name="description" content="Something has been chewing on the firmware. Repair it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050805;--fg:#8dff9e;--dim:#4f9a5a;--hot:#ffe07a;--bad:#ff6b6b;--line:#1d3a22}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#020302;color:var(--fg);font-family:VT323,ui-monospace,monospace;display:flex;flex-direction:column;min-height:100vh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;font-family:"Space Grotesk",sans-serif;font-size:14px;max-width:1000px;width:100%;margin:0 auto}
+.top a{color:var(--dim);text-decoration:none}
+.top span{color:#e8b44a;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+.crt{position:relative;flex:1;max-width:1000px;width:calc(100% - 32px);margin:0 auto 16px;border-radius:18px;background:radial-gradient(ellipse at center,#0b170d 0%,#040804 85%);border:1px solid var(--line);box-shadow:0 0 60px rgba(60,255,110,.08) inset,0 20px 50px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column;min-height:480px}
+.crt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px);pointer-events:none;z-index:2}
+.crt::after{content:"";position:absolute;inset:0;background:rgba(141,255,158,.03);animation:flick 4s infinite;pointer-events:none;z-index:2}
+@keyframes flick{0%,100%{opacity:.6}50%{opacity:1}52%{opacity:.3}53%{opacity:1}}
+#out{flex:1;overflow-y:auto;padding:18px 20px 6px;font-size:21px;line-height:1.22;white-space:pre-wrap;word-break:break-word;text-shadow:0 0 6px rgba(141,255,158,.55)}
+#out .dim{color:var(--dim)}#out .hot{color:var(--hot);text-shadow:0 0 6px rgba(255,224,122,.6)}#out .bad{color:var(--bad);text-shadow:0 0 6px rgba(255,107,107,.6)}
+#out .gl{display:inline-block;animation:gl .25s steps(2) infinite}
+@keyframes gl{0%{transform:translate(0)}50%{transform:translate(-1px,1px);color:var(--bad)}}
+.in{display:flex;gap:8px;align-items:center;padding:6px 20px 14px;font-size:21px;position:relative;z-index:3}
+.in b{color:var(--hot);font-weight:400}
+#cmd{flex:1;background:transparent;border:none;outline:none;color:var(--fg);font:inherit;caret-color:var(--fg);text-shadow:0 0 6px rgba(141,255,158,.55);min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 20px 14px;position:relative;z-index:3}
+.chip{background:rgba(141,255,158,.08);border:1px solid var(--line);color:var(--fg);border-radius:6px;padding:4px 10px;font:inherit;font-size:18px;cursor:pointer}
+.chip:hover{border-color:var(--fg)}
+@media (max-width:600px){#out{font-size:18px;padding:14px}.in{font-size:18px;padding:6px 14px 12px}.chips{padding:0 14px 12px}.crt{min-height:70vh}}
+</style>
+</head>
+<body>
+<div class="top"><a href="../../">← Back to the calendar</a><span>Day 13</span></div>
+<div class="crt" id="crt">
+  <div id="out" aria-live="polite"></div>
+  <div class="in"><b>&gt;</b><input id="cmd" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Command"></div>
+  <div class="chips" id="chips"></div>
+</div>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const out = $('out'), cmd = $('cmd');
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// ------------------------------------------------------------ the corruption
+// Sectors are shown in address order, which is deliberately NOT the order of the hidden phrase.
+const SECTORS = [
+  {addr:'0x1F', word:'TONE',   hint:"Day 5. Keep running past 300 metres and collect what lies on the road."},
+  {addr:'0x2C', word:'ALL',    hint:"Day 12. When the Choirmaster is gone, what is somebody still humming?"},
+  {addr:'0x3A', word:'THE',    hint:"Day 1. Power up the amp at the very end, and read its serial plate."},
+  {addr:'0x47', word:'YOU',    hint:"Day 9. The spare key's fob says who must NOT borrow it."},
+  {addr:'0x5D', word:'BEST',   hint:"Day 4. The circled squares in the crossword, top to bottom."},
+  {addr:'0x6B', word:'INSIDE', hint:"Day 8. The last van has a very silly number plate. Say it out loud."},
+  {addr:'0x7E', word:'WAS',    hint:"Day 6. Load Santa's favourite pattern in the sequencer and look at the grid."},
+  {addr:'0x88', word:null,     hint:"[NO DATA] This sector hasn't been written yet. It arrives on the 21st."},
+];
+let st = store.get('fw.state', { unlocked:false, fixed:{}, boots:0 });
+const save = () => store.set('fw.state', st);
+
+// firmware.bin: the second row's odd bytes spell the maintenance password
+function hexRows(){
+  const rnd = (() => { let s = 1337; return () => (s = (s*1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; })();
+  const letter = () => 65 + Math.floor(rnd()*26);
+  const rows = [];
+  for (let r=0; r<5; r++){ const b = []; for (let i=0;i<16;i++) b.push(r === 1 && i === 15 ? 0 : r === 1 && i % 2 === 1 ? 'KRAMPUS'.charCodeAt(i>>1) : rnd() < .55 ? letter() : Math.floor(rnd()*256)); rows.push(b); }
+  return rows.map((b, r) => `${(r*16).toString(16).padStart(8,'0')}  ${b.map(x => x.toString(16).padStart(2,'0')).join(' ')}  |${b.map(x => x >= 32 && x < 127 ? String.fromCharCode(x) : '.').join('')}|`).join('\n');
+}
+const FILES = {
+  'readme.txt': `YULETIDE RIG FIRMWARE, READ ME
+The Yuletide Rig is the flagship. Every effect from this month, in one box.
+It ships on the 24th. Assuming the firmware survives that long.
+
+If the unit reports CORRUPTED SECTORS:
+  1. Do not panic.
+  2. Enter maintenance mode ('unlock &lt;password&gt;').
+  3. Run 'sectors', then 'repair &lt;addr&gt; &lt;word&gt;' for each one.
+  4. If you can't find a word, it's somewhere you have already been.`,
+  'crash.log': () => `[23:58:01] DSP thread: ok
+[23:58:02] preset bank: ok
+[23:58:17] memory: unexpected write to 0x1F..0x88
+[23:58:17] memory: <span class="gl">t</span>eeth marks detected on bus 2 (???)
+[23:58:18] something in the chimney: <span class="bad">"heh heh heh"</span>
+[23:58:19] 8 sectors scrambled, words scattered across the calendar
+[23:58:20] [elf-7] <span class="hot">tbg vg: znvagranapr cnffjbeq vf va gur svezjner svyr, frpbaq ebj, bqq olgrf bayl</span>
+[23:58:21] [elf-3] elf 7 please stop writing in rot13, nobody can read it
+[23:58:21] [elf-7] gung'f gur cbvag
+[23:58:40] kernel: tired. going to sleep.`,
+  'elf_notes.txt': `ELF NOTES (do not read, Kevin)
+- Elf 7 writes all his notes in ROT13 because he thinks it's "military grade".
+  It's not. Each letter is just moved 13 places along. A becomes N. N becomes A.
+- Whoever ate the firmware left footprints in the snow. Hooves. Big ones.
+- The sectors were scattered into earlier days of the calendar. We hid them well.
+  Some are on screens you only see if you finish things properly.
+- The 8th sector hasn't been written yet. Don't ask about the 8th sector.
+- Who keeps leaving lumps of coal on the DSP?`,
+  'firmware.bin': () => `<span class="dim">(binary file, showing hexdump)</span>\n` + hexRows(),
+  'presets.lst': `001  Clean, Like Your Conscience
+002  Crunchy Sprout
+003  Mum's Kitchen Radio
+004  Stadium (Bathroom)
+005  Brown Sound, Specifically Gravy
+006  <span class="gl">K</span><span class="gl">R</span>▒▒▒▒▒ do not load
+007  Ambient Pudding
+008  Feedback Loop (do not stand near amp)`,
+};
+
+// ------------------------------------------------------------ output
+const queue = []; let typing = false;
+function print(html = '', cls = '', speed = 4){ queue.push({html, cls, speed}); if (!typing) pump(); }
+function pump(){
+  const it = queue.shift(); if (!it){ typing = false; return; } typing = true;
+  const div = document.createElement('div'); if (it.cls) div.className = it.cls; out.appendChild(div);
+  if (!it.speed || /[<&]/.test(it.html)){ div.innerHTML = it.html; out.scrollTop = out.scrollHeight; setTimeout(pump, it.html ? 30 : 0); return; }
+  let i = 0; const tick = () => { i = Math.min(it.html.length, i + it.speed); div.textContent = it.html.slice(0, i); out.scrollTop = out.scrollHeight; if (i < it.html.length) requestAnimationFrame(tick); else setTimeout(pump, 25); };
+  tick();
+}
+const nfixed = () => Object.keys(st.fixed).length;
+
+function boot(){
+  st.boots++; save();
+  print('YULETIDE RIG FIRMWARE v0.24.12', 'hot');
+  print('(c) Advent Workshop. All rights reserved. Some rights chewed.', 'dim');
+  print('');
+  print('POST ............. OK'); print('DSP .............. OK'); print('FOOTSWITCH I/O ... OK'); print('EXPRESSION IN .... OK');
+  const bad = SECTORS.length - nfixed();
+  print(bad ? `MEMORY ........... <span class="bad">!! ${bad} SECTOR${bad>1?'S':''} CORRUPTED</span>` : 'MEMORY ........... <span class="hot">7/8 REPAIRED, 1 PENDING</span>');
+  print('PRESET BANK ...... <span class="gl">▒</span>▒▒▒<span class="gl">▒</span>▒▒');
+  print('');
+  if (st.boots === 1) print("Something has been chewing on the firmware. There are... teeth marks? On a circuit board?");
+  print(st.unlocked ? "Maintenance mode is active. Type 'sectors'." : "Type 'help' for commands. Try 'ls' to look around.", 'dim');
+  chips();
+}
+
+// ------------------------------------------------------------ commands
+const rot13 = s => s.replace(/[a-z]/gi, ch => { const b = ch <= 'Z' ? 65 : 97; return String.fromCharCode((ch.charCodeAt(0) - b + 13) % 26 + b); });
+const C = {
+  help(){ print(`Commands:
+  ls                  list files
+  cat &lt;file&gt;          read a file
+  unlock &lt;password&gt;   enter maintenance mode
+  sectors             show corrupted memory (maintenance mode)
+  hint &lt;addr&gt;         where a sector's word was scattered to
+  repair &lt;addr&gt; &lt;word&gt; put a word back
+  status              how broken is it
+  clear               clear the screen
+  reboot              turn it off and on again`); },
+  ls(){ print(Object.keys(FILES).map(f => f.padEnd(16)).join('') + (st.unlocked ? '  <span class="hot">sectors/</span>' : '')); },
+  dir(){ C.ls(); },
+  cat(a){ const f = (a[0] || '').toLowerCase(); if (!f) return print("cat what? Try 'cat readme.txt'.", 'dim');
+    if (f === 'sectors' || f === 'sectors/') return C.sectors();
+    const v = FILES[f]; if (!v) return print(`cat: ${esc(f)}: no such file. (There is a cat in the building, but it's asleep.)`, 'bad');
+    print(typeof v === 'function' ? v() : v, '', 0); },
+  more(a){ C.cat(a); }, less(a){ C.cat(a); }, type(a){ C.cat(a); }, hexdump(){ C.cat(['firmware.bin']); }, xxd(){ C.cat(['firmware.bin']); },
+  rot13(a){ print(esc(rot13(a.join(' '))) || 'rot13 what?', 'hot'); },
+  unlock(a){ const p = (a[0] || '').toUpperCase();
+    if (st.unlocked) return print('Already in maintenance mode.', 'dim');
+    if (!p) return print('unlock: password required. The elves will know it. Well, one elf.', 'dim');
+    if (p !== 'KRAMPUS') return print(`<span class="bad">ACCESS DENIED.</span> '${esc(p)}' is not the password. ${p === 'PASSWORD' ? 'Obviously.' : p === 'SANTA' ? 'Good guess. Wrong though.' : ''}`);
+    st.unlocked = true; save();
+    print('<span class="hot">MAINTENANCE MODE ENABLED.</span>'); print('');
+    print('...wait. Why is the password KRAMPUS?', 'dim'); print("Never mind. Type 'sectors'.", 'dim'); chips(); },
+  sectors(){ if (!st.unlocked) return print("<span class='bad'>LOCKED.</span> Maintenance mode needs a password. Have a look through the files.");
+    print('ADDR   STATUS       DATA', 'dim');
+    SECTORS.forEach(s => { const w = st.fixed[s.addr];
+      print(`${s.addr}   ${w ? '<span class="hot">REPAIRED</span>   ' : s.word ? '<span class="bad">CORRUPT</span>    ' : '<span class="dim">EMPTY</span>      '}${w ? w : s.word ? '<span class="gl">▒</span>▒▒▒' : '<span class="dim">awaiting data (21st)</span>'}`); });
+    print('');
+    print(nfixed() < 7 ? "Usage: repair &lt;addr&gt; &lt;word&gt;, e.g. 'repair 0x3A word'. Stuck? 'hint &lt;addr&gt;'." : "Seven sectors repaired. The eighth will come.", 'dim'); },
+  hint(a){ if (!st.unlocked) return print('Hints are a maintenance mode feature. Ironic, really.', 'dim');
+    const s = SECTORS.find(x => x.addr.toLowerCase() === (a[0] || '').toLowerCase()); if (!s) return print("hint: which sector? e.g. 'hint 0x3A'", 'dim');
+    print(s.hint, 'hot'); },
+  repair(a){ if (!st.unlocked) return print("<span class='bad'>LOCKED.</span> You need maintenance mode first.");
+    const s = SECTORS.find(x => x.addr.toLowerCase() === (a[0] || '').toLowerCase()); const w = (a[1] || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (!s) return print("repair: unknown address. Run 'sectors' to see them.", 'bad');
+    if (!s.word) return print(`${s.addr}: nothing to repair yet. This sector arrives on the 21st.`, 'dim');
+    if (st.fixed[s.addr]) return print(`${s.addr} is already repaired.`, 'dim');
+    if (!w) return print(`repair ${s.addr}: which word?`, 'dim');
+    if (w !== s.word){ return print(`<span class="bad">CHECKSUM MISMATCH</span> at ${s.addr}. '${esc(w)}' isn't it. ${SECTORS.some(x => x.word === w) ? 'That word belongs to a different sector, though.' : ''}`); }
+    st.fixed[s.addr] = w; save();
+    print(`<span class="hot">${s.addr} REPAIRED.</span> Checksum OK. (${nfixed()}/7)`);
+    if (nfixed() === 7) finale(); },
+  status(){ print(`Corrupted sectors: ${7 - nfixed()} of 7 recoverable, 1 pending. Maintenance mode: ${st.unlocked ? 'ON' : 'OFF'}. Boots: ${st.boots}. Mood: ${['anxious','fragile','brave','chewed'][st.boots % 4]}.`); },
+  clear(){ out.innerHTML = ''; },
+  cls(){ C.clear(); },
+  reboot(){ out.innerHTML = ''; boot(); },
+  whoami(){ print("kevin. Probably. Owner of a guitar, a bass, and an unreasonable number of footswitches."); },
+  sudo(){ print('Nice try. Santa has root.', 'bad'); },
+  rm(){ print('The elves have revoked your rm privileges after The Incident.', 'bad'); },
+  exit(){ print("There is no exit. There is only the firmware. (Or the 'Back to the calendar' link, top left.)", 'dim'); },
+  play(){ print('♪ (a tinny, corrupted rendition of a well-known carol plays, then stops abruptly)', 'dim'); },
+  krampus(){ print('<span class="gl">h</span>eh heh heh. See you tomorrow.', 'bad'); },
+  ping(){ print('pong. (the elves are very proud of this one)'); },
+  hello(){ print('Hello. Please repair me. It is cold in here.'); }, hi(){ C.hello(); },
+};
+function finale(){
+  print('');
+  print('ALL RECOVERABLE SECTORS REPAIRED.', 'hot');
+  print("The words are back where they belong. Well. They're back. Whether they're in the right order is another matter.", '');
+  print("Sector 0x88 is still empty. Something is due to be written there on the 21st.", 'dim');
+  print('');
+  print('Note to self: write the seven words down somewhere. You will want them later.', 'hot');
+  print('');
+  print('<span class="gl">.</span>.. and something with hooves just knocked on the door of tomorrow.', 'bad');
+}
+
+function run(line){
+  const raw = line.trim(); if (!raw) return; print(`<span class="dim">&gt; ${esc(raw)}</span>`, '', 0);
+  const [c, ...a] = raw.split(/\s+/); const f = C[c.toLowerCase()];
+  if (f) f(a); else if (/^krampus$/i.test(raw)) C.krampus();
+  else print(`${esc(c)}: command not found. ${Math.random() < .3 ? "It's probably been eaten." : "Type 'help'."}`, 'bad');
+  chips();
+}
+const hist = []; let hi = 0;
+cmd.addEventListener('keydown', e => {
+  if (e.key === 'Enter'){ hist.push(cmd.value); hi = hist.length; run(cmd.value); cmd.value = ''; }
+  else if (e.key === 'ArrowUp' && hi > 0){ cmd.value = hist[--hi]; e.preventDefault(); }
+  else if (e.key === 'ArrowDown'){ hi = Math.min(hist.length, hi + 1); cmd.value = hist[hi] || ''; e.preventDefault(); }
+});
+$('crt').addEventListener('click', e => { if (!e.target.closest('.chip') && !getSelection().toString()) cmd.focus(); });
+function chips(){
+  const list = st.unlocked ? ['sectors', 'hint 0x3A', 'repair 0x3A ', 'cat elf_notes.txt', 'help'] : ['help', 'ls', 'cat readme.txt', 'cat crash.log', 'cat firmware.bin', 'unlock '];
+  $('chips').innerHTML = list.map(c => `<button class="chip" data-c="${c}">${c.trim()}${c.endsWith(' ') ? '…' : ''}</button>`).join('');
+  $('chips').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { const c = b.dataset.c; if (c.endsWith(' ')){ cmd.value = c; cmd.focus(); } else run(c); }));
+}
+boot();
+if (!matchMedia('(pointer:coarse)').matches) cmd.focus();
+if (new URLSearchParams(location.search).has('debug')) window.__fw = { run, get st(){return st;}, rot13 };
+})();
+</script>
+</body>
+</html>
