@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krampus · Day 14</title>
+<meta name="description" content="An evil octave fuzz whose face gets angrier the harder you play. VST3 for Windows and the Pi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Metal+Mania&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(0,0,0,.3);--line:rgba(255,120,80,.18);--text:#eadfc8;--muted:#c3a99c;--ember:#ff8a2a;--blood:#b3141e}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#120608,#3a0a0e);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{display:grid;grid-template-columns:320px 1fr;gap:28px;align-items:center;margin:14px 0 20px}
+@media (max-width:720px){.hero{grid-template-columns:1fr;text-align:center}#face{margin:0 auto}}
+#face{width:320px;max-width:100%;height:auto;aspect-ratio:1;display:block;cursor:pointer;touch-action:manipulation}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ember);font-weight:500}
+h1{font-family:"Metal Mania",Georgia,serif;font-weight:400;font-size:clamp(56px,10vw,100px);margin:4px 0 6px;line-height:.9;color:#f1e4cc;text-shadow:0 0 30px rgba(179,20,30,.6)}
+.tag{font-size:20px;color:var(--muted);margin:0}
+.mood{font-weight:700;color:var(--ember);margin-top:10px;min-height:1.4em}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:"Metal Mania",Georgia,serif;font-weight:400;font-size:34px;margin:0 0 6px;color:#f1e4cc}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+.demo{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button{font:inherit;cursor:pointer}
+.btn{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);padding:12px 18px;border-radius:12px;font-weight:700;font-size:16px}
+.btn:hover{border-color:var(--ember)}
+.btn.hot{background:var(--ember);color:#1b0805;border-color:var(--ember)}
+.btn.on{background:var(--blood);border-color:var(--blood);color:#fff}
+label.ctl{display:flex;gap:8px;align-items:center;color:var(--muted)}
+input[type=range]{accent-color:var(--ember)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--ember);color:#1b0805;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--ember);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol,ul{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b,ul b{color:var(--text)}
+code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-size:.92em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="hero">
+    <canvas id="face" width="640" height="640" aria-label="Krampus's face. Poke it if you dare."></canvas>
+    <div>
+      <div class="kicker">Day 14 · VST3 plugin</div>
+      <h1>Krampus</h1>
+      <p class="tag">An evil octave fuzz for the naughty list. The harder you play, the angrier he gets.</p>
+      <p class="mood" id="mood">Mildly disappointed.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>What it does</h2>
+    <p>Krampus is a gnarly, gated, <b>octave fuzz</b>. It adds a ringing <b>octave up</b> (that ring-modulated, sitar-ish squeal) and a growling <b>sub octave</b> underneath, then clips the lot asymmetrically like a germanium transistor that's been left out in the snow.</p>
+    <p>His face watches what you're doing. Play gently and he's merely disappointed. Dig in and his eyes go red, the tongue comes out, and steam starts coming out of his ears. Hit <b>Naughty</b> for extra gain and a fatter sub.</p>
+    <img class="shot" src="plugin.png" alt="The Krampus plugin window, with a very cross face">
+  </section>
+
+  <section>
+    <h2>Have a listen</h2>
+    <p class="muted">A rough browser version so you get the idea. Keep an eye on his face.</p>
+    <div class="demo">
+      <button class="btn hot" id="play" type="button">🎸 Play the riff</button>
+      <button class="btn" id="naughty" type="button">😈 Naughty</button>
+    </div>
+    <div class="demo">
+      <label class="ctl">Fuzz <input type="range" id="fuzz" min="0" max="100" value="60"></label>
+      <label class="ctl">Octave up <input type="range" id="oct" min="0" max="100" value="45"></label>
+      <label class="ctl">Sub <input type="range" id="sub" min="0" max="100" value="30"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-14/Krampus-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-14/Krampus-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Krampus.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan in Ableton.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Octave fuzzes love the neck pickup and the upper frets. Try it on bass too, with Octave Up down and Sub up.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Pedals and feet</h2>
+    <ul>
+      <li><b>Footswitch:</b> any MIDI note, or any CC at 64 or above, <b>toggles Naughty</b>. Stomp for the solo.</li>
+      <li><b>Expression pedal:</b> MIDI <b>CC 4 or CC 11</b> sweeps the Fuzz knob, so the EX-P takes you from grumpy to furious with your toe.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>FUZZ</b><span>From grumbly overdrive to a wall of angry bees.</span></div>
+      <div class="knob"><b>OCTAVE UP</b><span>Blends in a full-wave rectified copy. Best above the 12th fret, where it rings like a bell made of spite.</span></div>
+      <div class="knob"><b>SUB</b><span>An analogue-style octave down that follows your playing. Loud. Be warned.</span></div>
+      <div class="knob"><b>TONE</b><span>Dark and woolly to bright and nasty.</span></div>
+      <div class="knob"><b>GATE</b><span>Chops the tail off notes with a sputtery, dying-battery fade. Up full for velcro fuzz.</span></div>
+      <div class="knob"><b>LEVEL</b><span>How loud. He'd like it louder.</span></div>
+      <div class="knob"><b>NAUGHTY</b><span>Extra gain, bigger sub, angrier face.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+let anger = 0, level = 0, poke = 0, naughty = false, t = 0;
+const MOODS = ['Mildly disappointed.','Tutting.','Cross.','Livid.',"Has a list. You're on it.",'BIRCH TWIGS. NOW.'];
+
+// ------------------------------------------------------------- the face
+const cv = $('face'), g = cv.getContext('2d'); const W = 640;
+function face(){
+  t += 1/60; poke = Math.max(0, poke - 0.006);
+  const target = Math.min(1, 0.3*($('fuzz').value/100) + 0.8*Math.min(1, level*2.2) + (naughty ? .25 : 0) + poke);
+  anger += (target - anger) * (target > anger ? .3 : .03);
+  const a = anger, u = W/100*0.9, sh = a > .6 ? (a-.6)*6 : 0;
+  const cx = W/2 + (Math.random()-.5)*sh*u*.6, cy = W/2 + 10*u + (Math.random()-.5)*sh*u*.6;
+  g.clearRect(0,0,W,W);
+  // horns
+  for (const s of [-1,1]){ g.beginPath(); g.moveTo(cx+s*18*u, cy-24*u); g.bezierCurveTo(cx+s*30*u, cy-52*u, cx+s*54*u, cy-50*u, cx+s*50*u, cy-74*u-a*6*u); g.bezierCurveTo(cx+s*44*u, cy-56*u, cx+s*32*u, cy-50*u, cx+s*26*u, cy-20*u); g.closePath();
+    const gr = g.createLinearGradient(cx, cy-20*u, cx+s*50*u, cy-74*u); gr.addColorStop(0,'#eadfc8'); gr.addColorStop(1,'#6b5a45'); g.fillStyle = gr; g.fill(); }
+  // shaggy head
+  g.beginPath(); for (let k=0;k<=26;k++){ const an = Math.PI*2*k/26, r = (k%2 ? 36 : 41)*u + Math.sin(t*3+k)*a*1.5*u, px = cx+Math.cos(an)*r*.9, py = cy+Math.sin(an)*r; k ? g.lineTo(px,py) : g.moveTo(px,py); } g.closePath(); g.fillStyle = '#2a1a14'; g.fill();
+  const mg = g.createLinearGradient(0, cy-20*u, 0, cy+30*u); mg.addColorStop(0, a > .5 ? '#b3141e' : '#7a1414'); mg.addColorStop(1, '#3a0808'); g.fillStyle = mg; g.beginPath(); g.ellipse(cx, cy+2*u, 26*u, 28*u, 0, 0, Math.PI*2); g.fill();
+  // brows
+  g.fillStyle = '#000'; for (const s of [-1,1]){ const tl = (4 + a*12)*u; g.beginPath(); g.moveTo(cx+s*4*u, cy-12*u+tl*.4); g.lineTo(cx+s*22*u, cy-14*u-tl*.6); g.lineTo(cx+s*22*u, cy-10*u-tl*.6); g.lineTo(cx+s*4*u, cy-8*u+tl*.4); g.fill(); }
+  // eyes
+  const r = Math.round(255), gg = Math.round(224 - a*182), b = Math.round(102 - a*86), eye = `rgb(${r},${gg},${b})`;
+  for (const s of [-1,1]){ const ex = cx+s*12*u, ey = cy-4*u; g.fillStyle = `rgba(${r},${gg},${b},${.25+a*.35})`; g.beginPath(); g.ellipse(ex, ey, 10*u, 7*u, 0, 0, Math.PI*2); g.fill();
+    g.fillStyle = eye; g.beginPath(); g.moveTo(ex-7*u, ey); g.quadraticCurveTo(ex, ey-(4.5-a*2)*u, ex+7*u, ey); g.quadraticCurveTo(ex, ey+4*u, ex-7*u, ey); g.fill();
+    g.fillStyle = '#000'; g.beginPath(); g.roundRect(ex-.9*u, ey-3.2*u, 1.8*u, 6.4*u, .9*u); g.fill(); }
+  g.fillStyle = 'rgba(0,0,0,.6)'; g.beginPath(); g.ellipse(cx-3*u, cy+5.5*u, 2*u, 1.5*u, 0, 0, Math.PI*2); g.ellipse(cx+3*u, cy+5.5*u, 2*u, 1.5*u, 0, 0, Math.PI*2); g.fill();
+  // mouth, tongue, fangs
+  const open = (2 + a*12)*u, mw = (14 + a*6)*u, my = cy + 14*u;
+  g.fillStyle = '#1a0000'; g.beginPath(); g.moveTo(cx-mw, my); g.quadraticCurveTo(cx, my-4*u+a*2*u, cx+mw, my); g.quadraticCurveTo(cx, my+open*1.6, cx-mw, my); g.fill();
+  if (a > .55){ const len = (a-.55)/.45*30*u, sw = Math.sin(t*6); g.fillStyle = '#d2405a'; g.beginPath(); g.moveTo(cx-4*u, my+open*.4);
+    g.bezierCurveTo(cx-6*u, my+open+len*.5, cx+8*u+sw*3*u, my+open+len*.8, cx+2*u+sw*4*u, my+open*.6+len); g.bezierCurveTo(cx+10*u, my+open+len*.5, cx+6*u, my+open*.6, cx+4*u, my+open*.4); g.fill(); }
+  g.fillStyle = '#eadfc8'; for (let k=-2;k<=2;k++){ const fx = cx + k*mw*.38, fl = (Math.abs(k)===2 ? 4.5 : 2.5)*u*(.7+a*.6); g.beginPath(); g.moveTo(fx-1.6*u, my-.5*u); g.lineTo(fx+1.6*u, my-.5*u); g.lineTo(fx, my+fl); g.fill(); }
+  if (a > .7) for (const s of [-1,1]) for (let k=0;k<4;k++){ const ph = (t*1.5 + k*.25) % 1, sr = (3+ph*6)*u; g.fillStyle = `rgba(255,255,255,${(1-ph)*.35*(a-.7)/.3})`; g.beginPath(); g.arc(cx+s*(40+ph*14)*u, cy-(2+ph*22)*u, sr, 0, Math.PI*2); g.fill(); }
+  $('mood').textContent = MOODS[Math.min(5, Math.floor(a*5.99))];
+  requestAnimationFrame(face);
+}
+requestAnimationFrame(face);
+cv.addEventListener('click', () => { poke = Math.min(1, poke + .35); });
+
+// ------------------------------------------------------------- the demo
+let ac, N = null;
+function curve(k){ const n = 2048, c = new Float32Array(n); for (let i=0;i<n;i++){ const x = i/(n-1)*2-1; c[i] = Math.tanh(k*x + .25) - Math.tanh(.25); } return c; }
+function rect(){ const n = 2048, c = new Float32Array(n); for (let i=0;i<n;i++){ const x = i/(n-1)*2-1; c[i] = Math.abs(x)*1.6 - .5; } return c; }
+function setup(){
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+  const inp = ac.createGain(), pre = ac.createGain(), dryB = ac.createGain(), octB = ac.createGain(), rc = ac.createWaveShaper(), hp = ac.createBiquadFilter(), sum = ac.createGain(), fz = ac.createWaveShaper(), tone = ac.createBiquadFilter(), subG = ac.createGain(), out = ac.createGain(), an = ac.createAnalyser();
+  rc.curve = rect(); hp.type = 'highpass'; hp.frequency.value = 40; fz.oversample = '4x'; tone.type = 'lowpass'; tone.frequency.value = 3800; out.gain.value = .5; an.fftSize = 1024;
+  inp.connect(dryB).connect(sum); inp.connect(rc).connect(hp).connect(octB).connect(sum); sum.connect(pre).connect(fz).connect(tone).connect(out); subG.connect(out); out.connect(an); out.connect(ac.destination);
+  N = { inp, pre, dryB, octB, fz, subG, an, buf: new Float32Array(1024) };
+  apply();
+  setInterval(() => { N.an.getFloatTimeDomainData(N.buf); let p = 0; for (const v of N.buf) p = Math.max(p, Math.abs(v)); level = level*.6 + p*.4; }, 40);
+}
+function apply(){
+  if (!N) return; const f = $('fuzz').value/100, o = $('oct').value/100;
+  N.fz.curve = curve(1 + f*f*60 + (naughty ? 20 : 0)); N.pre.gain.value = .9; N.dryB.gain.value = 1-o; N.octB.gain.value = o;
+}
+const RIFF = [[82.41,.25],[82.41,.25],[98,.25],[110,.25],[82.41,.25],[116.54,.5],[110,.25],[98,.5],[82.41,.75]];
+function riff(){
+  if (!ac) setup(); if (ac.state === 'suspended') ac.resume();
+  let at = ac.currentTime + .05; const sub = $('sub').value/100 * (naughty ? 1.4 : 1);
+  RIFF.forEach(([f, d]) => {
+    for (const mul of [1, 2]){ const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f*mul; e.gain.setValueAtTime(.0001, at); e.gain.exponentialRampToValueAtTime(mul === 1 ? .35 : .12, at+.01); e.gain.exponentialRampToValueAtTime(.0001, at+d*.95); o.connect(e).connect(N.inp); o.start(at); o.stop(at+d); }
+    const s = ac.createOscillator(), se = ac.createGain(), lp = ac.createBiquadFilter(); s.type = 'square'; s.frequency.value = f/2; lp.type = 'lowpass'; lp.frequency.value = 320;
+    se.gain.setValueAtTime(.0001, at); se.gain.exponentialRampToValueAtTime(Math.max(.0002, sub*.5), at+.01); se.gain.exponentialRampToValueAtTime(.0001, at+d*.95); s.connect(lp).connect(se).connect(N.subG); s.start(at); s.stop(at+d);
+    at += d;
+  });
+}
+$('play').addEventListener('click', riff);
+$('naughty').addEventListener('click', () => { naughty = !naughty; $('naughty').classList.toggle('on', naughty); apply(); });
+['fuzz','oct','sub'].forEach(id => $(id).addEventListener('input', apply));
+})();
+</script>
+</body>
+</html>
