@@ -1,0 +1,16 @@
+name: Day 14 · Krampus
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/krampus/**", ".github/workflows/day14-krampus.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: krampus
+      product: Krampus
+      tag: day-14
+      title: "Day 14 · Krampus"
