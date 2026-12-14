@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Pedal Tycoon · Day 15</title>
+<meta name="description" content="Run a boutique pedal company from your spare room. Get to Christmas without going bust.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3ecdf;--card:#fffaf1;--ink:#231a12;--muted:#7a6a58;--line:#e2d6c2;--accent:#c2410c;--green:#2f7d4f;--red:#b3261e;--gold:#d39b22}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(32px,5vw,52px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.co{font-family:Fraunces,serif;font-weight:700;font-size:18px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat small{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+.stat b{font-size:22px}
+.stat .bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px;overflow:hidden}.stat .bar i{display:block;height:100%;background:var(--accent)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:14px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-family:Fraunces,serif;font-size:22px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{background:var(--ink);color:#fff;border:none;border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.go{background:var(--accent);font-size:18px;padding:14px 18px;width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.line{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:54px 1fr;gap:12px;align-items:center}
+.line .ic{width:54px;height:70px;border-radius:8px;position:relative;box-shadow:inset 0 -4px 0 rgba(0,0,0,.15)}
+.line .ic::after{content:"";position:absolute;left:50%;bottom:10px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#ccc;box-shadow:0 0 0 3px #888}
+.line .ic::before{content:"";position:absolute;left:12px;top:10px;width:10px;height:10px;border-radius:50%;background:#222;box-shadow:20px 0 0 #222}
+.line h3{margin:0;font-size:16px}.line .meta{color:var(--muted);font-size:13px}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:6px;font-size:13px}
+.ctl label{display:flex;gap:6px;align-items:center}
+.ctl input[type=number]{width:72px;padding:5px 6px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fff}
+.ctl .pill{background:var(--bg);border-radius:99px;padding:2px 9px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+.news{max-height:260px;overflow:auto;font-size:14px;line-height:1.45}
+.news p{margin:0 0 8px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.news b{color:var(--accent)}
+.up{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.up small{display:block;color:var(--muted)}
+canvas{width:100%;height:90px;display:block}
+.trend{font-size:13px;color:var(--muted);margin-top:6px}
+.modal{position:fixed;inset:0;background:rgba(35,26,18,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modal[hidden]{display:none}
+.modal .card{max-width:560px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 12px}
+.opt{border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.opt b{display:block;font-size:14px}
+.opt.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(194,65,12,.25)}
+.lbl{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+.row{display:flex;gap:8px;align-items:center}
+.row input[type=text]{flex:1;padding:9px;border:1px solid var(--line);border-radius:8px;font:inherit}
+.review{background:#fff;border-left:4px solid var(--gold);padding:10px 12px;border-radius:6px;margin:10px 0;font-style:italic}
+.stars{color:var(--gold);font-style:normal;font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:14px}td{padding:5px 0;border-bottom:1px dashed var(--line)}td:last-child{text-align:right}
+.pos{color:var(--green)}.neg{color:var(--red)}
+.choice{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.choice .btn{text-align:left;white-space:normal}
+@media (max-width:900px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:480px){.opts{grid-template-columns:repeat(2,1fr)}.stat b{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="head">
+    <h1><small>Day 15</small>Pedal Tycoon</h1>
+    <div class="co" id="coName"></div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Product line <button class="btn" id="newDesign">＋ New design</button></h2>
+        <div id="lines"></div>
+        <div class="trend" id="trend"></div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <h2>Bank balance</h2>
+        <canvas id="chart" width="700" height="180"></canvas>
+      </div>
+    </div>
+    <div>
+      <button class="btn go" id="next">Next week →</button>
+      <div class="card" style="margin-top:14px"><h2>Workshop</h2><div id="ups"></div></div>
+      <div class="card" style="margin-top:14px"><h2>News</h2><div class="news" id="news"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="m" hidden><div class="card" id="mc"></div></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} }, del(k){ try{localStorage.removeItem(k);}catch{} } };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const gbp = n => (n < 0 ? '-£' : '£') + Math.abs(Math.round(n)).toLocaleString();
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ------------------------------------------------------------ the market
+const TYPES = { Overdrive:{d:30, col:'#2f7d4f'}, Fuzz:{d:22, col:'#c2410c'}, Delay:{d:18, col:'#2b5ea8'}, Reverb:{d:18, col:'#7a4aa8'}, Chorus:{d:12, col:'#1f8a8a'}, Octave:{d:10, col:'#b3261e'} };
+const PARTS = { Cheap:{c:14, q:.4, note:'Mystery capacitors'}, Decent:{c:34, q:.7, note:'Proper pots, real jacks'}, Boutique:{c:72, q:.95, note:'Hand-matched, NOS, blessed'} };
+const FINISH = { Plain:{c:4, f:.45, note:'Bare aluminium'}, Painted:{c:24, f:.8, note:'Hand-painted art'}, "Relic'd":{c:42, f:.95, note:'Pre-worn. Somehow costs more'} };
+const WEEKS = 24, RENT = 120;
+const ADJ = ['Velvet','Rusty','Haunted','Mojo','Golden','Feral','Sleepy','Brown','Cosmic','Tweed','Melted','Sacred','Fuzzy','Polite','Grumpy','Glacial'];
+const NOUN = ['Goat','Biscuit','Owl','Drive','Hammer','Tooth','Swamp','Engine','Choir','Lantern','Badger','Machine','Sprout','Muffin','Comet','Bucket'];
+const UPGRADES = [
+  {id:'elf', name:'Hire an elf', desc:'+4 units a week. Wants £140 a week and a hat.', cost:300, wage:140, cap:4, repeat:true},
+  {id:'oven', name:'Reflow oven', desc:'+6 units a week. Smells of burnt flux.', cost:1800, cap:6},
+  {id:'pnp', name:'Pick-and-place machine', desc:'+16 units a week. Beeps all night.', cost:6500, cap:16},
+  {id:'site', name:'Website that isn\'t from 2004', desc:'+8 hype now, and hype fades slower.', cost:900, hype:8},
+  {id:'ad', name:'Ad in Tone Quest Monthly', desc:'+18 hype. Repeatable, if you can stand the photographer.', cost:700, hype:18, repeat:true},
+  {id:'demo', name:'Hire a demo guy who only plays one riff', desc:'+12 hype and +4 rep. Repeatable.', cost:1200, hype:12, rep:4, repeat:true},
+  {id:'lawyer', name:'Keep a lawyer on retainer', desc:'Clone accusations bounce off you.', cost:1500},
+];
+
+// ------------------------------------------------------------ state
+let S;
+function fresh(){
+  S = { week:1, cash:1500, hype:10, rep:30, cap:6, owned:{}, elves:0, lines:[], news:[], hist:[1500], trend:{}, trendLeft:0, waitlist:0, company:`${pick(ADJ)} ${pick(NOUN)} Effects`, totalSold:0, best:null, over:false };
+  rollTrends(); news(`You quit your job to make pedals in the spare room. Your partner has questions. <b>${S.company}</b> is born.`);
+}
+function rollTrends(){ S.trend = {}; Object.keys(TYPES).forEach(t => S.trend[t] = +(0.6 + Math.random()*1.0).toFixed(2)); const hot = Object.keys(S.trend).sort((a,b) => S.trend[b]-S.trend[a])[0]; S.trend[hot] = Math.max(S.trend[hot], 1.5); S.hot = hot; S.trendLeft = 4; }
+function news(t){ S.news.unshift({w:S.week, t}); S.news = S.news.slice(0, 40); }
+const save = () => store.set('pt.save', S);
+const fair = l => 60 + 150*PARTS[l.parts].q + 80*FINISH[l.finish].f;
+const unitCost = l => PARTS[l.parts].c + FINISH[l.finish].c;
+function demand(l){
+  const T = TYPES[l.type], q = PARTS[l.parts].q, f = FINISH[l.finish].f, P = fair(l);
+  const pf = clamp(Math.pow(P / Math.max(1, l.price), 1.6), 0.02, 3);
+  const same = S.lines.filter(x => x.type === l.type && x.active).length;
+  return T.d * S.trend[l.type] * (q*.6 + f*.4) * pf * (0.3 + S.hype/45) * (0.5 + S.rep/100) * l.novelty / same;
+}
+
+// ------------------------------------------------------------ week
+function nextWeek(){
+  if (S.over) return;
+  const rep = { sales:[], revenue:0, parts:0, wages:0, rent:RENT, lines:[] };
+  // build
+  let capLeft = S.cap;
+  S.lines.filter(l => l.active).forEach(l => { const n = Math.min(l.build, capLeft, Math.floor(Math.max(0, S.cash - rep.parts) / unitCost(l))); capLeft -= n; l.stock += n; rep.parts += n * unitCost(l); l.built = n; });
+  // sell
+  let unmet = 0;
+  S.lines.filter(l => l.active).forEach(l => { const d = Math.round(demand(l) * (0.8 + Math.random()*.4)); const sold = Math.min(d, l.stock); l.stock -= sold; l.sold = sold; l.lifetime += sold; unmet += d - sold; rep.revenue += sold * l.price; rep.lines.push({name:l.name, sold, d, built:l.built}); S.totalSold += sold; l.novelty = Math.max(0.6, l.novelty * 0.9); });
+  rep.wages = S.elves * 140;
+  const profit = rep.revenue - rep.parts - rep.wages - rep.rent;
+  S.cash += profit; rep.profit = profit;
+  // hype and reputation
+  if (unmet > 4){ S.hype += Math.min(6, unmet / 6); news(`${unmet} people couldn't get one this week. The waiting list makes you <b>more</b> desirable. Capitalism is weird.`); }
+  S.hype = clamp(S.hype * (S.owned.site ? 0.93 : 0.88), 0, 100);
+  const act = S.lines.filter(l => l.active); if (act.length){ const q = act.reduce((a,l) => a + PARTS[l.parts].q, 0) / act.length * 100; S.rep = clamp(S.rep + (q - S.rep) * 0.08, 0, 100); }
+  if (--S.trendLeft <= 0){ rollTrends(); news(`📈 Trends have shifted. <b>${S.hot}</b> pedals are suddenly everywhere on the forums.`); }
+  S.hist.push(S.cash); S.week++;
+  if (S.cash < -500){ S.over = true; save(); render(); return showReport(rep, () => endGame(true)); }
+  if (S.week > WEEKS){ S.over = true; save(); render(); return showReport(rep, () => endGame(false)); }
+  save(); showReport(rep, () => { if (Math.random() < .65) event(); render(); });
+  render();
+}
+
+// ------------------------------------------------------------ events
+const EVENTS = [
+  {t:"A YouTuber with 2 million subscribers wants a free pedal. 'For exposure.'", c:[
+    ['Send one', s => { const l = s.lines.find(l => l.active && l.stock > 0); if (l) l.stock--; s.hype += 20; return 'They spent 14 minutes talking about the font. Then played it for 40 seconds. Orders went mad. +20 hype.'; }],
+    ['Exposure doesn\'t pay rent', s => { s.rep += 2; return 'They made a video about "rude boutique builders" instead. Strangely, it helped. +2 rep.'; }]]},
+  {t:"A forum thread claims your circuit is 'literally just a 1970s design with a new paint job'.", c:[
+    ['Publish the schematic', s => { s.rep += 8; s.hype -= 4; return 'The forum respects transparency. Half of them now build their own. +8 rep, -4 hype.'; }],
+    ['Deny everything', s => { if (s.owned.lawyer) { s.hype += 5; return 'Your lawyer sent a sternly worded letter. The thread was deleted. The drama gave you +5 hype.'; } s.rep -= 10; return 'Someone opened one up and posted a photo. -10 rep. It was a 1970s design.'; }]]},
+  {t:"Global capacitor shortage! Your supplier offers a 'grey market' batch at half price.", c:[
+    ['Buy the dodgy batch', s => { s.cash += 250; s.rep -= 6; return 'Saved £250. Three units arrived back making a noise like a kettle. -6 rep.'; }],
+    ['Pay full price', s => { s.cash -= 200; s.rep += 2; return 'Expensive, but your pedals still work. -£200, +2 rep.'; }]]},
+  {t:"A band you've actually heard of wants an endorsement deal. They'll mention you in interviews.", c:[
+    ['Give them free gear', s => { s.cash -= 400; s.hype += 16; return 'The singer called your pedal "tasty" on the radio. -£400, +16 hype.'; }],
+    ['They can pay like everyone else', s => { s.rep += 3; return 'They bought one anyway. Respect. +3 rep.'; }]]},
+  {t:"Your bassist mate asks for a 'mates rates' discount. For the third time.", c:[
+    ['Fine. Mates rates.', s => { s.cash -= 60; s.hype += 2; return 'He told everyone at the pub. -£60, +2 hype.'; }],
+    ['Full price, Gary', s => { s.cash += 150; return 'He paid. He sulked. He also bought a second one. +£150.'; }]]},
+  {t:"A mega-corp has 'borrowed' your best design and is selling it for a quarter of the price.", c:[
+    ['Make a snarky video about it', s => { s.hype += 12; s.rep += 4; return 'The internet loves an underdog. +12 hype, +4 rep.'; }],
+    ['Cut your prices', s => { s.lines.forEach(l => l.price = Math.round(l.price * 0.85)); return 'All your prices are 15% lower. Margins weep.'; }]]},
+  {t:"A trade show offers you a booth. It's £1,200. There will be free biscuits.", c:[
+    ['Book it', s => { s.cash -= 1200; s.hype += 22; s.rep += 3; return 'Three days of people playing the same riff at volume. Worth it. +22 hype, +3 rep.'; }],
+    ['Stay home', s => 'You stay home. You hear the biscuits were excellent.']]},
+  {t:"Somebody on a forum has modded one of your pedals and is selling it for double.", c:[
+    ['Release an official "mod" version', s => { s.hype += 8; return 'You added a toggle switch that does almost nothing. People love it. +8 hype.'; }],
+    ['Ignore it', s => { s.hype += 3; return 'Resale value is a compliment, really. +3 hype.'; }]]},
+  {t:"The elves are demanding a Christmas bonus.", only: s => s.elves > 0, c:[
+    ['Pay up', s => { s.cash -= 150 * s.elves; s.rep += 2; return `-£${150*s.elves}. The elves sing a short, slightly threatening song of thanks.`; }],
+    ['Pay in mince pies', s => { s.hype -= 3; return 'Productivity holds. Morale does not. One elf posts a review of your workplace. -3 hype.'; }]]},
+  {t:"A famous producer says your fuzz 'sounds like a beehive in a biscuit tin'. Positively, they think.", c:[
+    ['Print it on the box', s => { s.hype += 10; return 'Sales of beehive-related pedals are up. +10 hype.'; }],
+    ['Ask what they meant', s => { s.rep += 3; return 'They meant it nicely. They also asked for a discount. +3 rep.'; }]]},
+  {t:"Your spare room flooded. The pedals are fine. The carpet is not.", c:[
+    ['Claim on insurance', s => { s.cash -= 100; return 'The excess is £100. The loss adjuster asked what "true bypass" means. You explained for an hour.'; }],
+    ['Sell water-damaged stock as "Flood Edition"', s => { s.hype += 7; s.rep -= 3; return 'They sold out in an hour. -3 rep, +7 hype. You feel slightly bad.'; }]]},
+  {t:"A magazine wants to put one of your pedals on its cover. They need it painted gold.", c:[
+    ['Paint it gold', s => { s.cash -= 80; s.hype += 14; return 'It looks incredible. It looks like a trophy. +14 hype.'; }],
+    ['Our art is our art', s => { s.rep += 4; return 'They ran a smaller piece called "Integrity, Somehow". +4 rep.'; }]]},
+];
+function event(){
+  const e = pick(EVENTS.filter(e => !e.only || e.only(S)));
+  modal(`<h2>This week 📰</h2><p>${e.t}</p><div class="choice">${e.c.map((c,i) => `<button class="btn ${i?'alt':''}" data-i="${i}">${c[0]}</button>`).join('')}</div>`);
+  $('mc').querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => { const out = e.c[+b.dataset.i][1](S); S.hype = clamp(S.hype, 0, 100); S.rep = clamp(S.rep, 0, 100); news(out); save(); closeM(); render(); }));
+}
+
+// ------------------------------------------------------------ modals
+function modal(h){ $('mc').innerHTML = h; $('m').hidden = false; }
+function closeM(){ $('m').hidden = true; }
+function showReport(r, then){
+  const rows = r.lines.map(l => `<tr><td>${esc(l.name)}</td><td>built ${l.built} · sold <b>${l.sold}</b>${l.d > l.sold ? ` <span class="neg">(${l.d - l.sold} missed)</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="2">You didn\'t sell anything. You had nothing to sell. Bold strategy.</td></tr>';
+  modal(`<h2>Week ${S.week - 1} report</h2><table>${rows}
+    <tr><td>Revenue</td><td class="pos">${gbp(r.revenue)}</td></tr><tr><td>Parts</td><td class="neg">-${gbp(r.parts)}</td></tr>
+    ${r.wages ? `<tr><td>Elf wages</td><td class="neg">-${gbp(r.wages)}</td></tr>` : ''}<tr><td>Rent (the spare room)</td><td class="neg">-${gbp(r.rent)}</td></tr>
+    <tr><td><b>Profit</b></td><td class="${r.profit >= 0 ? 'pos' : 'neg'}"><b>${gbp(r.profit)}</b></td></tr></table>
+    <p style="margin-bottom:0"><button class="btn" id="ok">Carry on</button></p>`);
+  $('ok').addEventListener('click', () => { closeM(); then && then(); });
+}
+let draft = null;
+function designModal(){
+  const t0 = Object.keys(TYPES)[Math.floor(Math.random()*6)];
+  draft = { type: S.hot || t0, parts:'Decent', finish:'Painted', name:`${pick(ADJ)} ${pick(NOUN)}` };
+  const opts = (k, obj, extra) => Object.entries(obj).map(([n,v]) => `<button class="opt ${draft[k]===n?'sel':''}" data-k="${k}" data-v="${n}"><b>${n}</b>${extra(n,v)}</button>`).join('');
+  const draw = () => {
+    const devCost = 300 + (draft.parts === 'Boutique' ? 200 : 0);
+    modal(`<h2>New design</h2>
+      <div class="lbl">Type</div><div class="opts">${opts('type', TYPES, n => `${S.trend[n] >= 1.4 ? '📈 hot' : S.trend[n] < .8 ? '📉 not' : 'steady'}`)}</div>
+      <div class="lbl">Components</div><div class="opts">${opts('parts', PARTS, (n,v) => `£${v.c}/unit · ${v.note}`)}</div>
+      <div class="lbl">Finish</div><div class="opts">${opts('finish', FINISH, (n,v) => `£${v.c}/unit · ${v.note}`)}</div>
+      <div class="lbl">Name</div><div class="row"><input type="text" id="dn" maxlength="24" value="${esc(draft.name)}"><button class="btn alt" id="rn">🎲</button></div>
+      <p class="trend">Development costs <b>${gbp(devCost)}</b> (prototypes, coffee, swearing). Suggested price about <b>${gbp(fair({parts:draft.parts, finish:draft.finish}))}</b>.</p>
+      <div class="row"><button class="btn" id="mk" ${S.cash < devCost ? 'disabled' : ''}>Launch it</button><button class="btn alt" id="cx">Cancel</button></div>`);
+    $('mc').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => { draft.name = $('dn').value; draft[b.dataset.k] = b.dataset.v; draw(); }));
+    $('rn').addEventListener('click', () => { draft.name = `${pick(ADJ)} ${pick(NOUN)}`; draw(); });
+    $('cx').addEventListener('click', closeM);
+    $('mk').addEventListener('click', () => { draft.name = $('dn').value.trim() || draft.name; launch(devCost); });
+  };
+  draw();
+}
+function launch(devCost){
+  const l = { id:Date.now(), name:draft.name, type:draft.type, parts:draft.parts, finish:draft.finish, price:Math.round(fair(draft)/5)*5, build:Math.min(S.cap, 4), stock:0, sold:0, built:0, lifetime:0, novelty:1.6, active:true };
+  S.lines.push(l); S.cash -= devCost;
+  const q = PARTS[l.parts].q*.65 + FINISH[l.finish].f*.35 + (Math.random()*.2 - .1), stars = clamp(Math.round(q*5), 1, 5);
+  const quotes = { 1:['"It is a box. It makes a noise. Both of these are true."', '"I have heard better tones from a fridge."'],
+    2:['"Fine, if you like that sort of thing. We don\'t."', '"The knobs are nice to touch. That is all."'],
+    3:['"Solid. Not life-changing, but my neighbours complained, which is a good sign."', '"Does what it says on the tin. The tin is quite nice."'],
+    4:['"Genuinely lovely. I played it for three hours and forgot to eat."', '"Warm, chewy, and suspiciously addictive."'],
+    5:['"I wept. My cat wept. This is the tone I have been chasing since 1987."', '"Transcendent. I sold my car to buy a second one."'] };
+  S.hype += stars * 3; S.rep = clamp(S.rep + (stars - 3) * 3, 0, 100);
+  news(`Launched the <b>${esc(l.name)}</b> (${l.type}). Tone Quest Monthly gave it ${'★'.repeat(stars)}${'☆'.repeat(5-stars)}.`);
+  modal(`<h2>Review is in</h2><p>Tone Quest Monthly on the <b>${esc(l.name)}</b>:</p><div class="review"><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(5-stars)}</span><br>${pick(quotes[stars])}</div><button class="btn" id="ok">Brilliant</button>`);
+  $('ok').addEventListener('click', closeM); save(); render();
+}
+function endGame(bust){
+  const equip = UPGRADES.filter(u => S.owned[u.id] && !u.repeat).reduce((a,u) => a + u.cost*.5, 0);
+  const value = Math.round(S.cash + equip + S.hype*60 + S.rep*90 + S.totalSold*10);
+  const best = store.get('pt.best', 0); if (!bust && value > best) store.set('pt.best', value);
+  const title = bust ? 'Bankrupt' : value > 60000 ? 'Bought out by a megacorp' : value > 30000 ? 'Boutique legend' : value > 15000 ? 'Forum darling' : value > 6000 ? 'Respectable cottage industry' : 'Garage hobbyist';
+  const blurb = bust ? 'The bank has taken the soldering iron. Your partner has taken the spare room back. You still have one pedal. It\'s a good pedal.'
+    : value > 60000 ? 'A faceless corporation buys you out on Christmas Eve. They immediately move production overseas and put your face on the box. You buy a boat.'
+    : value > 30000 ? 'People queue outside your house. There is a two-year waiting list. Someone tattooed your logo on their arm, spelt wrong.'
+    : value > 15000 ? 'You are a forum darling. Every thread mentions you. Half of them are arguments about you. That counts.'
+    : value > 6000 ? 'You made it to Christmas, paid the rent and sold some actual pedals to actual people. Your mum has two.'
+    : 'You made some pedals. Some people bought them. Most of them were related to you.';
+  modal(`<h2>${bust ? 'Gone bust 💸' : 'Christmas! 🎄'}</h2><p style="font-family:Fraunces,serif;font-size:24px;margin:4px 0"><b>${title}</b></p><p>${blurb}</p>
+    <table><tr><td>Weeks survived</td><td>${S.week - 1}</td></tr><tr><td>Pedals sold</td><td>${S.totalSold}</td></tr><tr><td>Cash</td><td>${gbp(S.cash)}</td></tr><tr><td><b>Company value</b></td><td><b>${gbp(value)}</b></td></tr>${!bust ? `<tr><td>Your best</td><td>${gbp(Math.max(best, value))}</td></tr>` : ''}</table>
+    <div class="row" style="margin-top:12px"><button class="btn" id="again">Start a new company</button><a class="btn alt" href="../../" style="text-decoration:none">Back to the calendar</a></div>`);
+  $('again').addEventListener('click', () => { store.del('pt.save'); fresh(); save(); closeM(); render(); });
+}
+
+// ------------------------------------------------------------ render
+function render(){
+  $('coName').textContent = S.company;
+  const used = S.lines.filter(l => l.active).reduce((a,l) => a + l.build, 0);
+  $('stats').innerHTML = [
+    ['Week', `${Math.min(S.week, WEEKS)}/${WEEKS}`, (S.week-1)/WEEKS*100],
+    ['Cash', `<span class="${S.cash < 0 ? 'neg' : ''}">${gbp(S.cash)}</span>`],
+    ['Hype', Math.round(S.hype), S.hype], ['Reputation', Math.round(S.rep), S.rep],
+    ['Capacity', `${used}/${S.cap}`, Math.min(100, used/S.cap*100)], ['Sold', S.totalSold]
+  ].map(([k,v,b]) => `<div class="stat"><small>${k}</small><b>${v}</b>${b !== undefined ? `<div class="bar"><i style="width:${clamp(b,0,100)}%"></i></div>` : ''}</div>`).join('');
+  const act = S.lines.filter(l => l.active);
+  $('lines').innerHTML = act.length ? act.map(l => `<div class="line" data-id="${l.id}"><div class="ic" style="background:${TYPES[l.type].col}"></div><div>
+      <h3>${esc(l.name)} <span class="meta">· ${l.type} · ${l.parts} parts · ${l.finish}</span></h3>
+      <div class="meta">Costs ${gbp(unitCost(l))} to make · stock ${l.stock} · sold ${l.sold} last week · ${l.lifetime} all time</div>
+      <div class="ctl"><label>Price £<input type="number" min="10" max="2000" step="5" data-f="price" value="${l.price}"></label>
+        <label>Build/week <input type="number" min="0" max="${S.cap}" step="1" data-f="build" value="${l.build}"></label>
+        <span class="pill">${l.price > fair(l)*1.4 ? '🤑 greedy' : l.price < fair(l)*.75 ? '🎁 bargain' : '👍 fair'}</span>
+        <button class="btn alt" data-retire="1" style="padding:4px 10px">Discontinue</button></div></div></div>`).join('')
+    : '<p class="empty">No pedals yet. Design your first one. Your spare room is waiting.</p>';
+  $('lines').querySelectorAll('.line').forEach(el => { const l = S.lines.find(x => x.id === +el.dataset.id);
+    el.querySelectorAll('input').forEach(i => i.addEventListener('change', () => { l[i.dataset.f] = clamp(Math.round(+i.value || 0), i.dataset.f === 'price' ? 10 : 0, i.dataset.f === 'price' ? 2000 : S.cap); save(); render(); }));
+    el.querySelector('[data-retire]').addEventListener('click', () => { l.active = false; news(`Discontinued the ${esc(l.name)}. It will be a collector's item in about 30 years.`); save(); render(); }); });
+  $('trend').innerHTML = `This month's trends: ${Object.entries(S.trend).sort((a,b) => b[1]-a[1]).map(([t,v]) => `${t} ${v >= 1.4 ? '📈' : v < .8 ? '📉' : '➖'}`).join(' · ')}`;
+  $('ups').innerHTML = UPGRADES.map(u => { const own = S.owned[u.id] && !u.repeat; return `<div class="up"><div><b>${u.name}</b>${u.id === 'elf' && S.elves ? ` (${S.elves})` : ''}<small>${u.desc}</small></div><button class="btn ${own ? 'alt' : ''}" data-up="${u.id}" ${own || S.cash < u.cost ? 'disabled' : ''}>${own ? 'Owned' : gbp(u.cost)}</button></div>`; }).join('');
+  $('ups').querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => buy(b.dataset.up)));
+  $('news').innerHTML = S.news.map(n => `<p><small>Week ${n.w}</small><br>${n.t}</p>`).join('');
+  $('next').textContent = S.over ? 'Game over' : S.week === WEEKS ? 'Christmas week →' : 'Next week →';
+  $('next').disabled = S.over;
+  chart();
+}
+function buy(id){
+  const u = UPGRADES.find(x => x.id === id); if (S.cash < u.cost) return;
+  S.cash -= u.cost; S.owned[u.id] = (S.owned[u.id] || 0) + 1;
+  if (u.cap) S.cap += u.cap; if (u.hype) S.hype = clamp(S.hype + u.hype, 0, 100); if (u.rep) S.rep = clamp(S.rep + u.rep, 0, 100); if (u.wage) S.elves++;
+  news(id === 'elf' ? `Hired elf number ${S.elves}. They've already reorganised the resistor drawer by "vibe".` : `Bought: <b>${u.name}</b>.`);
+  save(); render();
+}
+function chart(){
+  const c = $('chart'), g = c.getContext('2d'), W = c.width, H = c.height, h = S.hist;
+  g.clearRect(0, 0, W, H); const max = Math.max(1000, ...h), min = Math.min(0, ...h), x = i => 10 + i * (W - 20) / Math.max(1, WEEKS), y = v => H - 12 - (v - min) / (max - min) * (H - 24);
+  g.strokeStyle = '#e2d6c2'; g.beginPath(); g.moveTo(0, y(0)); g.lineTo(W, y(0)); g.stroke();
+  g.strokeStyle = '#c2410c'; g.lineWidth = 3; g.beginPath(); h.forEach((v,i) => i ? g.lineTo(x(i), y(v)) : g.moveTo(x(i), y(v))); g.stroke();
+  g.fillStyle = '#7a6a58'; g.font = '20px "Space Grotesk"'; g.fillText(gbp(h[h.length-1]), x(h.length-1) + 8 > W - 90 ? W - 100 : x(h.length-1) + 8, Math.max(22, y(h[h.length-1]) - 6));
+}
+
+// ------------------------------------------------------------ go
+$('next').addEventListener('click', nextWeek);
+$('newDesign').addEventListener('click', designModal);
+S = store.get('pt.save', null); if (!S || !S.trend) fresh(); render();
+if (!S.lines.length && S.week === 1) modal(`<h2>Pedal Tycoon</h2><p>You've built pedals for yourself for years. Everyone says you should sell them. Today, you've quit your job and you're going to do just that.</p>
+  <p>Design pedals, set prices, decide how many to build each week, and get to <b>Christmas (week ${WEEKS})</b> without going bust. Trends change. The forums are cruel. The elves unionise.</p>
+  <p class="trend">Your company: <b>${esc(S.company)}</b> · £1,500 in savings · one soldering iron</p><button class="btn" id="ok">Let's make some noise</button>`), $('ok').addEventListener('click', closeM);
+if (new URLSearchParams(location.search).has('debug')) window.__pt = { get S(){return S;}, nextWeek, designModal, launch:(d,c) => { draft = d; launch(c||0); }, fresh:() => { fresh(); render(); }, demand };
+})();
+</script>
+</body>
+</html>

@@ -82,5 +82,11 @@
     "title": "Krampus",
     "kind": "VST3 plugin",
     "path": "days/14/"
+  },
+  {
+    "day": 15,
+    "title": "Pedal Tycoon",
+    "kind": "Business sim",
+    "path": "days/15/"
   }
 ]
