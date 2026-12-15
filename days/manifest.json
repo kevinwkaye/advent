@@ -88,5 +88,11 @@
     "title": "Pedal Tycoon",
     "kind": "Business sim",
     "path": "days/15/"
+  },
+  {
+    "day": 16,
+    "title": "Mode Machine",
+    "kind": "MIDI toy",
+    "path": "days/16/"
   }
 ]

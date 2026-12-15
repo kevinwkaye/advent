@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Mode Machine · Day 16</title>
+<meta name="description" content="A generative MIDI machine. It writes parts in any mode and plays them into Ableton. Your feet are in charge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1020;--panel:#161a30;--panel2:#1e2340;--line:#2c3358;--text:#eef0ff;--muted:#9aa2cc;--c0:#ff6b6b;--c1:#ffd166;--c2:#4fd1c5;--c3:#c3a6ff;--accent:#ffd166}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(1000px 600px at 50% -10%,#232a55,transparent 70%),var(--bg);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto;padding:14px 16px 50px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+h1{font-family:Fraunces,Georgia,serif;font-weight:900;font-size:clamp(32px,5vw,52px);margin:6px 0 0;line-height:1}
+h1 small{display:block;font-family:"Space Grotesk";font-weight:500;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.sub{color:var(--muted);margin:8px 0 16px;max-width:760px;line-height:1.45}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.machine{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;position:relative}
+#ring{width:100%;height:auto;aspect-ratio:1;display:block;max-width:560px;margin:0 auto}
+.transport{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.btn{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.main{background:var(--accent);color:#1a1405;border-color:var(--accent);min-width:110px}
+.btn.on{background:var(--c2);color:#062320;border-color:var(--c2)}
+.btn.learning{background:var(--c0);border-color:var(--c0);animation:blink .7s infinite alternate}
+@keyframes blink{to{opacity:.55}}
+.panel{display:flex;flex-direction:column;gap:12px}
+.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sec h3{margin:0 0 10px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:14px}
+.row label{color:var(--muted);min-width:66px}
+select,input[type=number]{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 8px;font:inherit;font-size:14px;min-width:0}
+input[type=range]{flex:1;accent-color:var(--accent);min-width:80px}
+.voice{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.voice:last-child{border-bottom:none}
+.voice .dot{width:14px;height:14px;border-radius:50%}
+.voice .nm{font-weight:700;font-size:14px}
+.voice .ctrls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;color:var(--muted);margin-top:4px}
+.voice .ctrls input{width:50px;padding:4px 5px}
+.voice .ctrls select{padding:4px 5px}
+.tog{width:44px;height:24px;border-radius:12px;background:var(--line);border:none;position:relative;cursor:pointer}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tog.on{background:var(--c2)}.tog.on::after{left:23px}
+.map{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:14px}
+.map .msg{color:var(--muted);font-size:12px;font-family:"JetBrains Mono",monospace}
+.hint{color:var(--muted);font-size:12.5px;line-height:1.5;margin:6px 0 0}
+.status{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);margin-top:8px;text-align:center;min-height:1.2em}
+.help{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;margin-top:16px;color:var(--muted);line-height:1.6;font-size:14px}
+.help b{color:var(--text)}
+code{background:var(--panel2);padding:1px 6px;border-radius:5px;font-size:.92em}
+@media (max-width:900px){.app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <h1><small>Day 16</small>Mode Machine</h1>
+  <p class="sub">A little generative band in a box. Pick a key and a mode, and it writes a bassline, chords, a melody and some sleigh bells, all in that mode. Send it into Ableton over MIDI, steer it with your feet, or drag out a MIDI file and steal the bits you like.</p>
+
+  <div class="app">
+    <div class="machine">
+      <canvas id="ring" width="1100" height="1100" aria-label="Four rings of steps, one per part, with a playhead going round"></canvas>
+      <div class="transport">
+        <button class="btn main" id="play">▶ Play</button>
+        <button class="btn" id="mutate">🎲 Mutate</button>
+        <button class="btn" id="nextMode">Next mode →</button>
+        <button class="btn" id="regen">✨ New tune</button>
+        <button class="btn" id="export">⬇ MIDI file</button>
+      </div>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="sec">
+        <h3>Key and mode</h3>
+        <div class="row"><label>Root</label><select id="root"></select><label style="min-width:0">Tempo</label><input type="number" id="bpm" min="50" max="200" value="96" style="width:70px"><button class="btn" id="tap" style="padding:6px 10px">Tap</button></div>
+        <div class="row"><label>Mode</label><select id="mode" style="flex:1"></select></div>
+        <div class="row"><label>Density</label><input type="range" id="density" min="0" max="100" value="55"></div>
+        <div class="row"><label>Swing</label><input type="range" id="swing" min="0" max="60" value="12"></div>
+      </div>
+      <div class="sec">
+        <h3>Parts</h3>
+        <div id="voices"></div>
+        <p class="hint">Steps and hits make each ring a Euclidean rhythm: so many hits spread as evenly as possible over so many steps. Give rings different step counts for polyrhythms.</p>
+      </div>
+      <div class="sec">
+        <h3>MIDI</h3>
+        <div class="row"><button class="btn" id="connect">Connect MIDI</button><button class="tog on" id="speakers" title="Play through speakers"></button><span style="color:var(--muted)">Speakers</span></div>
+        <div class="row"><label>Out to</label><select id="outSel" style="flex:1"><option value="">(none)</option></select></div>
+        <div class="row"><label>Clock</label><button class="tog" id="clock" title="Send MIDI clock"></button><span style="color:var(--muted)">Send clock and start/stop</span></div>
+        <div class="row"><label>Feet from</label><select id="inSel" style="flex:1"><option value="">(all inputs)</option></select></div>
+        <div id="maps"></div>
+        <p class="hint">Until you learn something, any note or switch press (CC 64 or more) mutates, and CC 4 or CC 11 from an expression pedal sets the density.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="help">
+    <b>Getting it into Ableton.</b> Live needs a MIDI port to listen to. On Windows, install the free <b>loopMIDI</b> and make a port called something like <code>Mode Machine</code>. On a Mac, switch on the <b>IAC Driver</b> in Audio MIDI Setup. Then, in Live's Preferences, under Link, Tempo &amp; MIDI, turn on <b>Track</b> for that port (and <b>Sync</b> if you want Live to follow the clock). Pick the port in "Out to" above.<br>
+    Each part sends on its own MIDI channel (bass 1, chords 2, melody 3, bells 10), so set four MIDI tracks to "MIDI From: Mode Machine", one channel each, and put whatever you like on them. Arm them, or set Monitor to In.<br>
+    <b>Feet.</b> Plug the Chocolate Plus and the EX-P in, press Learn, and stomp. One switch for Mutate, one for Next mode, one to stop and start, and the EX-P on density, so the tune thins out under your heel and gets busy under your toe.
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const NN = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const MODES = [
+  ['Ionian', 'relentlessly cheerful', [0,2,4,5,7,9,11]],
+  ['Dorian', 'jazz uncle at a party', [0,2,3,5,7,9,10]],
+  ['Phrygian', 'flamenco, but cold', [0,1,3,5,7,8,10]],
+  ['Lydian', 'floating. Possibly elves', [0,2,4,6,7,9,11]],
+  ['Mixolydian', 'pub rock, one more song', [0,2,4,5,7,9,10]],
+  ['Aeolian', 'sad in the snow', [0,2,3,5,7,8,10]],
+  ['Locrian', 'nobody knows. Nobody', [0,1,3,5,6,8,10]],
+  ['Phrygian dominant', 'Krampus approves', [0,1,4,5,7,8,10]],
+  ['Minor pentatonic', 'you cannot go wrong', [0,3,5,7,10]],
+  ['Whole tone', 'dream sequence, wobbly', [0,2,4,6,8,10]],
+];
+const COLS = ['#ff6b6b','#ffd166','#4fd1c5','#c3a6ff'];
+let rnd = Math.random;
+
+// ------------------------------------------------------------ state
+let S = store.get('mm.state', null);
+if (!S || !S.voices) S = { root:2, mode:1, bpm:96, density:55, swing:12, speakers:true, clock:false, voices:[
+  {name:'Bass', on:true, ch:1, oct:2, n:16, k:5, rot:0},
+  {name:'Chords', on:true, ch:2, oct:4, n:16, k:3, rot:2},
+  {name:'Melody', on:true, ch:3, oct:5, n:16, k:7, rot:0},
+  {name:'Sleigh bells', on:true, ch:10, oct:0, n:12, k:9, rot:1},
+], seq:null };
+const save = () => store.set('mm.state', S);
+const scale = () => MODES[S.mode][2];
+const PROG = [[0,5,3,4],[0,3,4,0],[0,6,5,4],[0,4,5,3],[0,2,3,4]];
+
+function euclid(k, n, rot){ const out = []; for (let i=0;i<n;i++) out.push(((i * k) % n) < k ? 1 : 0); return out.map((_,i) => out[(i - rot + n*4) % n]); }
+function generate(){
+  const sl = scale().length;
+  const melody = []; let d = Math.floor(rnd()*3);
+  for (let i=0;i<64;i++){ d += [-2,-1,-1,0,1,1,2,3,-3][Math.floor(rnd()*9)]; d = Math.max(-2, Math.min(sl + 4, d)); melody.push(d); }
+  const bass = []; for (let i=0;i<64;i++) bass.push(rnd() < .6 ? 0 : rnd() < .5 ? 4 : rnd() < .5 ? sl : 2);
+  const vel = []; for (let i=0;i<64;i++) vel.push(70 + Math.floor(rnd()*45));
+  S.seq = { melody, bass, vel, prog: PROG[Math.floor(rnd()*PROG.length)], seed: Math.floor(rnd()*1e6) };
+}
+function mutate(){
+  if (!S.seq) return generate(); const sl = scale().length;
+  for (let i=0;i<10;i++){ const j = Math.floor(rnd()*64); S.seq.melody[j] = Math.max(-2, Math.min(sl + 4, S.seq.melody[j] + [-2,-1,1,2][Math.floor(rnd()*4)])); }
+  for (let i=0;i<4;i++){ const j = Math.floor(rnd()*64); S.seq.bass[j] = [0,0,4,sl,2][Math.floor(rnd()*5)]; }
+  const v = S.voices[Math.floor(rnd()*3)]; v.rot = (v.rot + 1 + Math.floor(rnd()*3)) % v.n;
+  if (rnd() < .3) S.seq.prog = PROG[Math.floor(rnd()*PROG.length)];
+  flash('Mutated');
+}
+if (!S.seq) generate();
+
+// what does voice v play at global 16th step g? Shared by live playback and the MIDI file.
+function degToMidi(deg, oct){ const sc = scale(), sl = sc.length; const o = Math.floor(deg / sl), i = ((deg % sl) + sl) % sl; return 12*(oct+1) + S.root + sc[i] + 12*o; }
+function chordRoot(g){ const sl = scale().length; const pr = S.seq.prog[Math.floor(g / 16) % 4]; return Math.round(pr * sl / 7); }
+function noteAt(vi, g){
+  const v = S.voices[vi]; if (!v.on) return null;
+  const pat = euclid(v.k, v.n, v.rot); const step = g % v.n;
+  if (!pat[step]) return null;
+  const vel = S.seq.vel[g % 64], dens = S.density / 100, cr = chordRoot(g);
+  if (vi === 0) return { notes:[degToMidi(cr + S.seq.bass[g % 64], v.oct)], vel, len:1.6 };
+  if (vi === 1){ if (dens < .25 && g % 16 > 3) return null; return { notes:[0,2,4].map(x => degToMidi(cr + x, v.oct)), vel: vel - 20, len:3.5 }; }
+  if (vi === 2){ // density thins the melody out deterministically
+    const h = (S.seq.seed + g * 2654435761) >>> 0; if ((h % 1000) / 1000 > .25 + dens * .75) return null;
+    return { notes:[degToMidi(cr + S.seq.melody[g % 64], v.oct)], vel, len:.9 };
+  }
+  if (vi === 3){ if ((((S.seq.seed ^ (g * 40503)) >>> 0) % 100) / 100 > .35 + dens * .65) return null; return { notes:[step % 3 === 0 ? 42 : 46], vel: 60 + (step % 3 === 0 ? 30 : 0), len:.5, perc:true }; }
+}
+
+// ------------------------------------------------------------ audio + MIDI out
+let ac = null, master, playing = false, nextT = 0, g = 0, timer = null, midiOut = null, midi = null, clockT = 0;
+function actx(){ if (!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .5; const comp = ac.createDynamicsCompressor(); master.connect(comp).connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); return ac; }
+const hz = m => 440 * 2 ** ((m - 69)/12);
+function synth(vi, n, t, dur){
+  const vel = n.vel / 127;
+  if (n.perc){ const b = ac.createBuffer(1, Math.ceil(ac.sampleRate*.12), ac.sampleRate), ch = b.getChannelData(0); for (let i=0;i<ch.length;i++) ch[i] = (Math.random()*2-1) * (1 - i/ch.length) ** 3;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), gg = ac.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = n.notes[0] === 42 ? 7000 : 9500; gg.gain.value = vel * .35; s.connect(f).connect(gg).connect(master); s.start(t); return; }
+  n.notes.forEach(m => {
+    const o = ac.createOscillator(), gg = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = vi === 0 ? 'triangle' : vi === 1 ? 'sawtooth' : 'square'; o.frequency.value = hz(m);
+    f.type = 'lowpass'; f.frequency.setValueAtTime(vi === 1 ? 1400 : vi === 0 ? 900 : 3200, t); f.frequency.exponentialRampToValueAtTime(vi === 2 ? 900 : 500, t + dur);
+    const peak = (vi === 1 ? .05 : vi === 0 ? .32 : .09) * vel;
+    gg.gain.setValueAtTime(.0001, t); gg.gain.exponentialRampToValueAtTime(peak, t + (vi === 1 ? .06 : .005)); gg.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(f).connect(gg).connect(master); o.start(t); o.stop(t + dur + .05);
+  });
+}
+const toPerf = t => performance.now() + (t - ac.currentTime) * 1000;
+function send(bytes, t){ if (midiOut) try { midiOut.send(bytes, Math.max(performance.now(), toPerf(t))); } catch {} }
+function tick(){
+  const spb = 60 / S.bpm / 4;
+  while (nextT < ac.currentTime + .12){
+    const sw = (g % 2) ? spb * (S.swing / 100) * .66 : 0, t = nextT + sw;
+    S.voices.forEach((v, vi) => { const n = noteAt(vi, g); if (!n) return; const dur = n.len * spb;
+      if (S.speakers) synth(vi, n, t, dur);
+      n.notes.forEach(m => { send([0x90 | (v.ch - 1), m, Math.max(1, Math.min(127, n.vel))], t); send([0x80 | (v.ch - 1), m, 0], t + dur * .95); }); });
+    if (S.clock && midiOut){ for (let k=0;k<6;k++) send([0xF8], nextT + k * spb / 6); }
+    const step = g; setTimeout(() => { cur = step; }, Math.max(0, (t - ac.currentTime) * 1000));
+    nextT += spb; g++;
+  }
+}
+let cur = 0;
+function start(){ actx(); if (playing) return; playing = true; nextT = ac.currentTime + .08; g = 0; if (S.clock && midiOut) send([0xFA], nextT); timer = setInterval(tick, 25); tick(); $('play').textContent = '■ Stop'; flash('Playing'); }
+function stop(){ if (!playing) return; playing = false; clearInterval(timer); if (midiOut){ if (S.clock) midiOut.send([0xFC]); S.voices.forEach(v => midiOut.send([0xB0 | (v.ch - 1), 123, 0])); } $('play').textContent = '▶ Play'; flash('Stopped'); }
+
+// ------------------------------------------------------------ MIDI in: feet
+const ACTIONS = [{id:'mutate', label:'Mutate'}, {id:'next', label:'Next mode'}, {id:'play', label:'Play / stop'}, {id:'dens', label:'Density (expression)', cont:true}];
+let maps = store.get('mm.maps', {}), learning = null;
+function describe(m){ return m.t === 'cc' ? `CC ${m.n} · ch ${m.ch + 1}` : `Note ${m.n} · ch ${m.ch + 1}`; }
+function renderMaps(){
+  $('maps').innerHTML = ACTIONS.map(a => `<div class="map"><div>${a.label}<div class="msg">${maps[a.id] ? describe(maps[a.id]) : 'not learnt'}</div></div><button class="btn ${learning === a.id ? 'learning' : ''}" data-learn="${a.id}" style="padding:6px 10px">${learning === a.id ? (a.cont ? 'Rock the pedal' : 'Stomp now') : 'Learn'}</button></div>`).join('');
+  $('maps').querySelectorAll('[data-learn]').forEach(b => b.addEventListener('click', async () => { if (!midi && !(await connect())) return; learning = learning === b.dataset.learn ? null : b.dataset.learn; renderMaps(); }));
+}
+const lastCC = {};
+function onMidi(e){
+  if ($('inSel').value && e.target.id !== $('inSel').value) return;
+  const [st, d1, d2 = 0] = e.data, type = st & 0xF0, ch = st & 0x0F;
+  const isCC = type === 0xB0, isOn = type === 0x90 && d2 > 0;
+  if (!isCC && !isOn) return;
+  if (learning){ maps[learning] = { t: isCC ? 'cc' : 'note', n: d1, ch }; store.set('mm.maps', maps); flash(`Learnt ${describe(maps[learning])} for ${ACTIONS.find(a => a.id === learning).label}`); learning = null; renderMaps(); return; }
+  const match = a => { const m = maps[a]; return m && m.ch === ch && m.n === d1 && (m.t === 'cc' ? isCC : isOn); };
+  const press = isOn || (isCC && d2 >= 64 && !(lastCC[d1] >= 64));
+  if (isCC) lastCC[d1] = d2;
+  if (match('dens') || (!maps.dens && isCC && (d1 === 4 || d1 === 11))){ S.density = Math.round(d2 / 127 * 100); $('density').value = S.density; save(); flash(`Density ${S.density}%`); return; }
+  if (!press) return;
+  if (match('next')) return nextMode();
+  if (match('play')) return playing ? stop() : start();
+  if (match('mutate') || !Object.keys(maps).some(k => k !== 'dens' && maps[k])) { mutate(); save(); }
+}
+async function connect(){
+  if (midi) return true;
+  if (!navigator.requestMIDIAccess){ flash('This browser has no Web MIDI. Chrome or Edge will do it.'); return false; }
+  try { midi = await navigator.requestMIDIAccess({ sysex:false }); } catch { flash('MIDI access was refused.'); return false; }
+  const fill = () => {
+    const outs = [...midi.outputs.values()], ins = [...midi.inputs.values()], keepO = $('outSel').value || store.get('mm.out', ''), keepI = $('inSel').value;
+    $('outSel').innerHTML = '<option value="">(none)</option>' + outs.map(o => `<option value="${o.id}">${o.name}</option>`).join('');
+    $('inSel').innerHTML = '<option value="">(all inputs)</option>' + ins.map(i => `<option value="${i.id}">${i.name}</option>`).join('');
+    $('outSel').value = outs.some(o => o.id === keepO) ? keepO : ''; $('inSel').value = keepI;
+    midiOut = midi.outputs.get($('outSel').value) || null;
+    ins.forEach(i => i.onmidimessage = onMidi);
+    flash(`MIDI: ${outs.length} out, ${ins.length} in`);
+  };
+  midi.onstatechange = fill; fill(); $('connect').textContent = 'MIDI connected'; return true;
+}
+
+// ------------------------------------------------------------ MIDI file
+function vlq(n){ const b = [n & 0x7F]; while ((n >>= 7)) b.unshift((n & 0x7F) | 0x80); return b; }
+function exportMidi(){
+  const PPQ = 96, T16 = PPQ / 4, bars = 8, steps = bars * 16, tracks = [];
+  const tempo = Math.round(60000000 / S.bpm);
+  tracks.push([0, 0xFF, 0x51, 3, (tempo >> 16) & 255, (tempo >> 8) & 255, tempo & 255, 0, 0xFF, 0x58, 4, 4, 2, 24, 8,
+    ...[0, 0xFF, 0x03, ...vlq(12), ...[...'Mode Machine'].map(c => c.charCodeAt(0))], 0, 0xFF, 0x2F, 0]);
+  S.voices.forEach((v, vi) => {
+    if (!v.on) return; const ev = [];
+    for (let s = 0; s < steps; s++){ const n = noteAt(vi, s); if (!n) continue; const at = s * T16 + ((s % 2) ? Math.round(T16 * S.swing / 100 * .66) : 0), len = Math.max(6, Math.round(n.len * T16 * .95));
+      n.notes.forEach(m => { ev.push([at, 1, 0x90 | (v.ch - 1), m, n.vel]); ev.push([at + len, 0, 0x80 | (v.ch - 1), m, 0]); }); }
+    ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const name = [...`${v.name} (${MODES[S.mode][0]})`].map(c => c.charCodeAt(0) & 0x7F);
+    const bytes = [0, 0xFF, 0x03, ...vlq(name.length), ...name]; let last = 0;
+    ev.forEach(e => { bytes.push(...vlq(e[0] - last), e[2], e[3], e[4]); last = e[0]; });
+    bytes.push(0, 0xFF, 0x2F, 0); tracks.push(bytes);
+  });
+  const hdr = [0x4D,0x54,0x68,0x64, 0,0,0,6, 0,1, 0,tracks.length, (PPQ >> 8) & 255, PPQ & 255];
+  const all = [...hdr]; tracks.forEach(t => all.push(0x4D,0x54,0x72,0x6B, (t.length >>> 24) & 255, (t.length >>> 16) & 255, (t.length >>> 8) & 255, t.length & 255, ...t));
+  const blob = new Blob([new Uint8Array(all)], { type:'audio/midi' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `mode-machine-${NN[S.root].replace('#','sharp')}-${MODES[S.mode][0].toLowerCase().replace(/ /g,'-')}-${S.bpm}bpm.mid`;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  flash('8 bars saved. Drag it into Ableton.');
+}
+
+// ------------------------------------------------------------ the rings
+const cv = $('ring'), cx = cv.getContext('2d'), W = cv.width, C = W / 2;
+function draw(){
+  cx.clearRect(0, 0, W, W);
+  const radii = [470, 380, 290, 200];
+  S.voices.forEach((v, vi) => {
+    const R = radii[vi], pat = euclid(v.k, v.n, v.rot), step = cur % v.n;
+    cx.strokeStyle = v.on ? 'rgba(255,255,255,.08)' : 'rgba(255,255,255,.03)'; cx.lineWidth = 2; cx.beginPath(); cx.arc(C, C, R, 0, Math.PI*2); cx.stroke();
+    for (let i=0;i<v.n;i++){
+      const a = -Math.PI/2 + i / v.n * Math.PI*2, x = C + Math.cos(a)*R, y = C + Math.sin(a)*R, hit = pat[i], now = playing && i === step;
+      const fires = now && v.on && hit && noteAt(vi, cur);
+      cx.fillStyle = !v.on ? 'rgba(255,255,255,.06)' : hit ? COLS[vi] : 'rgba(255,255,255,.12)';
+      cx.globalAlpha = hit ? (fires ? 1 : .55) : 1;
+      cx.beginPath(); cx.arc(x, y, fires ? 30 : hit ? 20 : 9, 0, Math.PI*2); cx.fill();
+      if (fires){ cx.globalAlpha = .25; cx.beginPath(); cx.arc(x, y, 52, 0, Math.PI*2); cx.fill(); }
+      cx.globalAlpha = 1;
+      if (now){ cx.strokeStyle = '#fff'; cx.lineWidth = 4; cx.beginPath(); cx.arc(x, y, 34, 0, Math.PI*2); cx.stroke(); }
+    }
+  });
+  // centre
+  cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#eef0ff';
+  { const t = `${NN[S.root]} ${MODES[S.mode][0]}`.length > 14 ? MODES[S.mode][0] : `${NN[S.root]} ${MODES[S.mode][0]}`; let fs = 60; cx.font = `900 ${fs}px Fraunces, serif`; while (cx.measureText(t).width > 290 && fs > 30){ fs -= 2; cx.font = `900 ${fs}px Fraunces, serif`; } cx.fillText(t, C, C - 40); }
+  cx.font = '500 28px "Space Grotesk"'; cx.fillStyle = '#9aa2cc'; cx.fillText(MODES[S.mode][1], C, C + 14, 300);
+  const sc = scale(), roman = ['I','II','III','IV','V','VI','VII'], cr = S.seq.prog[Math.floor(cur / 16) % 4];
+  cx.font = '700 34px "JetBrains Mono", monospace'; cx.fillStyle = '#ffd166';
+  cx.fillText(S.seq.prog.map((p, i) => i === Math.floor(cur / 16) % 4 && playing ? `[${roman[p]}]` : roman[p]).join(' '), C, C + 70);
+  requestAnimationFrame(draw);
+}
+
+// ------------------------------------------------------------ UI
+let flashT;
+function flash(t){ $('status').textContent = t; clearTimeout(flashT); flashT = setTimeout(() => $('status').textContent = '', 3000); }
+function nextMode(){ S.mode = (S.mode + 1) % MODES.length; $('mode').value = S.mode; save(); flash(`${MODES[S.mode][0]}: ${MODES[S.mode][1]}`); }
+function renderVoices(){
+  $('voices').innerHTML = S.voices.map((v, i) => `<div class="voice"><span class="dot" style="background:${COLS[i]}"></span><div><div class="nm">${v.name}</div><div class="ctrls">
+    steps <input type="number" min="3" max="32" data-i="${i}" data-k="n" value="${v.n}"> hits <input type="number" min="0" max="32" data-i="${i}" data-k="k" value="${v.k}">
+    turn <input type="number" min="0" max="31" data-i="${i}" data-k="rot" value="${v.rot}">${i < 3 ? ` oct <input type="number" min="0" max="7" data-i="${i}" data-k="oct" value="${v.oct}">` : ''} ch <input type="number" min="1" max="16" data-i="${i}" data-k="ch" value="${v.ch}"></div></div>
+    <button class="tog ${v.on ? 'on' : ''}" data-tog="${i}" title="On/off"></button></div>`).join('');
+  $('voices').querySelectorAll('input').forEach(el => el.addEventListener('change', () => { const v = S.voices[+el.dataset.i], k = el.dataset.k;
+    const lim = { n:[3,32], k:[0,32], rot:[0,31], oct:[0,7], ch:[1,16] }[k]; v[k] = Math.max(lim[0], Math.min(lim[1], Math.round(+el.value || 0)));
+    if (v.k > v.n) v.k = v.n; v.rot %= v.n; save(); renderVoices(); }));
+  $('voices').querySelectorAll('[data-tog]').forEach(b => b.addEventListener('click', () => { const v = S.voices[+b.dataset.tog]; v.on = !v.on; if (!v.on && midiOut) midiOut.send([0xB0 | (v.ch - 1), 123, 0]); save(); renderVoices(); }));
+}
+$('root').innerHTML = NN.map((n, i) => `<option value="${i}">${n}</option>`).join(''); $('root').value = S.root;
+$('mode').innerHTML = MODES.map((m, i) => `<option value="${i}">${m[0]} (${m[1]})</option>`).join(''); $('mode').value = S.mode;
+$('bpm').value = S.bpm; $('density').value = S.density; $('swing').value = S.swing;
+$('speakers').classList.toggle('on', S.speakers); $('clock').classList.toggle('on', S.clock);
+$('root').addEventListener('change', () => { S.root = +$('root').value; save(); });
+$('mode').addEventListener('change', () => { S.mode = +$('mode').value; save(); flash(MODES[S.mode][1]); });
+$('bpm').addEventListener('change', () => { S.bpm = Math.max(50, Math.min(200, +$('bpm').value || 96)); $('bpm').value = S.bpm; save(); });
+$('density').addEventListener('input', () => { S.density = +$('density').value; save(); });
+$('swing').addEventListener('input', () => { S.swing = +$('swing').value; save(); });
+$('speakers').addEventListener('click', () => { S.speakers = !S.speakers; $('speakers').classList.toggle('on', S.speakers); save(); });
+$('clock').addEventListener('click', () => { S.clock = !S.clock; $('clock').classList.toggle('on', S.clock); save(); });
+$('outSel').addEventListener('change', () => { if (midiOut) S.voices.forEach(v => midiOut.send([0xB0 | (v.ch - 1), 123, 0])); midiOut = midi && midi.outputs.get($('outSel').value) || null; store.set('mm.out', $('outSel').value); if (midiOut && S.speakers){ S.speakers = false; $('speakers').classList.remove('on'); save(); flash('Speakers off, so you only hear Ableton'); } });
+$('connect').addEventListener('click', connect);
+$('play').addEventListener('click', () => playing ? stop() : start());
+$('mutate').addEventListener('click', () => { mutate(); save(); });
+$('nextMode').addEventListener('click', nextMode);
+$('regen').addEventListener('click', () => { generate(); save(); flash('A brand new tune'); });
+$('export').addEventListener('click', exportMidi);
+let taps = [];
+$('tap').addEventListener('click', () => { const now = performance.now(); taps = taps.filter(t => now - t < 2500); taps.push(now); if (taps.length > 1){ const avg = (taps[taps.length-1] - taps[0]) / (taps.length - 1); S.bpm = Math.max(50, Math.min(200, Math.round(60000 / avg))); $('bpm').value = S.bpm; save(); } });
+addEventListener('keydown', e => { if (/INPUT|SELECT/.test(document.activeElement.tagName)) return; if (e.code === 'Space'){ e.preventDefault(); playing ? stop() : start(); } if (e.key === 'm') { mutate(); save(); } if (e.key === 'n') nextMode(); });
+renderVoices(); renderMaps(); requestAnimationFrame(draw);
+if (new URLSearchParams(location.search).has('debug')) window.__mm = { get S(){return S;}, noteAt, euclid, onMidi, exportMidi, get playing(){return playing;}, get g(){return g;} };
+})();
+</script>
+</body>
+</html>
