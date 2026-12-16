@@ -138,7 +138,7 @@ void SleighrideEditor::timerCallback()
     // the reindeer only really run when you play; each arp step is a hoof-fall
     if (steps != lastSteps) { legPhase += 0.9f * (float) juce::jmin (4, steps - lastSteps); lastSteps = steps; }
     legPhase += 0.04f + busy * 0.25f;
-    sleighX += 0.0009f + busy * 0.0045f;
+    sleighX += 0.0007f + busy * 0.0025f;
     if (sleighX > 1.25f) sleighX = -0.35f;
     bob = std::sin (legPhase) * (1.5f + busy * 3.0f);
     nose += ((0.3f + juce::jmin (1.0f, proc.outLevel.load() * 2.0f) * 0.7f) - nose) * 0.25f;

@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleighride · Day 17</title>
+<meta name="description" content="A poly synth with an arpeggiator, sleigh bells on every note, and some deeply cursed festive presets. VST3 for Windows and the Pi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(6,10,28,.55);--line:rgba(255,200,87,.2);--text:#f3f6ff;--muted:#9fb4e6;--gold:#ffc857;--berry:#d7263d;--holly:#2fa36b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:linear-gradient(180deg,#060a1c,#0b1430 40%,#1c2a5e);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.hero{position:relative;margin:12px 0 18px;border-radius:20px;overflow:hidden;border:1px solid var(--line)}
+#sky{display:block;width:100%;height:auto;aspect-ratio:980/360;background:#060a1c}
+.over{position:absolute;left:24px;top:16px;right:24px;pointer-events:none}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500}
+h1{font-family:"Mountains of Christmas",Georgia,serif;font-size:clamp(44px,9vw,92px);margin:0;line-height:1;text-shadow:0 4px 24px rgba(0,0,0,.6)}
+.tag{font-size:clamp(15px,2.4vw,20px);color:var(--muted);margin:2px 0 0;max-width:520px;text-shadow:0 2px 8px #000}
+@media (max-width:600px){.over{left:14px;top:10px}.tag{display:none}#sky{aspect-ratio:980/520}}
+.lede{font-size:18px;line-height:1.55;color:var(--muted);margin:0 0 6px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:"Mountains of Christmas",Georgia,serif;font-size:36px;margin:0 0 6px;color:var(--gold)}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.pre{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px 14px;width:100%}
+.pre:hover{border-color:var(--gold)}
+.pre .ic{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:15px;color:#060a1c;background:var(--gold)}
+.pre b{display:block;font-size:15px}
+.pre small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+.pre.on{border-color:var(--berry);background:rgba(215,38,61,.15)}
+.pre.on .ic{background:var(--berry);color:#fff}
+.toy{margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.btn{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-weight:700;font-size:15px}
+.btn.on{background:var(--gold);color:#060a1c;border-color:var(--gold)}
+label.ctl{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:14px}
+input[type=range]{accent-color:var(--gold);width:120px}
+select{background:#1a2550;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit}
+.kb{position:relative;height:150px;user-select:none;-webkit-user-select:none;touch-action:none;margin-top:6px}
+.kb .w,.kb .b{position:absolute;top:0;border-radius:0 0 8px 8px;cursor:pointer}
+.kb .w{background:#f3f6ff;border:1px solid #9aa6c8;height:100%}
+.kb .b{background:#1b2240;height:60%;z-index:2;border:1px solid #000}
+.kb .on.w{background:#ffd7dc}.kb .on.b{background:var(--berry)}
+.kb .w span{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;color:#6a7398}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#060a1c;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--gold);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol,ul{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b,ul b{color:var(--text)}
+code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-size:.92em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="hero">
+    <canvas id="sky" width="980" height="360" aria-label="A sleigh and three reindeer flying over a snowy village"></canvas>
+    <div class="over">
+      <div class="kicker">Day 17 · VST3 synth</div>
+      <h1>Sleighride</h1>
+      <p class="tag">A poly synth with a galloping arpeggiator and sleigh bells on every single note. Whether you like it or not.</p>
+    </div>
+  </div>
+
+  <p class="lede">Your first proper <b>instrument</b> of the month. Ten voices of saw, square or FM bell, a filter with an envelope, a ping-pong echo that locks to Ableton's tempo, an arpeggiator with a <b>Gallop</b> mode (da-da-DUM, da-da-DUM), and a <b>Jingle</b> knob that rattles a set of sleigh bells on every note. Plus a <b>Sherry</b> knob. You'll see.</p>
+
+  <section>
+    <h2>The presets</h2>
+    <p class="muted">These are the real plugin, rendered offline. Tap one to hear it, and watch the reindeer. Not all of them were made sober.</p>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section>
+    <h2>Have a go</h2>
+    <p class="muted">A rough browser version of the arp. Tap keys to add them to the chord (tap again to take them out), or play with your computer keyboard, <code>A</code> to <code>K</code>.</p>
+    <div class="toy">
+      <div class="row">
+        <button class="btn on" id="arpBtn" type="button">Arp on</button>
+        <select id="mode" aria-label="Arp pattern"><option value="4">Gallop</option><option value="0">Up</option><option value="1">Down</option><option value="2">Up &amp; down</option><option value="3">Random</option></select>
+        <button class="btn" id="clear" type="button">Clear chord</button>
+      </div>
+      <div class="row">
+        <label class="ctl">Tempo <input type="range" id="bpm" min="70" max="180" value="120"></label>
+        <label class="ctl">Jingle <input type="range" id="jingle" min="0" max="100" value="45"></label>
+        <label class="ctl">Sherry <input type="range" id="sherry" min="0" max="100" value="0"></label>
+      </div>
+      <div class="kb" id="kb" aria-label="Keyboard"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app with an on-screen keyboard, so you can play it without opening Ableton.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-17/Sleighride-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-17/Sleighride-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Sleighride.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan in Ableton, and you'll find it under <b>Instruments</b>, not Audio Effects.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Pick a preset from the box at the top, or step through them with the arrows. Your host's preset list shows them too.</li>
+    </ol>
+    <img class="shot" src="plugin.png" alt="The Sleighride plugin window: a night sky with a sleigh, bauble knobs, and a keyboard">
+  </section>
+
+  <section>
+    <h2>Pedals and feet</h2>
+    <ul>
+      <li><b>Sustain (CC 64):</b> holds notes as usual, and <b>latches the arp</b>. Hold a chord, stomp, let go of the keys, and it keeps galloping until you lift your foot.</li>
+      <li><b>Any other footswitch:</b> any spare CC at 64 or above <b>turns the arp on and off</b>, so a Chocolate Plus switch flips you between pads and arps mid-song.</li>
+      <li><b>Expression pedal:</b> <b>CC 4 or CC 11</b> sweeps the filter cutoff. Heel down is muffled and cosy, toe down is wide open.</li>
+      <li><b>Mod wheel:</b> vibrato. <b>Pitch bend:</b> two semitones each way.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>WAVE</b><span>Saw for big and bright, Square for hollow and retro, Bell for FM chimes that go glassy as they fade.</span></div>
+      <div class="knob"><b>DETUNE</b><span>Two extra oscillators, spread left and right. Full is "Overcooked Sprouts" territory.</span></div>
+      <div class="knob"><b>SUB</b><span>A sine an octave down, kept out of the filter so it stays solid.</span></div>
+      <div class="knob"><b>SHERRY</b><span>Each note drifts and wobbles in pitch, a bit differently every time. A little is lovely. A lot is Grandad at half past four.</span></div>
+      <div class="knob"><b>CUTOFF · RESO · ENV</b><span>A resonant low-pass and how much the envelope opens it on every note. Your expression pedal drives Cutoff.</span></div>
+      <div class="knob"><b>ATTACK · DECAY · SUSTAIN · RELEASE</b><span>The usual. Decay also sets how fast the filter closes.</span></div>
+      <div class="knob"><b>ARP</b><span>Up, Down, Up &amp; Down, Random and Gallop, at 1/8 to 1/32 including triplets, across 1 to 4 octaves. Follows the host tempo; Tempo is only used when there isn't one.</span></div>
+      <div class="knob"><b>JINGLE</b><span>A set of sleigh bells, struck on every note. Three little hits each, like the real thing.</span></div>
+      <div class="knob"><b>ECHO</b><span>Ping-pong delay at a dotted eighth, darkening as it repeats.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const PRESETS = [
+  ['Sleighride','Dashing through the mix.'],
+  ['Mince Pie Pad',"Warm, sweet, and you've had six."],
+  ['Overcooked Sprouts','Boiled since November. Detuned beyond rescue.'],
+  ['Grandad Found the Sherry','Every note a slightly different key. Cheers!'],
+  ["Rudolph's Nose Bass",'Glows red. Mostly from the resonance.'],
+  ['Tinsel Pluck',"Sheds everywhere. You'll be finding it in July."],
+  ['Glockenspiel of Regret','Rings out long after the argument ended.'],
+  ['Office Party Lead',"Someone's photocopied something. Again."],
+  ['Batteries Not Included','The toy works for exactly one arpeggio.'],
+  ['Boxing Day Hangover','Slow. Flat. Please stop the jingling.'],
+  ['Elf on the Shelf Is Watching',"It moved. You didn't touch it. It moved."],
+  ['Silent Night (Not)','Sixteen reindeer on the roof. In hobnail boots.'],
+];
+
+// ------------------------------------------------------------- audio plumbing
+let ac = null, an = null, buf = null, level = 0, hoof = 0, sparkle = 0;
+function ctx(){
+  if (!ac){ ac = new (window.AudioContext||window.webkitAudioContext)(); an = ac.createAnalyser(); an.fftSize = 1024; buf = new Float32Array(1024); an.connect(ac.destination); }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+function meter(){ if (an){ an.getFloatTimeDomainData(buf); let p = 0; for (const v of buf) p = Math.max(p, Math.abs(v)); level = level*.7 + p*.3; } else level *= .9; }
+
+// ------------------------------------------------------------- preset clips (rendered by the real plugin)
+const audio = new Audio(); audio.preload = 'none'; let srcNode = null, playingIdx = -1;
+const box = $('presets');
+PRESETS.forEach(([name, tag], i) => {
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pre'; b.dataset.i = i;
+  b.innerHTML = `<span class="ic">▶</span><span><b></b><small></small></span>`;
+  b.querySelector('b').textContent = name; b.querySelector('small').textContent = tag;
+  b.addEventListener('click', () => playPreset(i));
+  box.appendChild(b);
+});
+function mark(){ box.querySelectorAll('.pre').forEach(b => { const on = +b.dataset.i === playingIdx; b.classList.toggle('on', on); b.querySelector('.ic').textContent = on ? '■' : '▶'; }); }
+function playPreset(i){
+  ctx();
+  if (!srcNode){ srcNode = ac.createMediaElementSource(audio); srcNode.connect(an); }
+  if (playingIdx === i){ audio.pause(); playingIdx = -1; mark(); return; }
+  audio.src = `audio/preset${String(i).padStart(2,'0')}.mp3`; audio.currentTime = 0;
+  audio.play().catch(() => {}); playingIdx = i; mark(); sparkle += 10;
+}
+audio.addEventListener('ended', () => { playingIdx = -1; mark(); });
+
+// ------------------------------------------------------------- the browser arp
+const held = new Set(); let arpOn = true, step = 0, gal = 0, nextT = 0, timer = null, voices = [];
+const KEYS = 'awsedftgyhujk'; // C..C
+const BASE = 60;
+function noise(){ const n = ac.sampleRate * .3, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); for (let i=0;i<n;i++) d[i] = Math.random()*2-1; return b; }
+let nbuf = null;
+function bell(t, v){
+  const j = $('jingle').value/100; if (j <= 0) return; nbuf = nbuf || noise();
+  [0, .02 + Math.random()*.01, .045 + Math.random()*.012].forEach((dt, k) => {
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = nbuf;
+    let node = s; const sum = ac.createGain();
+    [4700, 6900, 9300].forEach(f => { const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 18; s.connect(bp).connect(sum); });
+    const a = v * j * [1, .6, .35][k] * 1.6;
+    g.gain.setValueAtTime(a, t + dt); g.gain.exponentialRampToValueAtTime(.0001, t + dt + .12);
+    sum.connect(g).connect(an); s.start(t + dt, Math.random()*.15); s.stop(t + dt + .14);
+  });
+}
+function synth(note, t, dur, v){
+  const sherry = $('sherry').value/100;
+  const f = 440 * Math.pow(2, (note - 69 + (Math.random()-.5)*sherry*1.4)/12);
+  const g = ac.createGain(), lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 4;
+  lp.frequency.setValueAtTime(Math.min(16000, f*14), t); lp.frequency.exponentialRampToValueAtTime(Math.max(200, f*2), t + .3);
+  [-9, 0, 9].forEach(c => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = c;
+    if (sherry > 0){ const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = .5 + sherry; lg.gain.value = sherry*40; l.connect(lg).connect(o.detune); l.start(t); l.stop(t+dur+.4); }
+    o.connect(lp); o.start(t); o.stop(t + dur + .4); });
+  g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12*v, t + .005); g.gain.setTargetAtTime(.05*v, t + .01, .15); g.gain.setTargetAtTime(.0001, t + dur, .08);
+  lp.connect(g).connect(an);
+  bell(t, v);
+}
+function seq(){
+  const base = [...held].sort((a,b) => a-b); if (!base.length) return [];
+  const s = []; for (let o = 0; o < 2; o++) base.forEach(n => s.push(n + 12*o)); return s;
+}
+function tick(){
+  if (!ac) return;
+  const spb = 60 / $('bpm').value, st = spb / 4, mode = +$('mode').value;
+  while (nextT < ac.currentTime + .12){
+    const s = seq();
+    let mult = 1, v = .8;
+    if (s.length && arpOn){
+      let idx;
+      if (mode === 0 || mode === 4) idx = step % s.length;
+      else if (mode === 1) idx = s.length - 1 - step % s.length;
+      else if (mode === 2){ const span = Math.max(1, 2*s.length - 2), p = step % span; idx = s.length === 1 ? 0 : (p < s.length ? p : span - p); }
+      else idx = Math.floor(Math.random()*s.length);
+      if (mode === 4){ const k = gal++ % 3; mult = k === 2 ? 2 : 1; v = k === 2 ? 1 : .62; }
+      step++;
+      synth(s[idx], nextT, st*mult*.55, v);
+      const when = (nextT - ac.currentTime)*1000; setTimeout(() => { hoof += 1; sparkle += 3; }, Math.max(0, when));
+    }
+    nextT += st*mult;
+  }
+}
+function toggle(n){
+  ctx();
+  if (held.has(n)) held.delete(n); else { held.add(n); if (!arpOn) synth(n, ac.currentTime + .01, .8, .9); }
+  if (held.size === 1 && arpOn){ step = 0; gal = 0; nextT = ac.currentTime + .03; }
+  if (!timer) timer = setInterval(tick, 25);
+  drawKeys();
+}
+// keyboard
+const kb = $('kb'), keyEls = {};
+function buildKeys(){
+  kb.innerHTML = '';
+  const span = kb.clientWidth < 500 ? 13 : 25, whites = []; for (let i = 0; i < span; i++){ const n = BASE + i; if (![1,3,6,8,10].includes(n % 12)) whites.push(n); }
+  const ww = 100 / whites.length;
+  whites.forEach((n, i) => { const d = document.createElement('div'); d.className = 'w'; d.style.left = (i*ww) + '%'; d.style.width = ww + '%'; d.dataset.n = n; if (n % 12 === 0) d.innerHTML = `<span>C${Math.floor(n/12)-1}</span>`; kb.appendChild(d); keyEls[n] = d; });
+  for (let i = 0; i < span; i++){ const n = BASE + i; if ([1,3,6,8,10].includes(n % 12)){ const wi = whites.indexOf(n - 1); const d = document.createElement('div'); d.className = 'b'; d.style.left = ((wi + 1)*ww - ww*.3) + '%'; d.style.width = (ww*.6) + '%'; d.dataset.n = n; kb.appendChild(d); keyEls[n] = d; } }
+  drawKeys();
+}
+function drawKeys(){ Object.entries(keyEls).forEach(([n, el]) => el.classList.toggle('on', held.has(+n))); }
+kb.addEventListener('pointerdown', e => { const k = e.target.closest('[data-n]'); if (k){ e.preventDefault(); toggle(+k.dataset.n); } });
+window.addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; const i = KEYS.indexOf(e.key.toLowerCase()); if (i >= 0) toggle(BASE + i); });
+let lastW = 0; window.addEventListener('resize', () => { if (Math.abs(kb.clientWidth - lastW) > 40){ lastW = kb.clientWidth; buildKeys(); } });
+lastW = kb.clientWidth; buildKeys();
+$('arpBtn').addEventListener('click', () => { arpOn = !arpOn; $('arpBtn').classList.toggle('on', arpOn); $('arpBtn').textContent = arpOn ? 'Arp on' : 'Arp off'; if (arpOn && ac){ nextT = ac.currentTime + .03; } });
+$('clear').addEventListener('click', () => { held.clear(); drawKeys(); });
+$('mode').addEventListener('change', () => { step = 0; gal = 0; });
+
+// ------------------------------------------------------------- the sky
+const cv = $('sky'), g = cv.getContext('2d');
+let W = cv.width, H = cv.height, t = 0, sx = .45, legPh = 0, nose = .3;
+const flakes = Array.from({length: 120}, () => ({x: Math.random(), y: Math.random(), v: .0012 + Math.random()*.0025, r: 1 + Math.random()*2.2}));
+const stars = Array.from({length: 90}, () => ({x: Math.random(), y: Math.random()*.7, s: 1 + Math.random()*3, o: Math.random()*6}));
+let sparks = [];
+function sizeSky(){ const narrow = cv.clientWidth < 600; const w = 980, h = narrow ? 520 : 360; if (cv.height !== h){ cv.height = h; } W = cv.width = w; H = cv.height; }
+function reindeer(x, y, u, d){
+  const kick = Math.sin(legPh + d*1.3);
+  g.fillStyle = '#8a5a3a'; g.beginPath(); g.ellipse(x, y, 9*u, 4*u, 0, 0, Math.PI*2); g.fill();
+  g.strokeStyle = '#8a5a3a'; g.lineWidth = 3*u; g.lineCap = 'round'; g.beginPath(); g.moveTo(x+6*u, y-2*u); g.lineTo(x+11*u, y-9*u); g.stroke();
+  g.beginPath(); g.ellipse(x+12.5*u, y-9.5*u, 3.5*u, 2.5*u, 0, 0, Math.PI*2); g.fill();
+  g.strokeStyle = '#c9a77c'; g.lineWidth = 1.1*u;
+  for (const s of [-1,1]){ g.beginPath(); g.moveTo(x+11*u, y-11*u); g.lineTo(x+(9+s*2)*u, y-17*u); g.lineTo(x+(6+s*3)*u, y-19*u); g.moveTo(x+(9+s*2)*u, y-17*u); g.lineTo(x+(12+s)*u, y-20*u); g.stroke(); }
+  g.strokeStyle = '#6a4028'; g.lineWidth = 1.6*u;
+  for (let l = 0; l < 4; l++){ const lx = x + (l < 2 ? 6 : -6)*u + (l%2)*2*u, sw = (l%2 ? kick : -kick)*4*u; g.beginPath(); g.moveTo(lx, y+2*u); g.lineTo(lx+sw, y+9*u); g.stroke(); }
+  if (d === 0){ g.fillStyle = `rgba(215,38,61,${.35*nose})`; g.beginPath(); g.arc(x+18*u, y-8*u, 6*u*(.6+nose), 0, Math.PI*2); g.fill(); g.fillStyle = '#ff4a5e'; g.beginPath(); g.arc(x+17.5*u, y-8.5*u, 2*u, 0, Math.PI*2); g.fill(); }
+}
+function sleigh(x, y, u){
+  for (let d = 0; d < 3; d++) reindeer(x + (106 - d*22)*u, y - 6*u + Math.sin(legPh + d*1.3)*2*u, u, d);
+  g.strokeStyle = 'rgba(255,200,87,.8)'; g.lineWidth = u; g.beginPath(); g.moveTo(x+34*u, y-4*u); g.lineTo(x+98*u, y-6*u); g.stroke();
+  const pc = ['#2fa36b','#ffc857','#4a7bd8','#b66be0'];
+  for (let k = 0; k < 4; k++){ const px = x - 24*u + k*9*u, ph = (8 + (k*5)%7)*u, py = y - 14*u - ph + (k%2)*2*u; g.fillStyle = pc[k]; g.fillRect(px, py, 9*u, ph); g.fillStyle = 'rgba(243,246,255,.8)'; g.fillRect(px+3.8*u, py, 1.4*u, ph); }
+  g.beginPath(); g.moveTo(x-30*u, y-18*u); g.lineTo(x+22*u, y-10*u); g.quadraticCurveTo(x+34*u, y-8*u, x+30*u, y+2*u); g.lineTo(x-22*u, y+4*u); g.quadraticCurveTo(x-34*u, y-2*u, x-30*u, y-18*u); g.closePath();
+  const gr = g.createLinearGradient(0, y-18*u, 0, y+4*u); gr.addColorStop(0, '#f0495d'); gr.addColorStop(1, '#5a0f1a'); g.fillStyle = gr; g.fill(); g.strokeStyle = '#ffc857'; g.lineWidth = 1.2*u; g.stroke();
+  g.lineWidth = 1.8*u; g.beginPath(); g.moveTo(x-30*u, y+10*u); g.lineTo(x+30*u, y+10*u); g.quadraticCurveTo(x+42*u, y+10*u, x+40*u, y+2*u); g.stroke();
+  g.lineWidth = 1.4*u; g.beginPath(); g.moveTo(x-18*u, y+4*u); g.lineTo(x-18*u, y+10*u); g.moveTo(x+18*u, y+2*u); g.lineTo(x+18*u, y+10*u); g.stroke();
+}
+let lastHoof = 0;
+function frame(){
+  meter(); t += 1/60;
+  const busy = Math.min(1, level*3);
+  if (hoof !== lastHoof){ legPh += .9*Math.min(4, hoof - lastHoof); lastHoof = hoof; }
+  legPh += .05 + busy*.3; sx += .0006 + busy*.0018; if (sx > 1.04) sx = -(130*(H > 400 ? 3.4 : 1.8))/W;
+  nose += ((.3 + Math.min(1, level*2.5)*.7) - nose)*.25;
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#060a1c'); sky.addColorStop(1, '#1c2a5e'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (const s of stars){ const tw = .5 + .5*Math.sin(t*s.s + s.o); g.fillStyle = `rgba(243,246,255,${.25+.55*tw})`; g.fillRect(s.x*W, s.y*H, 1.8, 1.8); }
+  const mx = W - 130, my = 70;
+  g.fillStyle = 'rgba(255,200,87,.12)'; g.beginPath(); g.arc(mx, my, 50, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#fff3c8'; g.beginPath(); g.arc(mx, my, 30, 0, Math.PI*2); g.fill();
+  g.fillStyle = '#f0dfa8'; g.beginPath(); g.arc(mx-4, my-8, 5, 0, Math.PI*2); g.arc(mx+9, my+7, 4, 0, Math.PI*2); g.fill();
+  const u = H > 400 ? 3.4 : 1.8, x = sx*W, y = H*(H > 400 ? .6 : .7) + Math.sin(legPh)*(2 + busy*4) - (sx - .5)*40;
+  while (sparkle > 0){ sparkle--; sparks.push({x: x - 30*u + Math.random()*40, y: y + Math.random()*10, vx: -Math.random()*2.2 - .4, vy: -Math.random()*1.6, life: 1}); }
+  sparks = sparks.filter(s => (s.x += s.vx, s.y += s.vy, s.vy += .05, s.life -= .022) > 0);
+  for (const s of sparks){ g.fillStyle = `rgba(255,200,87,${s.life})`; g.beginPath(); g.arc(s.x, s.y, 2, 0, Math.PI*2); g.fill(); }
+  sleigh(x, y, u);
+  g.fillStyle = '#dfe7ff'; g.beginPath(); g.moveTo(0, H);
+  for (let i = 0; i <= 40; i++){ const hx = W*i/40; g.lineTo(hx, H - 34 - 18*Math.sin(i*.45) - 10*Math.sin(i*1.3 + 1)); }
+  g.lineTo(W, H); g.fill();
+  for (const hx of [110, 290, 640, 820]){ const hy = H - 40; g.fillStyle = '#3a2a3a'; g.fillRect(hx, hy-18, 28, 20); g.fillStyle = '#f3f6ff'; g.beginPath(); g.moveTo(hx-4, hy-18); g.lineTo(hx+32, hy-18); g.lineTo(hx+14, hy-33); g.fill();
+    g.fillStyle = `rgba(255,200,87,${.7 + .3*Math.sin(t*2 + hx)})`; g.fillRect(hx+5, hy-12, 6, 6); g.fillRect(hx+17, hy-12, 6, 6); }
+  g.fillStyle = 'rgba(243,246,255,.8)';
+  for (const f of flakes){ f.y += f.v; f.x += Math.sin(t + f.r*3)*.0006 - .0004; if (f.y > 1){ f.y = 0; f.x = Math.random(); } if (f.x < 0) f.x += 1; g.beginPath(); g.arc(f.x*W, f.y*H, f.r, 0, Math.PI*2); g.fill(); }
+  requestAnimationFrame(frame);
+}
+sizeSky(); window.addEventListener('resize', sizeSky);
+requestAnimationFrame(frame);
+
+if (new URLSearchParams(location.search).has('debug')) window.__sr = { PRESETS, held, toggle, get playingIdx(){ return playingIdx; }, get hoof(){ return hoof; }, get level(){ return level; }, audio };
+})();
+</script>
+</body>
+</html>

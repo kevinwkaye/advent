@@ -94,5 +94,11 @@
     "title": "Mode Machine",
     "kind": "MIDI toy",
     "path": "days/16/"
+  },
+  {
+    "day": 17,
+    "title": "Sleighride",
+    "kind": "VST3 synth",
+    "path": "days/17/"
   }
 ]
