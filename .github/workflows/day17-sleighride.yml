@@ -1,0 +1,16 @@
+name: Day 17 · Sleighride
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/sleighride/**", ".github/workflows/day17-sleighride.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: sleighride
+      product: Sleighride
+      tag: day-17
+      title: "Day 17 · Sleighride"
