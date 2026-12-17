@@ -1,0 +1,16 @@
+name: Day 18 · Stocking
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/stocking/**", ".github/workflows/day18-stocking.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: stocking
+      product: Stocking
+      tag: day-18
+      title: "Day 18 · Stocking"
