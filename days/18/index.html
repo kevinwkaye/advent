@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stocking · Day 18</title>
+<meta name="description" content="A footswitch looper for the Pi rig. Tap to record, tap to play, tap to overdub. VST3 and standalone, sized for the 7-inch Pi touchscreen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(0,0,0,.28);--line:rgba(255,210,122,.2);--text:#f6ead6;--muted:#cdb9a3;--gold:#ffd27a;--red:#d62839;--green:#3bb273;--amber:#ffb238}
+*{box-sizing:border-box}
+html,body{margin:0}
+html{background:#1a0d0b}
+body{background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 18px,transparent 18px 40px),linear-gradient(180deg,#3a1f1a,#1a0d0b);background-color:#1a0d0b;color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:500;margin-top:14px}
+h1{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;font-size:clamp(54px,11vw,104px);margin:0;line-height:1}
+.tag{font-size:clamp(16px,2.6vw,21px);color:var(--muted);margin:4px 0 14px;max-width:640px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;font-size:34px;margin:0 0 6px;color:var(--gold)}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.looper{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:center}
+@media (max-width:720px){.looper{grid-template-columns:1fr}}
+#scene{width:100%;max-width:300px;height:auto;aspect-ratio:300/320;display:block;margin:0 auto}
+.ringbox{display:flex;flex-direction:column;align-items:center;gap:10px}
+#ring{width:220px;height:220px}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.pad{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:14px;padding:14px 6px;font-weight:700;font-size:15px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.pad small{display:block;font-weight:400;color:var(--muted);font-size:12px;margin-top:2px}
+.pad.hit{background:var(--gold);color:#2a1714}
+.feet{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px;width:100%;margin-top:4px}
+.foot{position:relative;border:none;border-radius:16px;background:linear-gradient(#3a3a40,#1c1c20);color:var(--text);font-weight:700;font-size:20px;padding:22px 6px 18px;box-shadow:0 4px 0 #000;touch-action:none;user-select:none;-webkit-user-select:none}
+.foot:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.foot i{position:absolute;right:12px;top:10px;width:10px;height:10px;border-radius:50%;background:#333}
+.foot.lit i{box-shadow:0 0 12px currentColor}
+.foot small{display:block;font-size:11px;font-weight:400;color:var(--muted);margin-top:4px}
+.hint{font-size:13px;color:var(--muted);text-align:center;min-height:1.2em}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--gold);color:#2a1714;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.cheat{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.cheat div{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+.cheat b{display:block;color:var(--gold);letter-spacing:.06em;font-size:13px;margin-bottom:3px}
+.cheat span{color:var(--muted);font-size:14px;line-height:1.45}
+ol,ul{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b,ul b{color:var(--text)}
+code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-size:.92em}
+pre{background:rgba(0,0,0,.45);border-radius:12px;padding:12px 14px;overflow-x:auto;font-size:13px;line-height:1.5;color:#f6ead6}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="kicker">Day 18 · Pi rig day</div>
+  <h1>Stocking</h1>
+  <p class="tag">A footswitch looper for the Pi. One switch does nearly everything: tap to record, tap to play, tap to overdub. Every layer is another present in the stocking.</p>
+
+  <section>
+    <h2>Fill it up</h2>
+    <p class="muted">Try the idea here first. Tap the big switch (or the space bar) to start recording, play a few pads, and tap again to close the loop. Then tap to overdub more on top. <b>Double-tap</b> stops. <b>Hold for a second</b> empties the stocking. If you've got the Chocolate Plus plugged in, it works here too.</p>
+    <div class="looper">
+      <canvas id="scene" width="600" height="640" aria-label="A fireplace with a stocking that fills with presents as you add loop layers"></canvas>
+      <div class="ringbox">
+        <canvas id="ring" width="440" height="440" aria-label="Loop position"></canvas>
+        <div class="pads">
+          <button class="pad" data-p="0" type="button">Thump<small>1</small></button>
+          <button class="pad" data-p="1" type="button">Bass<small>2</small></button>
+          <button class="pad" data-p="2" type="button">Chord<small>3</small></button>
+          <button class="pad" data-p="3" type="button">Bells<small>4</small></button>
+        </div>
+        <div class="feet">
+          <button class="foot" id="fMain" type="button"><i></i><span>REC</span><small>tap · double-tap · hold</small></button>
+          <button class="foot" id="fStop" type="button"><i></i>STOP</button>
+          <button class="foot" id="fUndo" type="button"><i></i>UNDO</button>
+          <button class="foot" id="fClear" type="button"><i></i>CLEAR</button>
+        </div>
+        <div class="hint" id="hint">Keys: space is the switch, 1 to 4 play the pads, Z undoes.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The real thing</h2>
+    <p>The plugin loops whatever comes in: your guitar, your bass, the lot. Up to two minutes, in stereo, with unlimited overdubs and one level of undo and redo. It runs as a <b>VST3</b> on the end of your chain in Ableton, or as a <b>standalone app</b> on the Pi, where the window is exactly <b>800 × 480</b>, the size of the official 7-inch touchscreen. Big buttons, for big boots.</p>
+    <img class="shot" src="plugin.png" alt="The Stocking window: a fireplace with a stocking, a loop ring that says Overdubbing, and four big footswitch buttons">
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus the standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-18/Stocking-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-18/Stocking-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+    </div>
+  </section>
+
+  <section>
+    <h2>On the Pi</h2>
+    <ol>
+      <li><b>Unzip it</b> somewhere handy, say <code>~/Stocking</code>. Put <code>Stocking.vst3</code> in <code>~/.vst3/</code> if you want it in a host too.</li>
+      <li><b>Run</b> <code>~/Stocking/Stocking</code> (if it won't start, <code>chmod +x ~/Stocking/Stocking</code> first). Click <b>Options</b> at the top of the window to pick your USB audio interface and tick the Chocolate Plus under MIDI inputs.</li>
+      <li><b>Switches:</b> set the Chocolate Plus switches to <b>momentary</b> rather than latching, so a hold is a hold. Out of the box every switch is the main switch. Press <b>learn</b> under STOP, UNDO or CLEAR, then stomp the switch you want for it.</li>
+      <li><b>Expression:</b> the EX-P on <b>CC 4 or CC 11</b> is the loop volume, so you can swell the loop in and out under a solo.</li>
+      <li><b>Start it with the Pi</b>, so the rig is ready when it boots. Make this file:</li>
+    </ol>
+<pre>mkdir -p ~/.config/autostart
+cat &gt; ~/.config/autostart/stocking.desktop &lt;&lt;'EOF'
+[Desktop Entry]
+Type=Application
+Name=Stocking
+Exec=/home/pi/Stocking/Stocking
+EOF</pre>
+    <p class="muted">Change <code>/home/pi</code> if your user isn't <code>pi</code>. It remembers your audio device and your learnt switches between runs.</p>
+  </section>
+
+  <section>
+    <h2>Cheat sheet</h2>
+    <div class="cheat">
+      <div><b>TAP</b><span>Empty: record. Recording: close the loop and play. Playing: overdub. Overdubbing: back to playing. Stopped: play from the top.</span></div>
+      <div><b>DOUBLE-TAP</b><span>Stop. If the first tap started an overdub, it's quietly taken back out.</span></div>
+      <div><b>HOLD (1 s)</b><span>Empty the stocking and start again.</span></div>
+      <div><b>UNDO / REDO</b><span>Takes the last overdub out. Tap again to put it back.</span></div>
+      <div><b>DUB FADE</b><span>Older layers get quieter on each overdub pass, so a loop can evolve instead of turning to mush.</span></div>
+      <div><b>REVERSE · HALF SPEED</b><span>Backwards, an octave down, or both. Flip them while it plays.</span></div>
+      <div><b>HEAR INPUT</b><span>Turn off if your interface or Ableton already lets you hear yourself.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const S = { EMPTY: 0, REC: 1, PLAY: 2, DUB: 3, STOP: 4 };
+const NAMES = ['EMPTY','RECORDING','PLAYING','OVERDUBBING','STOPPED'];
+const COLS = ['rgba(246,234,214,.4)','#d62839','#3bb273','#ffb238','#8d8a94'];
+let state = S.EMPTY, loopStart = 0, loopLen = 0, layers = [], cur = null, undone = null, recStart = 0;
+let ac = null, flash = 0, fire = 0, t0 = performance.now();
+
+// ------------------------------------------------------------- sounds
+function ctx(){ if (!ac) ac = new (window.AudioContext||window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; }
+let nb = null;
+function noise(){ if (nb) return nb; const n = ac.sampleRate*.5; nb = ac.createBuffer(1, n, ac.sampleRate); const d = nb.getChannelData(0); for (let i=0;i<n;i++) d[i] = Math.random()*2-1; return nb; }
+function env(g, t, a, peak, d){ g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); }
+const BASS = [40, 40, 43, 45, 47, 45, 43, 38];
+let bassI = 0, chordI = 0;
+function sound(p, t, v = 1){
+  const out = ac.destination;
+  if (p === 0){ const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t + .18); env(g, t, .003, .9*v, .35); o.connect(g).connect(out); o.start(t); o.stop(t + .4); }
+  if (p === 1){ const n = BASS[bassI++ % BASS.length], f = 440*Math.pow(2,(n-69)/12), o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = f; lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.exponentialRampToValueAtTime(180, t + .3); env(g, t, .005, .35*v, .45); o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t + .5); return n; }
+  if (p === 2){ const ch = [[64,67,71],[62,66,69],[60,64,67],[59,62,66]][chordI++ % 4]; ch.forEach(n => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = 440*Math.pow(2,(n-69)/12); env(g, t, .01, .12*v, .6); o.connect(g).connect(out); o.start(t); o.stop(t + .65); }); }
+  if (p === 3){ [0, .022, .05].forEach((dt, k) => { const s = ac.createBufferSource(), g = ac.createGain(), sum = ac.createGain(); s.buffer = noise(); [4700, 6900, 9300].forEach(f => { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = f; b.Q.value = 16; s.connect(b).connect(sum); }); env(g, t + dt, .002, [1,.6,.35][k]*1.4*v, .14); sum.connect(g).connect(out); s.start(t + dt, Math.random()*.3); s.stop(t + dt + .16); }); }
+}
+function hit(p){
+  ctx(); const now = ac.currentTime;
+  sound(p, now);
+  fire = 1;
+  const el = document.querySelector(`.pad[data-p="${p}"]`); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 120);
+  if (state === S.REC) cur.push({ at: now - recStart, p });
+  else if (state === S.DUB) cur.push({ at: ((now - loopStart) % loopLen + loopLen) % loopLen, p });
+}
+
+// ------------------------------------------------------------- the looper (event based, like a very tidy roadie)
+let lastTap = -1e9, beforeTap = S.EMPTY, dubByTap = false, holdT = null;
+function main(){
+  ctx(); const now = ac.currentTime, ms = performance.now();
+  if (ms - lastTap < 400 && (beforeTap === S.PLAY || beforeTap === S.DUB)){
+    if (dubByTap && state === S.DUB){ cur = null; }
+    else if (state === S.DUB) closeDub();
+    state = S.STOP; lastTap = -1e9; dubByTap = false; say('Stopped. Tap to play from the top.'); return;
+  }
+  beforeTap = state;
+  if (state === S.EMPTY){ state = S.REC; recStart = now; cur = []; layers = []; undone = null; say('Recording. Tap again to close the loop.'); }
+  else if (state === S.REC){
+    const len = now - recStart;
+    if (len < .25){ clear(); return; }
+    loopLen = len; loopStart = now; layers = [cur]; cur = null; schedUntil = now; state = S.PLAY; say('Playing. Tap to overdub.');
+  }
+  else if (state === S.PLAY){ state = S.DUB; cur = []; undone = null; say('Overdubbing. Tap to stop adding.'); }
+  else if (state === S.DUB){ closeDub(); state = S.PLAY; say(`${layers.length} layers in the stocking.`); }
+  else if (state === S.STOP){ loopStart = now; schedUntil = now; state = S.PLAY; say('Playing.'); }
+  dubByTap = beforeTap === S.PLAY && state === S.DUB;
+  lastTap = ms; flash = 1;
+}
+function closeDub(){ if (cur && cur.length) layers.push(cur); cur = null; }
+function stop(){ if (state === S.REC) main(); if (state === S.DUB) closeDub(); if (state === S.PLAY || state === S.DUB) state = S.STOP; say('Stopped.'); flash = 1; }
+function undo(){
+  if (state === S.DUB) { cur = null; state = S.PLAY; }
+  if (undone){ layers.push(undone); undone = null; say('Redone.'); }
+  else if (layers.length > 1){ undone = layers.pop(); say('Last layer taken out. Undo again to put it back.'); }
+  flash = 1;
+}
+function clear(){ state = S.EMPTY; layers = []; cur = null; undone = null; loopLen = 0; say('Empty. Tap the switch to record.'); flash = 1; }
+function say(s){ $('hint').textContent = s; }
+// scheduler: a short lookahead, so stop and undo take effect straight away
+let schedUntil = 0;
+function sched(){
+  if (!ac || (state !== S.PLAY && state !== S.DUB) || !loopLen) return;
+  const now = ac.currentTime, from = Math.max(schedUntil, now), to = now + .15;
+  const all = state === S.DUB && cur ? layers.concat([cur]) : layers;
+  all.forEach(L => L.forEach(e => {
+    let at = loopStart + e.at + Math.ceil((from - loopStart - e.at) / loopLen) * loopLen;
+    for (; at < to; at += loopLen) sound(e.p, at, .9);
+  }));
+  schedUntil = to;
+}
+setInterval(sched, 30);
+
+// switches: pointer, keys, and Web MIDI
+function down(){ main(); clearTimeout(holdT); holdT = setTimeout(() => { clear(); }, 1000); }
+function up(){ clearTimeout(holdT); }
+const fm = $('fMain');
+fm.addEventListener('pointerdown', e => { e.preventDefault(); down(); });
+['pointerup','pointercancel','pointerleave'].forEach(ev => fm.addEventListener(ev, up));
+$('fStop').addEventListener('click', stop); $('fUndo').addEventListener('click', undo); $('fClear').addEventListener('click', clear);
+document.querySelectorAll('.pad').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); hit(+b.dataset.p); }));
+window.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.code === 'Space'){ e.preventDefault(); if (!e.repeat) down(); return; }
+  if (e.repeat) return;
+  const i = '1234'.indexOf(e.key); if (i >= 0) hit(i);
+  if (e.key === 'z' || e.key === 'Z') undo();
+});
+window.addEventListener('keyup', e => { if (e.code === 'Space') up(); });
+if (navigator.requestMIDIAccess) navigator.requestMIDIAccess().then(m => {
+  const bind = () => m.inputs.forEach(inp => inp.onmidimessage = ev => {
+    const [st, a, b] = ev.data, type = st & 0xf0;
+    if (type === 0xB0 && (a === 4 || a === 11)) return;
+    if ((type === 0x90 && b > 0) || (type === 0xB0 && b >= 64)) down();
+    else if (type === 0x80 || (type === 0x90 && b === 0) || (type === 0xB0 && b < 64)) up();
+  });
+  bind(); m.onstatechange = bind;
+}).catch(() => {});
+
+// ------------------------------------------------------------- drawing
+const sc = $('scene'), g = sc.getContext('2d'), rc = $('ring'), r2 = rc.getContext('2d');
+function pos(){ if (!ac || !loopLen) return 0; return (((ac.currentTime - loopStart) % loopLen) + loopLen) % loopLen / loopLen; }
+function drawScene(t){
+  const W = 600, H = 640; g.clearRect(0, 0, W, H);
+  // bricks
+  g.fillStyle = '#6d2f25'; g.fillRect(40, 120, 520, 500);
+  g.strokeStyle = '#4a1d17'; g.lineWidth = 2;
+  for (let y = 120, r = 0; y < 620; y += 28, r++){ g.beginPath(); g.moveTo(40, y); g.lineTo(560, y); g.stroke(); for (let x = 40 + (r % 2 ? 36 : 0); x < 560; x += 72){ g.beginPath(); g.moveTo(x, y); g.lineTo(x, Math.min(620, y + 28)); g.stroke(); } }
+  // hearth and fire
+  g.fillStyle = '#120806'; g.beginPath(); g.roundRect(120, 270, 360, 360, [60, 60, 0, 0]); g.fill();
+  g.fillStyle = `rgba(255,178,56,${.15 + .35*fire})`; g.beginPath(); g.ellipse(300, 580, 160, 60, 0, 0, Math.PI*2); g.fill();
+  for (let k = 0; k < 7; k++){
+    const fx = 300 + (k - 3)*32, h = (60 + 90*fire)*(.6 + .4*Math.sin(t*(5 + k) + k*1.7))*(k === 3 ? 1.3 : 1);
+    const gr = g.createLinearGradient(0, 600, 0, 600 - h); gr.addColorStop(0, '#ffe08a'); gr.addColorStop(1, '#d62839');
+    g.fillStyle = gr; g.beginPath(); g.moveTo(fx - 22, 600); g.quadraticCurveTo(fx - 28, 600 - h*.6, fx + Math.sin(t*7 + k)*8, 600 - h); g.quadraticCurveTo(fx + 28, 600 - h*.6, fx + 22, 600); g.fill();
+  }
+  g.fillStyle = '#4a2a18'; g.beginPath(); g.roundRect(180, 592, 240, 22, 10); g.fill();
+  // mantel + holly
+  g.fillStyle = '#3a2016'; g.fillRect(16, 180, 568, 40); g.fillStyle = '#5a341f'; g.fillRect(16, 180, 568, 10);
+  for (let k = 0; k <= 10; k++){ const hx = 40 + k*52; g.fillStyle = '#1f6b3e'; g.beginPath(); g.ellipse(hx, 180, 18, 9, 0, 0, Math.PI*2); g.fill(); g.fillStyle = '#d62839'; g.beginPath(); g.arc(hx + 1, 177, 5, 0, Math.PI*2); g.fill(); }
+  // stocking
+  const n = Math.min(8, layers.length + (cur && cur.length && state === S.DUB ? 1 : 0)), sx = 200, sy = 206;
+  const sway = (state === S.PLAY || state === S.DUB) ? Math.sin(pos()*Math.PI*2)*.06 : 0;
+  g.save(); g.translate(sx, sy); g.rotate(sway);
+  const pc = ['#3bb273','#ffd27a','#4a7bd8','#b66be0','#ff6b7a','#2cc4c4','#f6ead6','#ffb238'];
+  for (let k = 0; k < n; k++){ const px = -54 + (k*26) % 88, ph = 32 + (k*14) % 24, py = 16 - ph - Math.floor(k/3)*18; g.fillStyle = pc[k]; g.fillRect(px, py, 32, ph); g.fillStyle = 'rgba(246,234,214,.9)'; g.fillRect(px + 13, py, 6, ph); }
+  const rec = state === S.REC, pulse = rec ? .5 + .5*Math.sin(t*8) : 0;
+  const sg = g.createLinearGradient(-60, 0, 0, 320); sg.addColorStop(0, rec ? `rgb(${230+20*pulse},${60+30*pulse},${70+30*pulse})` : '#e0475a'); sg.addColorStop(1, '#6a0d18');
+  g.fillStyle = sg; g.beginPath(); g.moveTo(-60, 40); g.lineTo(60, 40); g.lineTo(56, 240); g.quadraticCurveTo(60, 320, -20, 316); g.lineTo(-124, 300); g.quadraticCurveTo(-184, 280, -152, 232); g.quadraticCurveTo(-124, 200, -60, 216); g.closePath(); g.fill();
+  g.fillStyle = 'rgba(246,234,214,.5)'; for (let k = 0; k < 4; k++){ g.beginPath(); g.arc(-12 + (k%2)*36, 110 + k*44, 6, 0, Math.PI*2); g.fill(); }
+  g.fillStyle = '#f6ead6'; g.beginPath(); g.roundRect(-72, 8, 144, 52, 16); g.fill();
+  g.fillStyle = '#2a1714'; g.font = '700 28px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('KEVIN', 0, 35);
+  if (flash > .02){ g.fillStyle = `rgba(255,210,122,${flash*.45})`; g.beginPath(); g.ellipse(0, 20, 110, 60, 0, 0, Math.PI*2); g.fill(); }
+  g.restore();
+  g.strokeStyle = '#ffd27a'; g.lineWidth = 4; g.beginPath(); g.moveTo(sx, sy - 22); g.lineTo(sx, sy + 8); g.stroke();
+}
+function drawRing(t){
+  const c = 220, r = 170; r2.clearRect(0, 0, 440, 440);
+  r2.fillStyle = 'rgba(0,0,0,.35)'; r2.beginPath(); r2.arc(c, c, r + 28, 0, Math.PI*2); r2.fill();
+  r2.lineWidth = 24; r2.lineCap = 'round'; r2.strokeStyle = 'rgba(246,234,214,.08)'; r2.beginPath(); r2.arc(c, c, r, 0, Math.PI*2); r2.stroke();
+  const col = COLS[state];
+  if (state === S.REC){ const ph = ((ac.currentTime - recStart) % 1)*Math.PI*2 - Math.PI/2; r2.strokeStyle = col; r2.beginPath(); r2.arc(c, c, r, ph - 1.2, ph); r2.stroke(); }
+  else if (state !== S.EMPTY){ const p = pos(), a = -Math.PI/2; r2.strokeStyle = col; r2.globalAlpha = state === S.STOP ? .4 : 1; r2.beginPath(); r2.arc(c, c, r, a, a + Math.max(.01, (state === S.STOP ? 1 : p))*Math.PI*2); r2.stroke(); r2.globalAlpha = 1;
+    if (state !== S.STOP){ r2.fillStyle = '#f6ead6'; r2.beginPath(); r2.arc(c + Math.sin(p*Math.PI*2)*r, c - Math.cos(p*Math.PI*2)*r, 13, 0, Math.PI*2); r2.fill(); } }
+  r2.fillStyle = col; r2.textAlign = 'center'; r2.textBaseline = 'middle'; r2.font = `700 ${state === S.DUB ? 38 : 44}px "Space Grotesk", sans-serif`; r2.fillText(NAMES[state], c, c - 14);
+  r2.fillStyle = 'rgba(246,234,214,.75)'; r2.font = '400 26px "Space Grotesk", sans-serif';
+  const secs = state === S.REC ? (ac.currentTime - recStart) : loopLen, n = layers.length + (state === S.DUB ? 1 : 0);
+  r2.fillText(state === S.EMPTY ? 'tap REC to start' : `${secs.toFixed(1)} s · ${n} ${n === 1 ? 'layer' : 'layers'}`, c, c + 34);
+}
+function feet(){
+  const lbl = ['REC','PLAY','DUB','PLAY','PLAY'][state], col = state === S.REC ? '#d62839' : state === S.DUB ? '#ffb238' : '#3bb273';
+  fm.querySelector('span').textContent = lbl; fm.classList.toggle('lit', state !== S.EMPTY && state !== S.STOP); fm.querySelector('i').style.background = state !== S.EMPTY && state !== S.STOP ? col : '#333'; fm.style.color = state === S.EMPTY ? '' : col;
+  const fs = $('fStop'); fs.classList.toggle('lit', state === S.STOP); fs.querySelector('i').style.background = state === S.STOP ? '#8d8a94' : '#333';
+  $('fUndo').childNodes[1].textContent = undone ? 'REDO' : 'UNDO';
+}
+function frame(){
+  const t = (performance.now() - t0)/1000;
+  fire *= .93; flash *= .88;
+  drawScene(t); drawRing(t); feet();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+if (new URLSearchParams(location.search).has('debug')) window.__st = { get state(){ return state; }, get layers(){ return layers.length; }, get loopLen(){ return loopLen; }, get undone(){ return !!undone; }, main, down, up, hit, stop, undo, clear };
+})();
+</script>
+</body>
+</html>

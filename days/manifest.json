@@ -100,5 +100,11 @@
     "title": "Sleighride",
     "kind": "VST3 synth",
     "path": "days/17/"
+  },
+  {
+    "day": 18,
+    "title": "Stocking",
+    "kind": "Pi looper",
+    "path": "days/18/"
   }
 ]
