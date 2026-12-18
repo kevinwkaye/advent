@@ -106,5 +106,11 @@
     "title": "Stocking",
     "kind": "Pi looper",
     "path": "days/18/"
+  },
+  {
+    "day": 19,
+    "title": "Feedback Loop",
+    "kind": "roguelite",
+    "path": "days/19/"
   }
 ]
