@@ -1,0 +1,16 @@
+name: Day 20 · Rewind
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/rewind/**", ".github/workflows/day20-rewind.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: rewind
+      product: Rewind
+      tag: day-20
+      title: "Day 20 · Rewind"
