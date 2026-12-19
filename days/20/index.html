@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rewind · Day 20</title>
+<meta name="description" content="A granular time machine VST3. It's always listening to the last eight seconds. Freeze time with a tap, rewind it by holding the switch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--panel:rgba(0,0,0,.3);--line:rgba(216,180,106,.25);--text:#d9fff2;--muted:#8fb8ad;--brass:#d8b46a;--teal:#3fd6b4;--ice:#9fe3ff}
+*{box-sizing:border-box}
+html,body{margin:0;background:#03090b}
+body{background:radial-gradient(1000px 600px at 30% -10%,#0f3a42,transparent 70%),linear-gradient(180deg,#0b262c,#03090b);color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:14px 16px 60px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);font-weight:500;margin-top:14px}
+h1{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(46px,10vw,92px);margin:0;line-height:1;color:#e9fff8;text-shadow:0 0 30px rgba(63,214,180,.35)}
+.tag{font-size:clamp(16px,2.6vw,21px);color:var(--muted);margin:6px 0 14px;max-width:680px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;margin:16px 0}
+h2{font-family:"Cinzel Decorative",Georgia,serif;font-size:30px;margin:0 0 6px;color:var(--brass)}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer}
+.machine{display:grid;grid-template-columns:minmax(0,360px) 1fr;gap:20px;align-items:center}
+@media (max-width:760px){.machine{grid-template-columns:1fr}}
+#clock{width:100%;max-width:360px;aspect-ratio:1;display:block;margin:0 auto}
+.ctrls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}
+.ctrls label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+.ctrls label b{color:var(--text);font-weight:500}
+input[type=range]{accent-color:var(--teal);width:100%}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{border:1px solid var(--line);background:#0f3038;color:var(--text);border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.btn.go{background:var(--brass);color:#071a1f;border-color:var(--brass)}
+.btn.on{background:var(--ice);color:#071a1f;border-color:var(--ice)}
+.btn.rw{flex:1;min-width:180px;border-color:var(--brass)}
+.btn.rw.held{background:var(--brass);color:#071a1f}
+.status{font-size:13px;color:var(--muted);margin-top:8px;min-height:1.3em}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media (max-width:600px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;text-decoration:none;background:var(--brass);color:#071a1f;border-radius:14px;padding:16px 18px;font-weight:700;font-size:18px}
+.dlbtn small{display:block;font-weight:500;font-size:13px;opacity:.8;margin-top:2px}
+.knobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:12px}
+.knob{background:rgba(0,0,0,.28);border-radius:12px;padding:12px 14px}
+.knob b{display:block;letter-spacing:.08em;font-size:13px;color:var(--brass);margin-bottom:4px}
+.knob span{color:var(--muted);font-size:14px;line-height:1.45}
+ol,ul{line-height:1.7;color:var(--muted);padding-left:20px}
+ol b,ul b{color:var(--text)}
+code{background:rgba(0,0,0,.4);padding:1px 6px;border-radius:5px;font-size:.92em}
+kbd{background:rgba(255,255,255,.1);border-radius:5px;padding:1px 6px;font-size:.9em}
+.shot{width:100%;border-radius:14px;margin-top:10px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← Back to the calendar</a>
+  <div class="kicker">Day 20 · VST3 plugin</div>
+  <h1>Rewind</h1>
+  <p class="tag">A granular time machine. It's always listening to the last eight seconds, and plays you little grains of the past. Tap the switch to freeze time. Hold it to rewind.</p>
+
+  <section>
+    <h2>The ghost of Christmas past</h2>
+    <p class="muted">A browser version, playing a little riff. The clock is the last eight seconds: <b>now</b> at the top, the past going round anticlockwise. The brass hand is where you're listening from. Hold the rewind button (or <kbd>Space</kbd>) and watch it go.</p>
+    <div class="machine">
+      <canvas id="clock" width="720" height="720" aria-label="A clock face showing the last eight seconds of sound, with grains as sparks"></canvas>
+      <div>
+        <div class="ctrls">
+          <label><span><b>Past</b> <span id="vPast"></span></span><input type="range" id="past" min="0" max="1000" value="400"></label>
+          <label><span><b>Grain</b> <span id="vSize"></span></span><input type="range" id="size" min="20" max="500" value="140"></label>
+          <label><span><b>Density</b> <span id="vDens"></span></span><input type="range" id="dens" min="1" max="60" value="16"></label>
+          <label><span><b>Spray</b></span><input type="range" id="spray" min="0" max="100" value="20"></label>
+          <label><span><b>Pitch</b> <span id="vPitch"></span></span><input type="range" id="pitch" min="-12" max="12" value="0" step="1"></label>
+          <label><span><b>Reverse</b></span><input type="range" id="rev" min="0" max="100" value="20"></label>
+          <label><span><b>Mix</b></span><input type="range" id="mix" min="0" max="100" value="60"></label>
+          <label><span><b>Octave scatter</b></span><input type="range" id="scat" min="0" max="100" value="0"></label>
+        </div>
+        <div class="btns">
+          <button class="btn go" id="play" type="button">▶ Play the riff</button>
+          <button class="btn" id="freeze" type="button">❄ Freeze</button>
+          <button class="btn rw" id="rw" type="button">⏪ Hold to rewind</button>
+        </div>
+        <div class="status" id="status">The footswitch works here too: tap to freeze, hold to rewind, EX-P reaches into the past.</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it does</h2>
+    <p>Rewind keeps a rolling eight-second recording of whatever you play, and a cloud of up to 64 tiny <b>grains</b> reads back from it. Turn <b>Past</b> up and you're playing along with yourself from a moment ago. Make the grains long and sparse for ghostly echoes, short and dense for a shimmering wash. Pitch them, reverse some of them, scatter them across octaves.</p>
+    <p><b>Freeze</b> stops time: the recording holds still and you can play over a pad made of the last few seconds. <b>Hold to rewind</b> pulls the read point backwards like a tape spooling back, faster and faster, and when you let go it springs back to the present.</p>
+    <img class="shot" src="plugin.png" alt="The Rewind plugin window: a brass-rimmed clock face showing the last eight seconds, with pocket-watch knobs">
+  </section>
+
+  <section>
+    <h2>Download</h2>
+    <p class="muted">Each zip has the VST3 plus a standalone app.</p>
+    <div class="dl">
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-20/Rewind-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+      <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-20/Rewind-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone</small></a>
+    </div>
+    <ol>
+      <li><b>Windows:</b> unzip, and drop <code>Rewind.vst3</code> into <code>C:\Program Files\Common Files\VST3</code>. Rescan in Ableton.</li>
+      <li><b>Pi:</b> unzip into <code>~/.vst3/</code> and rescan in your host.</li>
+      <li>Put it near the end of the chain, after the dirt and before the reverb. Or after the reverb, for clouds of clouds.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Pedals and feet</h2>
+    <ul>
+      <li><b>Tap a footswitch</b> (any note, or any CC at 64 or above) to <b>freeze</b> time, and tap again to let it go.</li>
+      <li><b>Hold it</b> for more than about half a second to <b>rewind</b> for as long as you keep your foot down.</li>
+      <li><b>Expression (CC 4 or CC 11)</b> drives <b>Past</b>: heel down is now, toe down is seven seconds ago. Rock it while you play and you're scrubbing through time.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The knobs</h2>
+    <div class="knobs">
+      <div class="knob"><b>PAST</b><span>How far back the grains read from, up to seven and a half seconds.</span></div>
+      <div class="knob"><b>GRAIN · DENSITY</b><span>How long each grain lasts, and how many start each second. Long and few is echoes; short and many is shimmer.</span></div>
+      <div class="knob"><b>SPRAY</b><span>Scatters where each grain starts, so they stop lining up and start smearing.</span></div>
+      <div class="knob"><b>PITCH · OCTAVES</b><span>Shift every grain up to an octave either way, and throw some of them an extra octave up or down.</span></div>
+      <div class="knob"><b>REVERSE</b><span>The chance that any grain plays backwards.</span></div>
+      <div class="knob"><b>CLOUDS</b><span>Feeds the grains back into the recording, so the past keeps folding into itself.</span></div>
+      <div class="knob"><b>TONE · WIDTH · MIX</b><span>Darken the grains, spread them across the stereo field, and balance them against your dry signal.</span></div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const HIST = 8;
+let ac = null, riff = null, riffRev = null, peaks = null, wetBus = null, dryGain = null, wetGain = null, dry = null;
+let t0 = 0, playing = false, frozen = false, frozenHead = 0, rewinding = false, rwOffset = 0, rwSpeed = 0, nextGrain = 0, live = [];
+
+// ------------------------------------------------------------- the riff: plucked strings, generated here
+function makeRiff(){
+  const sr = ac.sampleRate, len = Math.floor(sr*HIST), L = new Float32Array(len), R = new Float32Array(len);
+  // an original little pattern, eighth notes at 120 bpm
+  const pat = [55,62,67,71, 74,71,67,62, 52,59,64,67, 71,67,64,59, 48,55,60,64, 67,64,60,55, 50,57,62,66, 69,66,62,57];
+  pat.forEach((n, i) => {
+    const f = 440*Math.pow(2, (n - 69)/12), start = Math.floor(i*.25*sr), N = Math.floor(sr/f);
+    const buf = new Float32Array(N); for (let k = 0; k < N; k++) buf[k] = Math.random()*2 - 1;
+    let p = 0; const dur = Math.floor(sr*1.6), pan = (i % 4 - 1.5)*.2;
+    for (let s = 0; s < dur && start + s < len*2; s++){
+      const v = buf[p], nx = buf[(p + 1) % N]; buf[p] = (v + nx)*.4985; p = (p + 1) % N;
+      const idx = (start + s) % len, a = v*.32*(i % 4 === 0 ? 1 : .8);
+      L[idx] += a*(1 - pan); R[idx] += a*(1 + pan);
+    }
+  });
+  const b = ac.createBuffer(2, len, sr); b.copyToChannel(L, 0); b.copyToChannel(R, 1);
+  const rb = ac.createBuffer(2, len, sr); rb.copyToChannel(L.slice().reverse(), 0); rb.copyToChannel(R.slice().reverse(), 1);
+  const P = new Float32Array(256); for (let k = 0; k < 256; k++){ let m = 0; const a = Math.floor(k*len/256), e = Math.floor((k + 1)*len/256); for (let i = a; i < e; i += 8) m = Math.max(m, Math.abs(L[i])); P[k] = m; }
+  riff = b; riffRev = rb; peaks = P;
+}
+function setup(){
+  ac = new (window.AudioContext||window.webkitAudioContext)();
+  makeRiff();
+  const out = ac.createDynamicsCompressor(); out.connect(ac.destination);
+  dryGain = ac.createGain(); wetGain = ac.createGain(); wetBus = ac.createGain();
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6000;
+  wetBus.connect(lp).connect(wetGain).connect(out); dryGain.connect(out);
+  mix();
+}
+function mix(){ if (!ac) return; const m = $('mix').value/100; dryGain.gain.value = 1 - m; wetGain.gain.value = m*1.3; }
+function head(t){ // where "now" is in the riff, in seconds
+  if (frozen) return frozenHead;
+  return (((t - t0) % HIST) + HIST) % HIST;
+}
+function start(){
+  if (!ac) setup(); if (ac.state === 'suspended') ac.resume();
+  if (playing){ dry.stop(); playing = false; $('play').textContent = '▶ Play the riff'; return; }
+  dry = ac.createBufferSource(); dry.buffer = riff; dry.loop = true; dry.connect(dryGain);
+  t0 = ac.currentTime + .05; dry.start(t0); playing = true; nextGrain = t0 + .1;
+  $('play').textContent = '■ Stop';
+}
+// ------------------------------------------------------------- grains
+function grain(at){
+  const size = $('size').value/1000, past = pastSecs(), spray = $('spray').value/100;
+  let semis = +$('pitch').value; if (Math.random() < $('scat').value/200) semis += Math.random() < .5 ? 12 : -12;
+  let rate = Math.pow(2, semis/12), back = Math.random() < $('rev').value/100;
+  if (rwSpeed > .05){ back = true; rate *= 1 + rwSpeed*.6; }
+  let pos = head(at) - past - rwOffset + (Math.random() - .5)*spray*.6;
+  pos = ((pos % HIST) + HIST) % HIST;
+  const s = ac.createBufferSource(), g = ac.createGain(), pan = ac.createStereoPanner ? ac.createStereoPanner() : null;
+  s.buffer = back ? riffRev : riff; s.playbackRate.value = rate;
+  const off = back ? (HIST - pos) : pos;
+  const amp = .9/Math.sqrt(Math.max(1, $('dens').value*size));
+  g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp, at + size/2); g.gain.linearRampToValueAtTime(0, at + size);
+  if (pan){ pan.pan.value = (Math.random()*2 - 1)*.6; s.connect(g).connect(pan).connect(wetBus); } else s.connect(g).connect(wetBus);
+  s.start(at, Math.min(HIST - .01, off), size*rate + .02);
+  live.push({ pos, at, size, back });
+}
+function pastSecs(){ const v = $('past').value/1000; return .05 + v*v*7.3; }
+function tick(){
+  if (!playing) return;
+  const now = ac.currentTime, dt = .025;
+  if (rewinding) rwSpeed = Math.min(3, rwSpeed + 2.5*dt); else rwSpeed = Math.max(0, rwSpeed - 6*dt);
+  const maxBack = HIST - pastSecs() - .6;
+  if (rewinding) rwOffset = Math.min(Math.max(0, maxBack), rwOffset + rwSpeed*dt); else rwOffset *= Math.exp(-dt/1.2);
+  const dens = rewinding ? Math.max(40, +$('dens').value) : +$('dens').value;
+  while (nextGrain < now + .12){ grain(Math.max(now, nextGrain)); nextGrain += (1/dens)*(.7 + .6*Math.random()); }
+  live = live.filter(g => g.at + g.size > now);
+}
+setInterval(tick, 25);
+
+// ------------------------------------------------------------- controls
+function label(){
+  $('vPast').textContent = pastSecs().toFixed(2) + ' s'; $('vSize').textContent = $('size').value + ' ms';
+  $('vDens').textContent = $('dens').value + '/s'; const p = +$('pitch').value; $('vPitch').textContent = (p > 0 ? '+' : '') + p + ' st';
+}
+document.querySelectorAll('.ctrls input').forEach(i => i.addEventListener('input', () => { label(); mix(); }));
+label();
+$('play').addEventListener('click', start);
+function setFreeze(on){
+  if (!ac){ setup(); }
+  if (on && !frozen) frozenHead = head(ac.currentTime);
+  if (!on && frozen && playing){ /* the present catches up instantly: the riff never stopped */ }
+  frozen = on; $('freeze').classList.toggle('on', frozen);
+  $('status').textContent = frozen ? 'Time frozen. The grains are stuck in that moment while the riff carries on.' : 'Back in the present.';
+}
+$('freeze').addEventListener('click', () => setFreeze(!frozen));
+function setRewind(on){ rewinding = on; $('rw').classList.toggle('held', on); if (on && !playing) start(); }
+const rw = $('rw');
+rw.addEventListener('pointerdown', e => { e.preventDefault(); rw.setPointerCapture(e.pointerId); setRewind(true); });
+['pointerup','pointercancel'].forEach(ev => rw.addEventListener(ev, () => setRewind(false)));
+window.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && !['INPUT','BUTTON'].includes(e.target.tagName)){ e.preventDefault(); setRewind(true); } });
+window.addEventListener('keyup', e => { if (e.code === 'Space') setRewind(false); });
+if (navigator.requestMIDIAccess) navigator.requestMIDIAccess().then(m => {
+  let downAt = 0, holdT = null, held = false;
+  const bind = () => m.inputs.forEach(i => i.onmidimessage = ev => {
+    const [s, a, b] = ev.data, ty = s & 0xf0;
+    if (ty === 0xB0 && (a === 4 || a === 11)){ $('past').value = Math.round(b/127*1000); label(); return; }
+    const press = (ty === 0x90 && b > 0) || (ty === 0xB0 && b >= 64), rel = ty === 0x80 || (ty === 0x90 && b === 0) || (ty === 0xB0 && b < 64);
+    if (press){ downAt = performance.now(); held = false; clearTimeout(holdT); holdT = setTimeout(() => { held = true; setRewind(true); }, 400); }
+    if (rel){ clearTimeout(holdT); if (held) setRewind(false); else if (performance.now() - downAt < 400) setFreeze(!frozen); held = false; }
+  });
+  bind(); m.onstatechange = bind;
+}).catch(() => {});
+
+// ------------------------------------------------------------- the clock
+const cv = $('clock'), g = cv.getContext('2d');
+let spin = 0, frost = 0;
+function frame(now){
+  const W = 720, c = W/2, r = 270, t = now/1000;
+  g.clearRect(0, 0, W, W);
+  const hd = ac && playing ? head(ac.currentTime) : 0;
+  frost += ((frozen ? 1 : 0) - frost)*.12;
+  spin += rewinding && rwOffset > .02 ? -.25 : .01;
+  g.fillStyle = 'rgba(216,180,106,.15)'; g.beginPath(); g.arc(c, c, r + 40, 0, 6.283); g.fill();
+  const fg = g.createLinearGradient(0, c - r, 0, c + r); fg.addColorStop(0, '#10333a'); fg.addColorStop(1, '#061216');
+  g.fillStyle = fg; g.beginPath(); g.arc(c, c, r + 26, 0, 6.283); g.fill();
+  g.strokeStyle = '#d8b46a'; g.lineWidth = 5; g.stroke();
+  // the last eight seconds, round the clock, now at the top
+  if (peaks){
+    const hk = Math.floor(hd/HIST*256);
+    g.lineWidth = 3;
+    for (let k = 0; k < 256; k++){
+      const pk = Math.min(1, peaks[((hk - k) % 256 + 256) % 256]*2.2), a = -k/256*6.283, r0 = r*.6, r1 = r0 + 6 + pk*r*.32;
+      g.strokeStyle = `rgba(${Math.round(217 - 58*frost)},${Math.round(255 - 28*frost)},${Math.round(242 + 13*frost)},${.25 + .6*pk})`;
+      g.beginPath(); g.moveTo(c + Math.sin(a)*r0, c - Math.cos(a)*r0); g.lineTo(c + Math.sin(a)*r1, c - Math.cos(a)*r1); g.stroke();
+    }
+  }
+  g.fillStyle = '#d8b46a'; g.font = '700 22px "Space Grotesk", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  if (!peaks){ g.fillStyle = 'rgba(217,255,242,.55)'; g.fillText('press play to hear the past', c, c + r*.4); g.fillStyle = '#d8b46a'; }
+  for (let s = 0; s < 8; s++){ const a = -s/HIST*6.283; g.fillText(s ? `-${s}s` : 'NOW', c + Math.sin(a)*(r + 2), c - Math.cos(a)*(r + 2)); }
+  // grains
+  if (ac) live.forEach((gr, i) => {
+    const age = ac.currentTime - gr.at; if (age < 0) return;
+    const ph = age/gr.size, amp = Math.sin(Math.PI*Math.min(1, ph));
+    let back = hd - gr.pos; back = ((back % HIST) + HIST) % HIST;
+    const a = -back/HIST*6.283, rr = r*.78 + Math.sin(i*1.7 + t*2)*14, x = c + Math.sin(a)*rr, y = c - Math.cos(a)*rr, s = 6 + amp*12;
+    g.fillStyle = `rgba(63,214,180,${.18*amp})`; g.beginPath(); g.arc(x, y, s*2, 0, 6.283); g.fill();
+    g.fillStyle = `rgba(217,255,242,${.4 + .6*amp})`; g.beginPath(); g.arc(x, y, s*.5, 0, 6.283); g.fill();
+  });
+  // hands
+  const ah = -(pastSecs() + rwOffset)/HIST*6.283;
+  g.strokeStyle = '#d8b46a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(ah)*r*.86, c - Math.cos(ah)*r*.86); g.stroke();
+  g.fillStyle = '#d8b46a'; g.beginPath(); g.arc(c + Math.sin(ah)*r*.86, c - Math.cos(ah)*r*.86, 10, 0, 6.283); g.fill();
+  g.strokeStyle = '#b8944a'; g.lineWidth = 8; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.sin(spin)*r*.45, c - Math.cos(spin)*r*.45); g.stroke();
+  g.fillStyle = '#d8b46a'; g.beginPath(); g.arc(c, c, 14, 0, 6.283); g.fill();
+  if (frost > .02){
+    g.fillStyle = `rgba(159,227,255,${.15*frost})`; g.beginPath(); g.arc(c, c, r + 26, 0, 6.283); g.fill();
+    g.strokeStyle = `rgba(159,227,255,${.9*frost})`; g.lineWidth = 4;
+    for (let k = 0; k < 6; k++){ const a = k*1.0472 + t*.2, x0 = c, y0 = c + r*.32, l = 36; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + Math.sin(a)*l, y0 - Math.cos(a)*l); g.stroke(); }
+    g.fillStyle = `rgba(159,227,255,${frost})`; g.font = '700 24px "Space Grotesk", sans-serif'; g.fillText('TIME FROZEN', c, c + r*.52);
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+if (new URLSearchParams(location.search).has('debug')) window.__rw = { get playing(){ return playing; }, get frozen(){ return frozen; }, get grains(){ return live.length; }, get rwOffset(){ return rwOffset; }, setRewind, setFreeze, start };
+})();
+</script>
+</body>
+</html>
