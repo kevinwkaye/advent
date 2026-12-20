@@ -60,6 +60,10 @@ const SECTORS = [
   {addr:'0x7E', word:'WAS',    hint:"Day 6. Load Santa's favourite pattern in the sequencer and look at the grid."},
   {addr:'0x88', word:null,     hint:"[NO DATA] This sector hasn't been written yet. It arrives on the 21st."},
 ];
+// from the 21st (London), the last sector is readable
+(() => { const q = new URLSearchParams(location.search).get('now'); const now = q ? new Date(q) : new Date();
+  if (now >= new Date('2026-12-21T00:00:00Z')) Object.assign(SECTORS[7], { word: 'ALONG', hint: "Day 21. A lick where the frets are letters. Count them." }); })();
+const NREC = () => SECTORS.filter(s => s.word).length;
 let st = store.get('fw.state', { unlocked:false, fixed:{}, boots:0 });
 const save = () => store.set('fw.state', st);
 
@@ -129,7 +133,7 @@ function boot(){
   print('');
   print('POST ............. OK'); print('DSP .............. OK'); print('FOOTSWITCH I/O ... OK'); print('EXPRESSION IN .... OK');
   const bad = SECTORS.length - nfixed();
-  print(bad ? `MEMORY ........... <span class="bad">!! ${bad} SECTOR${bad>1?'S':''} CORRUPTED</span>` : 'MEMORY ........... <span class="hot">7/8 REPAIRED, 1 PENDING</span>');
+  print(bad ? `MEMORY ........... <span class="bad">!! ${bad} SECTOR${bad>1?'S':''} CORRUPTED</span>` : 'MEMORY ........... <span class="hot">8/8 REPAIRED</span>');
   print('PRESET BANK ...... <span class="gl">▒</span>▒▒▒<span class="gl">▒</span>▒▒');
   print('');
   if (st.boots === 1) print("Something has been chewing on the firmware. There are... teeth marks? On a circuit board?");
@@ -170,7 +174,7 @@ const C = {
     SECTORS.forEach(s => { const w = st.fixed[s.addr];
       print(`${s.addr}   ${w ? '<span class="hot">REPAIRED</span>   ' : s.word ? '<span class="bad">CORRUPT</span>    ' : '<span class="dim">EMPTY</span>      '}${w ? w : s.word ? '<span class="gl">▒</span>▒▒▒' : '<span class="dim">awaiting data (21st)</span>'}`); });
     print('');
-    print(nfixed() < 7 ? "Usage: repair &lt;addr&gt; &lt;word&gt;, e.g. 'repair 0x3A word'. Stuck? 'hint &lt;addr&gt;'." : "Seven sectors repaired. The eighth will come.", 'dim'); },
+    print(nfixed() < NREC() ? "Usage: repair &lt;addr&gt; &lt;word&gt;, e.g. 'repair 0x3A word'. Stuck? 'hint &lt;addr&gt;'." : NREC() === 8 ? "Every sector repaired. The firmware is whole." : "Seven sectors repaired. The eighth will come.", 'dim'); },
   hint(a){ if (!st.unlocked) return print('Hints are a maintenance mode feature. Ironic, really.', 'dim');
     const s = SECTORS.find(x => x.addr.toLowerCase() === (a[0] || '').toLowerCase()); if (!s) return print("hint: which sector? e.g. 'hint 0x3A'", 'dim');
     print(s.hint, 'hot'); },
@@ -182,9 +186,9 @@ const C = {
     if (!w) return print(`repair ${s.addr}: which word?`, 'dim');
     if (w !== s.word){ return print(`<span class="bad">CHECKSUM MISMATCH</span> at ${s.addr}. '${esc(w)}' isn't it. ${SECTORS.some(x => x.word === w) ? 'That word belongs to a different sector, though.' : ''}`); }
     st.fixed[s.addr] = w; save();
-    print(`<span class="hot">${s.addr} REPAIRED.</span> Checksum OK. (${nfixed()}/7)`);
-    if (nfixed() === 7) finale(); },
-  status(){ print(`Corrupted sectors: ${7 - nfixed()} of 7 recoverable, 1 pending. Maintenance mode: ${st.unlocked ? 'ON' : 'OFF'}. Boots: ${st.boots}. Mood: ${['anxious','fragile','brave','chewed'][st.boots % 4]}.`); },
+    print(`<span class="hot">${s.addr} REPAIRED.</span> Checksum OK. (${nfixed()}/${NREC()})`);
+    if (nfixed() === 8) finale8(); else if (nfixed() === 7 && NREC() === 7) finale(); },
+  status(){ print(`Corrupted sectors: ${NREC() - nfixed()} of ${NREC()} recoverable${NREC() < 8 ? ', 1 pending' : ''}. Maintenance mode: ${st.unlocked ? 'ON' : 'OFF'}. Boots: ${st.boots}. Mood: ${['anxious','fragile','brave','chewed'][st.boots % 4]}.`); },
   clear(){ out.innerHTML = ''; },
   cls(){ C.clear(); },
   reboot(){ out.innerHTML = ''; boot(); },
@@ -197,6 +201,12 @@ const C = {
   ping(){ print('pong. (the elves are very proud of this one)'); },
   hello(){ print('Hello. Please repair me. It is cold in here.'); }, hi(){ C.hello(); },
 };
+function finale8(){
+  print('');
+  print('ALL EIGHT SECTORS REPAIRED. FIRMWARE v0.24.12 VERIFIED.', 'hot');
+  print('PRESET BANK ...... THE BEST TONE WAS INSIDE YOU ALL ALONG', 'hot');
+  print("The rig is whole again. It's been waiting for the 24th. So have the elves.", '');
+}
 function finale(){
   print('');
   print('ALL RECOVERABLE SECTORS REPAIRED.', 'hot');

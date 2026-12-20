@@ -118,5 +118,11 @@
     "title": "Rewind",
     "kind": "VST3 plugin",
     "path": "days/20/"
+  },
+  {
+    "day": 21,
+    "title": "The Final Hunt",
+    "kind": "puzzle",
+    "path": "days/21/"
   }
 ]

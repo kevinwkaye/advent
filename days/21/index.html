@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Final Hunt · Day 21</title>
+<meta name="description" content="Twenty days of evidence, one sentence. Pin the clues together.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--cork:#a97a4a;--paper:#fbf4e2;--ink:#2a211a;--muted:#6f5d4b;--red:#c8202f;--pin:#e33b3b;--text:#fff6e6;--green:#2f7d4f}
+*{box-sizing:border-box}
+html,body{margin:0;background:#3a2716}
+body{color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;
+  background:
+   radial-gradient(circle at 20% 30%,rgba(0,0,0,.12) 0 2px,transparent 3px) 0 0/23px 19px,
+   radial-gradient(circle at 70% 60%,rgba(255,255,255,.06) 0 1.5px,transparent 2.5px) 0 0/17px 29px,
+   radial-gradient(1200px 700px at 50% -10%,#b98a57,#7a5230 60%,#3a2716)}
+.wrap{max-width:1040px;margin:0 auto;padding:14px 16px 70px}
+.back{color:#f3dcbc;text-decoration:none;font-size:14px}
+.kicker{font-family:"Special Elite",monospace;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#ffe2b0;margin-top:14px}
+h1{font-family:"Permanent Marker",cursive;font-size:clamp(46px,10vw,96px);margin:2px 0 0;line-height:1;color:#fff;text-shadow:3px 4px 0 rgba(0,0,0,.35);transform:rotate(-1.5deg)}
+.tag{font-size:clamp(16px,2.6vw,21px);color:#f7e6cc;margin:10px 0 14px;max-width:700px}
+h2{font-family:"Permanent Marker",cursive;font-size:30px;margin:0 0 4px;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+p{line-height:1.55}
+.note{font-family:"Special Elite",monospace;background:var(--paper);color:var(--ink);padding:16px 18px;border-radius:2px;box-shadow:0 8px 20px rgba(0,0,0,.35);position:relative;margin:18px 0;transform:rotate(-.4deg)}
+.note::before{content:"";position:absolute;top:-8px;left:50%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,var(--pin) 55%,#7b0d0d);box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.note p{margin:.3em 0}
+section{margin:26px 0}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+.progress{font-family:"Special Elite",monospace;color:#ffe2b0;font-size:15px;margin:4px 0 10px}
+
+/* board */
+.board{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 18px;padding:10px 0}
+@media (max-width:820px){.board{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+#strings{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+.card{position:relative;background:var(--paper);color:var(--ink);border-radius:2px;padding:20px 12px 12px;box-shadow:0 10px 18px rgba(0,0,0,.35);transform:rotate(var(--r,0deg));transition:transform .25s;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card::before{content:"";position:absolute;top:-7px;left:50%;margin-left:-8px;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a8a,var(--pin) 55%,#7b0d0d);box-shadow:0 2px 3px rgba(0,0,0,.4);z-index:4}
+.card .ex{font-family:"Special Elite",monospace;font-size:12px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;display:flex;justify-content:space-between;gap:6px}
+.card .ex a{color:var(--muted)}
+.card .q{font-size:14px;line-height:1.4;min-height:3.9em}
+.card .q.hint{color:#7a1b1b}
+.card .row{display:flex;gap:6px}
+.card input{flex:1;min-width:0;font-family:"Special Elite",monospace;font-size:17px;text-transform:uppercase;padding:8px 8px;border:2px dashed #b9a68b;background:#fffdf6;color:var(--ink);border-radius:4px}
+.card input:focus{outline:none;border-color:var(--red)}
+.card .go{background:var(--ink);color:var(--paper);border:0;border-radius:4px;padding:0 12px;font-weight:700}
+.card .hb{background:none;border:0;color:var(--muted);font-size:13px;text-decoration:underline;padding:0;align-self:flex-start}
+.card .word{display:none;font-family:"Permanent Marker",cursive;font-size:30px;text-align:center;color:var(--ink);letter-spacing:.04em;padding:4px 0 2px}
+.card .stamp{display:none;position:absolute;right:8px;bottom:10px;font-family:"Special Elite",monospace;color:var(--green);border:2px solid var(--green);padding:1px 6px;font-size:12px;transform:rotate(-12deg);opacity:.85;letter-spacing:.1em}
+.card.found .word,.card.found .stamp{display:block}
+.card.found .row,.card.found .hb{display:none}
+.card.found .q{opacity:.55}
+.card.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-6px) rotate(var(--r))}40%,80%{transform:translateX(6px) rotate(var(--r))}}
+.card.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.08) rotate(var(--r))}}
+
+/* lick */
+.lick{background:#1c1712;border-radius:6px;padding:16px;box-shadow:0 10px 24px rgba(0,0,0,.45);color:#f5e7cf;position:relative}
+.lick .head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.lick .lbl{font-family:"Special Elite",monospace;color:#d9b98a;font-size:14px}
+pre.tab{font-family:"Special Elite",ui-monospace,monospace;font-size:clamp(13px,2.6vw,19px);line-height:1.5;margin:12px 0;overflow-x:auto;color:#f5e7cf;white-space:pre}
+pre.tab .n{color:#ffd166;font-weight:bold;border-radius:3px;transition:background .1s}
+pre.tab .n.lit{background:var(--red);color:#fff}
+.btn{border:0;border-radius:6px;padding:11px 16px;font-weight:700;font-size:15px;background:#ffd166;color:#1c1712;user-select:none;-webkit-user-select:none}
+.btn.ghost{background:transparent;color:#f5e7cf;border:1px solid #6b5a46}
+.lick .hints{font-size:14px;color:#d9b98a;min-height:1.3em;margin-top:6px}
+
+/* order */
+#orderSec{display:none}
+#orderSec.show{display:block}
+.slots{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;background:rgba(0,0,0,.22);border:2px dashed rgba(255,255,255,.35);border-radius:8px;padding:10px;align-items:center}
+.slots .ph{color:#f3dcbc;font-family:"Special Elite",monospace;font-size:14px;opacity:.8}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.tile{font-family:"Permanent Marker",cursive;font-size:22px;background:var(--paper);color:var(--ink);border:0;border-radius:3px;padding:8px 14px;box-shadow:0 4px 8px rgba(0,0,0,.35);transform:rotate(var(--r,0deg))}
+.tile.used{display:none}
+.slots .tile{font-size:20px;padding:6px 11px}
+.orow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ohint{color:#ffe2b0;font-family:"Special Elite",monospace;font-size:14px;min-height:1.3em;margin-top:8px}
+
+/* reveal */
+#reveal{display:none;margin-top:22px}
+#reveal.show{display:block}
+.phrase{font-family:"Permanent Marker",cursive;font-size:clamp(28px,6vw,58px);line-height:1.15;color:#fff;text-shadow:3px 4px 0 rgba(0,0,0,.4);margin:10px 0}
+.phrase span{display:inline-block;opacity:0;transform:translateY(18px) rotate(-4deg);transition:opacity .35s,transform .35s;margin-right:.28em}
+.phrase span.in{opacity:1;transform:none}
+.phrase span.red{color:#ffd166}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+.foot{margin-top:30px;color:#f3dcbc;font-size:13px;opacity:.8}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="wrap">
+  <a class="back" href="../../">← back to the calendar</a>
+  <div class="kicker">Door 21 · Case file</div>
+  <h1>The Final Hunt</h1>
+  <p class="tag">Since the 1st, eight words have been hiding behind your doors. A serial plate here, a number plate there, something a ghost was humming. Tonight we pin them all to the board.</p>
+
+  <div class="note">
+    <p><b>DETECTIVE'S NOTES.</b> Each card is a word you've already met. If you found it on door 13 the board has filled it in for you. Stuck? Tap "need a hint" (a few times if you're desperate, nobody's judging). The eighth word has never been seen before: it's in the lick below.</p>
+  </div>
+
+  <section>
+    <h2>The evidence</h2>
+    <div class="progress" id="prog">0 of 8 filed</div>
+    <div class="board" id="board"><svg id="strings"></svg></div>
+  </section>
+
+  <section>
+    <h2>Exhibit 21: the lick</h2>
+    <div class="lick">
+      <div class="head">
+        <span class="lbl">Found scrawled on a setlist, gaffer-taped to the back of an amp</span>
+        <div style="display:flex;gap:8px">
+          <button class="btn" id="play">▶ Play the lick</button>
+          <button class="btn ghost" id="lhint">Hmm?</button>
+        </div>
+      </div>
+<pre class="tab" id="tab"></pre>
+      <div class="hints" id="lhints"></div>
+    </div>
+  </section>
+
+  <section id="orderSec">
+    <h2>Pin it together</h2>
+    <p>Eight words, one sentence. Tap the words in the right order. Tap a placed word to take it back.</p>
+    <div class="slots" id="slots"><span class="ph">your sentence goes here…</span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="orow">
+      <button class="btn" id="check">Check the sentence</button>
+      <button class="btn ghost" id="clear">Clear</button>
+    </div>
+    <div class="ohint" id="ohint"></div>
+
+    <div id="reveal">
+      <div class="phrase" id="phrase"></div>
+      <div class="note">
+        <p><b>CASE CLOSED.</b> Every pedal, every plugin, every terrible pun, and the answer was the bloke holding the guitar.</p>
+        <p>Keep this sentence safe. <b>Door 24 has a lock on it.</b></p>
+        <p>Also: <a href="../13/" style="color:var(--red)">door 13's firmware</a> has a sector 0x88 that finally has something to say.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Evidence is kept in this browser, so the board remembers what you've filed.</div>
+</div>
+
+<script>
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const PHRASE = ['THE','BEST','TONE','WAS','INSIDE','YOU','ALL','ALONG'];
+const EV = [
+  {day:1,  addr:'0x3A', word:'THE',    hints:["Power up the amp at the very end, and read its serial plate.","It's after the dash: S/N 01-???","Three letters. The most common word in English. THE."]},
+  {day:4,  addr:'0x5D', word:'BEST',   hints:["The circled squares in the crossword, top to bottom.","Four letters. What every tone chaser thinks their rig is.","BEST."]},
+  {day:5,  addr:'0x1F', word:'TONE',   hints:["Keep running past 300 metres and collect what lies on the road.","Four letters, scattered along the sleigh run. What you twiddle knobs for.","TONE."]},
+  {day:6,  addr:'0x7E', word:'WAS',    hints:["Load Santa's favourite pattern in the sequencer and look at the grid.","Three letters, drawn in lit steps. Past tense of 'is'.","WAS."]},
+  {day:8,  addr:'0x6B', word:'INSIDE', hints:["The last van has a very silly number plate. Say it out loud.","IN S1DE. Six letters, opposite of outside.","INSIDE."]},
+  {day:9,  addr:'0x47', word:'YOU',    hints:["The spare key's fob says who must NOT borrow it.","Three letters. Who's reading this?","YOU."]},
+  {day:12, addr:'0x2C', word:'ALL',    hints:["When the Choirmaster is gone, what is somebody still humming?","Three letters. Everything. Every one. Y'___.","ALL."]},
+  {day:21, addr:'0x88', word:'ALONG',  hints:["Brand new. It's in the lick below.","Ignore the strings. Just read the fret numbers in order.","1 is A, 2 is B, 3 is C… (it's ALONG)."]},
+];
+const TILT = [-2.2,1.6,-1,2.4,-1.8,1.1,2,-1.4];
+const params = new URLSearchParams(location.search);
+const DEBUG = params.has('debug');
+
+// ---- state ----
+const fw = store.get('fw.state', null);
+const fwFixed = (fw && fw.fixed) || {};
+const srLetters = store.get('sr.letters', []);
+let found = store.get('hunt.found', {});
+const auto = {};
+EV.forEach(e => {
+  if (fwFixed[e.addr] === e.word && !found[e.word]) { found[e.word] = true; auto[e.word] = 'door 13'; }
+});
+if (!found.TONE && ['T','O','N','E'].every(l => srLetters.includes(l))) { found.TONE = true; auto.TONE = 'the sleigh run'; }
+store.set('hunt.found', found);
+const hintLvl = {};
+
+// ---- audio ----
+let ac = null;
+function audio(){ if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); } catch { ac = null; } } if (ac && ac.state === 'suspended') ac.resume(); return ac; }
+function pluck(midi, when=0, dur=1.6, gain=.5){
+  const a = audio(); if (!a) return;
+  const f = 440 * Math.pow(2,(midi-69)/12), sr = a.sampleRate, N = Math.max(2, Math.round(sr/f));
+  const len = Math.floor(sr*dur), buf = a.createBuffer(1,len,sr), d = buf.getChannelData(0), ring = new Float32Array(N);
+  for (let i=0;i<N;i++) ring[i] = Math.random()*2-1;
+  let p = 0;
+  for (let i=0;i<len;i++){ const nx=(p+1)%N, v=ring[p]; ring[p] = .996*.5*(v+ring[nx]); d[i]=v; p=nx; }
+  const s = a.createBufferSource(); s.buffer = buf;
+  const g = a.createGain(); g.gain.value = gain;
+  const lp = a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value = 3200;
+  s.connect(lp).connect(g).connect(a.destination); s.start(a.currentTime + when);
+}
+function sfxPin(){ pluck(76,0,.5,.25); pluck(83,.06,.6,.2); }
+function sfxNope(){ pluck(41,0,.5,.35); pluck(40,.08,.6,.3); }
+
+// ---- board ----
+const board = document.getElementById('board');
+const cards = {};
+EV.forEach((e,i) => {
+  const c = document.createElement('div'); c.className = 'card'; c.style.setProperty('--r', TILT[i]+'deg');
+  const doorLink = e.day === 21 ? '<span>this door</span>' : `<a href="../${String(e.day).padStart(2,'0')}/">open door</a>`;
+  c.innerHTML = `<div class="ex"><span>Day ${e.day}</span>${doorLink}</div>
+    <div class="q">${e.day===21 ? 'Nobody has seen this word yet. The lick knows.' : 'Somewhere behind this door, a word was hiding.'}</div>
+    <div class="row"><input aria-label="Word from day ${e.day}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="10"><button class="go">File</button></div>
+    <button class="hb">need a hint</button>
+    <div class="word">${e.word}</div><div class="stamp">FILED</div>`;
+  const inp = c.querySelector('input'), q = c.querySelector('.q');
+  const submit = () => {
+    const v = inp.value.trim().toUpperCase().replace(/[^A-Z]/g,'');
+    if (!v) return;
+    if (v === e.word) { found[e.word] = true; store.set('hunt.found', found); paintCard(e); c.classList.add('pop'); sfxPin(); refresh(); }
+    else { c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake'); sfxNope(); }
+  };
+  c.querySelector('.go').onclick = submit;
+  inp.addEventListener('keydown', ev => { if (ev.key === 'Enter') submit(); });
+  c.querySelector('.hb').onclick = () => {
+    const l = hintLvl[e.word] = Math.min((hintLvl[e.word]||0)+1, e.hints.length);
+    q.textContent = e.hints[l-1]; q.classList.add('hint');
+    if (l === e.hints.length) c.querySelector('.hb').style.display = 'none';
+    else c.querySelector('.hb').textContent = 'another hint';
+  };
+  board.appendChild(c); cards[e.word] = c; paintCard(e);
+});
+function paintCard(e){
+  const c = cards[e.word]; if (!found[e.word]) return;
+  c.classList.add('found');
+  c.querySelector('.q').textContent = auto[e.word] ? `Already in the evidence locker, from ${auto[e.word]}.` : 'Filed.';
+  c.querySelector('.q').classList.remove('hint');
+}
+
+// ---- the lick ----
+// strings high->low, open midi
+const STR = [['e',64],['B',59],['G',55],['D',50],['A',45],['E',40]];
+const LICK = [{s:2,f:1},{s:1,f:12},{s:0,f:15},{s:0,f:14},{s:1,f:7}]; // A L O N G
+const COLW = 6;
+function drawTab(){
+  const cols = LICK.length*COLW + 4;
+  const lines = STR.map(([n]) => { const arr = Array(cols).fill('-'); return {n, arr, spans:[]}; });
+  LICK.forEach((nt,i) => {
+    const col = 3 + i*COLW, txt = String(nt.f);
+    lines[nt.s].spans.push({col, txt, i});
+  });
+  const html = lines.map(L => {
+    let out = '', c = 0;
+    const sp = L.spans.sort((a,b)=>a.col-b.col);
+    for (const s of sp){ out += '-'.repeat(s.col-c); out += `<span class="n" data-i="${s.i}">${s.txt}</span>`; c = s.col + s.txt.length; }
+    out += '-'.repeat(Math.max(0,cols-c));
+    return `${L.n}|${out}|`;
+  }).join('\n');
+  document.getElementById('tab').innerHTML = html;
+}
+drawTab();
+let playing = false;
+document.getElementById('play').onclick = () => {
+  if (playing) return; playing = true; audio();
+  const step = .34;
+  LICK.forEach((nt,i) => {
+    const midi = STR[nt.s][1] + nt.f;
+    pluck(midi, i*step, i===LICK.length-1 ? 2.4 : 1.2, .55);
+    setTimeout(() => { document.querySelectorAll('#tab .n').forEach(x => x.classList.toggle('lit', +x.dataset.i === i)); }, i*step*1000);
+  });
+  // a little bend-ish tail: repeat the last note an octave down, quietly
+  pluck(STR[1][1]+7-12, LICK.length*step+.05, 1.8, .22);
+  setTimeout(() => { document.querySelectorAll('#tab .n').forEach(x => x.classList.remove('lit')); playing = false; }, (LICK.length*step+.6)*1000);
+};
+const LH = ["It's a lick. But it's also a word.", "Ignore the strings. Just the numbers, left to right: 1, 12, 15, 14, 7.", "1 is A, 2 is B, 3 is C… Now type it into the day 21 card."];
+let lh = 0;
+document.getElementById('lhint').onclick = () => { lh = Math.min(lh+1, LH.length); document.getElementById('lhints').textContent = LH.slice(0,lh).join('  ·  '); };
+
+// ---- ordering ----
+const slotsEl = document.getElementById('slots'), tilesEl = document.getElementById('tiles');
+let picked = [];
+const shuffled = (() => { let a; do { a = PHRASE.map((w,i)=>({w,i})).sort(()=>Math.random()-.5); } while (a.every((x,j)=>x.i===j)); return a; })();
+let wrongs = 0, solved = false;
+function drawOrder(){
+  tilesEl.innerHTML = ''; slotsEl.innerHTML = '';
+  shuffled.forEach((t,k) => {
+    const b = document.createElement('button'); b.className = 'tile' + (picked.includes(k) ? ' used' : ''); b.textContent = t.w;
+    b.style.setProperty('--r', (TILT[k%8]*.8)+'deg');
+    b.onclick = () => { if (solved || picked.includes(k)) return; picked.push(k); pluck(60+k*2,0,.4,.18); drawOrder(); };
+    tilesEl.appendChild(b);
+  });
+  if (!picked.length) slotsEl.innerHTML = '<span class="ph">your sentence goes here…</span>';
+  picked.forEach((k,j) => {
+    const b = document.createElement('button'); b.className = 'tile'; b.textContent = shuffled[k].w;
+    b.onclick = () => { if (solved) return; picked.splice(j,1); drawOrder(); };
+    slotsEl.appendChild(b);
+  });
+}
+document.getElementById('clear').onclick = () => { if (!solved) { picked = []; drawOrder(); } };
+document.getElementById('check').onclick = () => {
+  if (solved) return;
+  const oh = document.getElementById('ohint');
+  if (picked.length < 8) { oh.textContent = `That's ${picked.length} of 8 words. A sentence needs all of them.`; return; }
+  const s = picked.map(k => shuffled[k].w);
+  if (s.join(' ') === PHRASE.join(' ')) return solve();
+  wrongs++; sfxNope();
+  const right = s.filter((w,i)=>w===PHRASE[i]).length;
+  oh.textContent = wrongs === 1 ? `Not quite (${right} in the right place). Detective's tip: sort them by the door you found them behind.`
+    : `${right} of 8 in the right place. Day 1 first, day 21 last.`;
+};
+
+// ---- red string ----
+function drawStrings(progress=1){
+  const svg = document.getElementById('strings');
+  const br = board.getBoundingClientRect();
+  const pts = EV.map(e => { const r = cards[e.word].getBoundingClientRect(); return [r.left - br.left + r.width/2, r.top - br.top + 1]; });
+  let d = '';
+  for (let i=0;i<pts.length-1;i++){
+    const [x1,y1] = pts[i], [x2,y2] = pts[i+1];
+    const sag = 10 + Math.abs(x2-x1)*.03;
+    d += `${i?'':`M${x1},${y1}`} Q${(x1+x2)/2},${Math.max(y1,y2)+sag} ${x2},${y2} `;
+  }
+  svg.setAttribute('viewBox', `0 0 ${br.width} ${br.height}`);
+  svg.innerHTML = `<path id="rs" d="${d}" fill="none" stroke="#c8202f" stroke-width="3" stroke-linecap="round" style="filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))"/>`;
+  const p = svg.querySelector('#rs'), L = p.getTotalLength();
+  p.style.strokeDasharray = L; p.style.strokeDashoffset = L*(1-progress);
+  return {p, L};
+}
+let stringsOn = false;
+window.addEventListener('resize', () => { if (stringsOn) drawStrings(1); });
+
+function solve(){
+  solved = true; stringsOn = true;
+  document.getElementById('ohint').textContent = '';
+  store.set('hunt.phrase', PHRASE.join(' '));
+  const st = store.get('fw.state', null) || {unlocked:false, fixed:{}, boots:0};
+  st.fixed = st.fixed || {}; st.fixed['0x88'] = 'ALONG'; store.set('fw.state', st);
+  // chord
+  [40,47,52,56,59,64].forEach((m,i) => pluck(m, i*.045, 3.2, .32));
+  [64,67,71,76].forEach((m,i) => pluck(m+12, 1.4 + i*.12, 1.6, .2));
+  board.scrollIntoView({behavior:'smooth', block:'center'});
+  const {p, L} = drawStrings(0);
+  const t0 = performance.now(), D = 2200;
+  (function anim(t){ const k = Math.min(1,(t-t0)/D); p.style.strokeDashoffset = L*(1-k); if (k<1) requestAnimationFrame(anim); else afterString(); })(t0);
+}
+function afterString(){
+  const rv = document.getElementById('reveal'), ph = document.getElementById('phrase');
+  ph.innerHTML = PHRASE.map((w,i) => `<span class="${i>=5?'red':''}">${w}</span>`).join('');
+  rv.classList.add('show');
+  setTimeout(() => rv.scrollIntoView({behavior:'smooth', block:'start'}), 50);
+  ph.querySelectorAll('span').forEach((s,i) => setTimeout(() => { s.classList.add('in'); pluck(52+[0,4,7,12,7,12,16,19][i],0,.9,.25); }, 600 + i*260));
+  setTimeout(confetti, 600 + 8*260);
+}
+
+// ---- confetti ----
+function confetti(){
+  const cv = document.getElementById('confetti'), cx = cv.getContext('2d');
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ['#c8202f','#ffd166','#fbf4e2','#2f7d4f','#ff8a8a'];
+  const P = Array.from({length:160}, () => ({x:Math.random()*W, y:-20-Math.random()*H*.6, vx:(Math.random()-.5)*2, vy:2+Math.random()*3, r:Math.random()*6, w:6+Math.random()*6, c:cols[Math.random()*cols.length|0], s:Math.random()*.2-.1}));
+  const t0 = performance.now();
+  (function f(t){
+    cx.clearRect(0,0,W,H);
+    P.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.r+=p.s; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.r); cx.fillStyle=p.c; cx.fillRect(-p.w/2,-3,p.w,6); cx.restore(); });
+    if (t - t0 < 5000) requestAnimationFrame(f); else cx.clearRect(0,0,W,H);
+  })(t0);
+}
+
+// ---- progress ----
+function refresh(){
+  const n = PHRASE.filter(w => found[w]).length;
+  document.getElementById('prog').textContent = n === 8 ? 'All 8 filed. Now pin them together ↓' : `${n} of 8 filed`;
+  const os = document.getElementById('orderSec');
+  if (n === 8 && !os.classList.contains('show')) { os.classList.add('show'); drawOrder(); }
+}
+refresh();
+if (store.get('hunt.phrase', null) === PHRASE.join(' ') && PHRASE.every(w => found[w])) {
+  // already solved on a previous visit: show the finished board
+  solved = true; stringsOn = true; picked = PHRASE.map(w => shuffled.findIndex(x => x.w === w)); drawOrder();
+  requestAnimationFrame(() => drawStrings(1));
+  const ph = document.getElementById('phrase');
+  ph.innerHTML = PHRASE.map((w,i) => `<span class="in ${i>=5?'red':''}">${w}</span>`).join('');
+  document.getElementById('reveal').classList.add('show');
+}
+
+if (DEBUG) window.__hunt = {
+  found: () => ({...found}),
+  fill(word){ const c = cards[word]; c.querySelector('input').value = word; c.querySelector('.go').click(); },
+  fillAll(){ PHRASE.forEach(w => { if (!found[w]) this.fill(w); }); },
+  order(words){ picked = []; words.forEach(w => picked.push(shuffled.findIndex((x,k) => x.w === w && !picked.includes(k)))); drawOrder(); },
+  check(){ document.getElementById('check').click(); },
+  solved: () => solved,
+};
+</script>
+</body>
+</html>
