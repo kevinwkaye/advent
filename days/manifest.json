@@ -124,5 +124,11 @@
     "title": "The Final Hunt",
     "kind": "puzzle",
     "path": "days/21/"
+  },
+  {
+    "day": 22,
+    "title": "Inside Job",
+    "kind": "music",
+    "path": "days/22/"
   }
 ]

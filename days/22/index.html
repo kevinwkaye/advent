@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside Job · Day 22</title>
+<meta name="description" content="A four-track EP recorded entirely with this month's plugins. Play it, open the multitrack, and take the stems into Ableton.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120709;--panel:#1d0d10;--line:rgba(255,214,140,.16);--text:#fff3e6;--muted:#c9a99a;--gold:#ffd68c;--red:#e0313f;--green:#3fbf7f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg)}
+body{color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;background:radial-gradient(900px 500px at 75% -5%,#4a1219,transparent 70%),radial-gradient(700px 500px at 0% 30%,#2a0d12,transparent 70%),var(--bg)}
+.wrap{max-width:1000px;margin:0 auto;padding:14px 16px 70px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+a{color:var(--gold)}
+.kicker{font-family:"Space Mono",monospace;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+h1{font-family:"Bebas Neue",Impact,sans-serif;font-size:clamp(64px,13vw,130px);line-height:.85;margin:6px 0 0;letter-spacing:.02em}
+h2{font-family:"Bebas Neue",Impact,sans-serif;font-size:40px;margin:0 0 4px;letter-spacing:.03em;color:var(--gold)}
+p{line-height:1.55}
+.muted{color:var(--muted)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+section{margin:30px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:28px;align-items:center;margin-top:10px}
+@media (max-width:800px){.hero{grid-template-columns:1fr}}
+.deck{position:relative;width:100%;max-width:420px;aspect-ratio:1.28;margin:0 auto}
+.sleeve{position:absolute;left:0;top:0;width:78%;aspect-ratio:1;z-index:2;box-shadow:0 18px 40px rgba(0,0,0,.6);border-radius:4px;overflow:hidden}
+.sleeve svg{width:100%;height:100%;display:block}
+.vinyl{position:absolute;right:0;top:4%;width:72%;aspect-ratio:1;border-radius:50%;z-index:1;transition:right .6s;
+  background:radial-gradient(circle,var(--red) 0 15%,#111 15.5% 16%,#1a1a1a 16.5%,#0c0c0c 30%,#1b1b1b 31%,#0c0c0c 45%,#1a1a1a 46%,#0b0b0b 62%,#1a1a1a 63%,#0c0c0c 100%);box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.vinyl::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 40deg,rgba(255,255,255,.08) 60deg,transparent 80deg 220deg,rgba(255,255,255,.06) 240deg,transparent 260deg)}
+.vinyl .lbl{position:absolute;inset:36%;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Bebas Neue";font-size:clamp(10px,2.4vw,15px);color:#fff;line-height:1}
+.playing .vinyl{animation:spin 1.8s linear infinite;right:-6%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.byline{font-size:clamp(17px,2.6vw,22px);color:var(--muted);margin:8px 0 14px}
+.tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.tracks li{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;border-radius:8px}
+.tracks li:hover{background:rgba(255,255,255,.03)}
+.tracks li.on{background:rgba(224,49,63,.13)}
+.tracks .num{font-family:"Space Mono";color:var(--muted);text-align:center}
+.tracks li.on .num{color:var(--red)}
+.tracks .ti{font-weight:700}
+.tracks .sub{font-size:13px;color:var(--muted)}
+.tracks .dur{font-family:"Space Mono";color:var(--muted);font-size:14px}
+.transport{display:flex;align-items:center;gap:12px;margin-top:14px}
+.big{width:56px;height:56px;border-radius:50%;border:0;background:var(--gold);color:#1d0d10;font-size:22px;font-weight:700;flex:none}
+.bar{flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;touch-action:none}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--red);width:0}
+.time{font-family:"Space Mono";font-size:13px;color:var(--muted);min-width:92px;text-align:right}
+
+/* mixer */
+.mixhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.tab{border:1px solid var(--line);background:transparent;color:var(--text);border-radius:999px;padding:7px 13px;font-size:14px}
+.tab.on{background:var(--gold);color:#1d0d10;border-color:var(--gold);font-weight:700}
+.strips{display:flex;flex-direction:column;gap:8px}
+.strip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(80px,220px) 64px;gap:10px;align-items:center;background:rgba(0,0,0,.25);border-radius:10px;padding:10px 12px}
+@media (max-width:640px){.strip{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.strip .fader{grid-column:1/2}.strip canvas{grid-column:2/3;justify-self:end}}
+.strip .nm{font-weight:700;font-size:15px;min-width:0}
+.strip .chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}
+.chip{font-family:"Space Mono";font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(255,214,140,.12);color:var(--gold);text-decoration:none}
+.ms{display:flex;gap:6px}
+.ms button{width:34px;height:30px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);font-weight:700;font-size:13px}
+.ms .m.on{background:var(--red);border-color:var(--red)}
+.ms .s.on{background:var(--gold);color:#1d0d10;border-color:var(--gold)}
+input[type=range]{accent-color:var(--gold);width:100%}
+.strip canvas{width:64px;height:14px;border-radius:3px;background:rgba(255,255,255,.07)}
+.mixstatus{font-size:13px;color:var(--muted);min-height:1.3em;margin-top:10px}
+.mixtrans{display:flex;gap:10px;align-items:center;margin-top:12px}
+
+/* notes + downloads */
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:720px){.notes{grid-template-columns:1fr}}
+.note h3{margin:0 0 4px;font-size:18px}
+.note .meta{font-family:"Space Mono";font-size:12px;color:var(--gold);margin-bottom:6px}
+.note p{margin:.3em 0;font-size:15px}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+@media (max-width:640px){.dl{grid-template-columns:1fr}}
+.btn{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--text);border-radius:12px;padding:13px 15px;text-align:left;font-weight:700;text-decoration:none}
+.btn small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.btn.gold{background:var(--gold);color:#1d0d10;border-color:var(--gold)}
+.btn.gold small{color:#5a3a20}
+.credits{font-family:"Space Mono";font-size:13px;line-height:1.8;color:var(--muted)}
+.credits b{color:var(--text);font-weight:400}
+code{font-family:"Space Mono";font-size:13px;background:rgba(255,255,255,.07);padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../../">← back to the calendar</a>
+
+  <div class="hero" id="hero">
+    <div class="deck">
+      <div class="vinyl"><div class="lbl">THE STOCKING<br>FILLERS</div></div>
+      <div class="sleeve">
+        <svg viewBox="0 0 400 400" aria-label="Inside Job cover art">
+          <defs>
+            <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3121f"/><stop offset="1" stop-color="#4d070d"/></linearGradient>
+            <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="rgba(255,255,255,.08)"/></pattern>
+          </defs>
+          <rect width="400" height="400" fill="url(#cg)"/><rect width="400" height="400" fill="url(#dots)"/>
+          <!-- cable from jack into the stocking -->
+          <path d="M18 330 C 90 360, 120 260, 190 270 S 250 330, 236 230" stroke="#111" stroke-width="11" fill="none" stroke-linecap="round"/>
+          <path d="M18 330 C 90 360, 120 260, 190 270 S 250 330, 236 230" stroke="#2b2b2b" stroke-width="5" fill="none" stroke-linecap="round"/>
+          <rect x="226" y="196" width="20" height="40" rx="4" fill="#c9c9c9"/><rect x="232" y="180" width="8" height="20" fill="#e8e8e8"/>
+          <!-- stocking -->
+          <g transform="translate(222 100) rotate(8) scale(.86)">
+            <path d="M40 40 L150 40 L150 200 C150 250 120 270 80 270 L10 270 C -30 270 -40 220 0 200 L40 180 Z" fill="#f6efe3"/>
+            <rect x="26" y="0" width="140" height="56" rx="8" fill="#ffffff"/>
+            <text x="96" y="38" text-anchor="middle" font-family="Bebas Neue, Impact" font-size="34" fill="#b3121f" letter-spacing="2">KEVIN</text>
+            <path d="M18 230 L60 220 L64 262 L20 266 Z" fill="#b3121f" opacity=".85"/>
+            <circle cx="120" cy="120" r="5" fill="#b3121f"/><circle cx="80" cy="160" r="5" fill="#2f7d4f"/><circle cx="125" cy="190" r="5" fill="#b3121f"/>
+          </g>
+          <text x="22" y="66" font-family="Bebas Neue, Impact" font-size="74" fill="#fff" letter-spacing="1">INSIDE</text>
+          <text x="22" y="126" font-family="Bebas Neue, Impact" font-size="74" fill="#ffd68c" letter-spacing="1">JOB</text>
+          <text x="24" y="150" font-family="Space Mono, monospace" font-size="12" fill="rgba(255,255,255,.75)">THE STOCKING FILLERS · EP</text>
+          <text x="378" y="388" text-anchor="end" font-family="Space Mono, monospace" font-size="10" fill="rgba(255,255,255,.5)">PARENTAL ADVISORY: OCTAVE FUZZ</text>
+        </svg>
+      </div>
+    </div>
+    <div>
+      <div class="kicker">Door 22 · New release</div>
+      <h1>Inside Job</h1>
+      <div class="byline">The Stocking Fillers · 4 tracks · recorded entirely inside this calendar</div>
+      <ol class="tracks" id="tracks"></ol>
+      <div class="transport">
+        <button class="big" id="play" aria-label="Play">▶</button>
+        <div class="bar" id="bar"><i></i></div>
+        <div class="time" id="time">0:00 / 0:00</div>
+      </div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="mixhead">
+      <div>
+        <h2>Open the multitrack</h2>
+        <div class="muted">Every stem, exactly as it came out of the plugins. Mute the band, solo the fuzz, find out what Tantrum did when nobody was looking.</div>
+      </div>
+    </div>
+    <div class="tabs" id="mtabs"></div>
+    <div class="strips" id="strips"></div>
+    <div class="mixtrans">
+      <button class="big" id="mplay" aria-label="Play multitrack">▶</button>
+      <div class="bar" id="mbar"><i></i></div>
+      <div class="time" id="mtime">0:00 / 0:00</div>
+    </div>
+    <div class="mixstatus" id="mstatus">Pick a track, then press play. The stems load when you ask for them.</div>
+  </section>
+
+  <section>
+    <h2>Take it into Ableton</h2>
+    <p class="muted">Each pack has every stem (all starting at bar 1), the MIDI for every part, and a README with the tempo and the exact plugin settings. Set Live's tempo, drag the folder in, and it lines up. Then replace my session guitarist with the real one.</p>
+    <div class="dl" id="dl"></div>
+  </section>
+
+  <section>
+    <h2>Liner notes</h2>
+    <div class="notes" id="notes"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Credits</h2>
+    <div class="credits">
+      <b>Rhythm, lead & funk guitar</b> · a Karplus-Strong algorithm who has never once asked to be paid<br>
+      <b>Octave fuzz</b> · Krampus (door 14) &nbsp; <b>Shimmer verb</b> · Snowglobe (door 7) &nbsp; <b>Tape chorus</b> · Tinsel (door 11)<br>
+      <b>Synths</b> · Sleighride (door 17) &nbsp; <b>Looper</b> · Stocking (door 18) &nbsp; <b>Time travel</b> · Rewind (door 20)<br>
+      <b>Unsolicited stutters</b> · Tantrum (door 3) &nbsp; <b>Drums</b> · the Bad Santa Kit (door 6)<br>
+      <b>Carols</b> · Trad., public domain, deeply unwilling<br>
+      <b>Mastered by</b> · a tanh function and a lot of optimism<br>
+      <b>Executive producer</b> · Kevin, who didn't know he was one
+    </div>
+    <p class="muted" style="font-size:14px;margin-top:14px">How it was made: the parts were written as notes in <code>tools/ep/make_ep.py</code>, then run through the real VST3s offline by <code>tools/rackhost</code>, a tiny command-line plugin host that's now in your repo. It'll run any VST3 chain over a WAV with whatever settings you give it, which is handy for re-amping your own Ableton stems through your own pedal plugins on the Pi.</p>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const EP = [{"n":1,"title":"Krampus Is Coming","bpm":150,"sig":"4/4","seconds":88.2,"stems":[{"name":"Drums","web":"audio/01-s1.mp3"},{"name":"Rhythm Guitars","web":"audio/01-s2.mp3"},{"name":"Lead Guitar","web":"audio/01-s3.mp3"},{"name":"Bass","web":"audio/01-s4.mp3"}],"mix":"audio/01-mix.mp3","midi":["parts/01/01 Bass.mid","parts/01/01 Drums (GM map).mid","parts/01/01 Lead guitar.mid","parts/01/01 Rhythm guitar.mid"],"readme":"parts/01/README.txt"},{"n":2,"title":"Sleighride at 3AM","bpm":104,"sig":"4/4","seconds":133.57,"stems":[{"name":"Drums","web":"audio/02-s1.mp3"},{"name":"Sleighride Arp","web":"audio/02-s2.mp3"},{"name":"Sleighride Pad","web":"audio/02-s3.mp3"},{"name":"Sleighride Bass","web":"audio/02-s4.mp3"},{"name":"Lead Guitar","web":"audio/02-s5.mp3"}],"mix":"audio/02-mix.mp3","midi":["parts/02/02 Arp chords.mid","parts/02/02 Bass.mid","parts/02/02 Drums (GM map).mid","parts/02/02 Lead guitar.mid","parts/02/02 Pad.mid"],"readme":"parts/02/README.txt"},{"n":3,"title":"Tantrum in the Grotto","bpm":116,"sig":"4/4","seconds":96.87,"stems":[{"name":"Drums","web":"audio/03-s1.mp3"},{"name":"Funk Guitar (Tantrum)","web":"audio/03-s2.mp3"},{"name":"Lead Guitar","web":"audio/03-s3.mp3"},{"name":"Bass","web":"audio/03-s4.mp3"}],"mix":"audio/03-mix.mp3","midi":["parts/03/03 Bass.mid","parts/03/03 Drums (GM map).mid","parts/03/03 Funk guitar.mid","parts/03/03 Lead guitar.mid"],"readme":"parts/03/README.txt"},{"n":4,"title":"It Was You All Along","bpm":66,"sig":"3/4","seconds":115.51,"stems":[{"name":"Looped Guitar (Stocking + Rewind)","web":"audio/04-s1.mp3"},{"name":"Sleighride Bells","web":"audio/04-s2.mp3"},{"name":"Bass","web":"audio/04-s3.mp3"},{"name":"Bells & Baubles","web":"audio/04-s4.mp3"}],"mix":"audio/04-mix.mp3","midi":["parts/04/04 Bass.mid","parts/04/04 Bell melody.mid","parts/04/04 Drums (GM map).mid","parts/04/04 Guitar (the one take).mid"],"readme":"parts/04/README.txt"}];
+const SUB = ['Octave fuzz, double-tracked, one carol harmed', 'Synthwave on the M6 northbound', 'Funk, with an uncooperative pedal', 'One take, a looper, and the past'];
+const CHAINS = {
+  '1:Drums':[['Bad Santa Kit',6]], '1:Rhythm Guitars':[['Krampus',14],['Snowglobe',7]], '1:Lead Guitar':[['Krampus',14],['Snowglobe',7]], '1:Bass':[],
+  '2:Drums':[['Bad Santa Kit',6]], '2:Sleighride Arp':[['Sleighride',17],['Tinsel',11]], '2:Sleighride Pad':[['Sleighride',17],['Snowglobe',7]], '2:Sleighride Bass':[['Sleighride',17]], '2:Lead Guitar':[['Tinsel',11],['Snowglobe',7]],
+  '3:Drums':[['Bad Santa Kit',6]], '3:Funk Guitar (Tantrum)':[['Tantrum',3],['Tinsel',11]], '3:Lead Guitar':[['Krampus',14],['Tinsel',11],['Snowglobe',7]], '3:Bass':[],
+  '4:Looped Guitar (Stocking + Rewind)':[['Tinsel',11],['Stocking',18],['Rewind',20],['Snowglobe',7]], '4:Sleighride Bells':[['Sleighride',17],['Rewind',20],['Snowglobe',7]], '4:Bass':[], '4:Bells & Baubles':[['Bad Santa Kit',6]],
+};
+const NOTES = [
+  "God Rest Ye Merry Gentlemen, re-amped through an octave fuzz until it confessed. Two rhythm takes panned hard, because one Krampus is never enough. The gentlemen were not, in the end, rested.",
+  "Jingle Bells at half the joy and twice the reverb. Sleighride plays everything except the lead, including a pad with the Sherry knob up, so it drifts like your uncle after the Queen's speech. Sorry, the King's.",
+  "Tantrum was told to sit tight on clean 16th stabs. It had other ideas. Every stutter and sulk on the funk guitar stem is the plugin's own decision, which makes it the only honest member of the band. Deck the Halls turns up on lead.",
+  "Eight bars of guitar go into Stocking exactly once, footswitched by MIDI. Everything after that is the loop, while Rewind keeps folding the last few seconds back in an octave up. Silent Night comes in on Sleighride's bell. Title's a spoiler if you did yesterday's door.",
+];
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, s|0); return `${s/60|0}:${String(s%60).padStart(2,'0')}`; };
+
+// ---------- album player (streams the mixes) ----------
+const audio = new Audio(); audio.preload = 'none';
+let cur = 0;
+const tl = $('tracks');
+EP.forEach((t,i) => {
+  const li = document.createElement('li');
+  li.innerHTML = `<span class="num">${i+1}</span><span><div class="ti">${t.title}</div><div class="sub">${SUB[i]}</div></span><span class="dur">${fmt(t.seconds)}</span>`;
+  li.onclick = () => { load(i); playMix(); };
+  tl.appendChild(li);
+});
+function load(i){ cur = i; audio.src = EP[i].mix; [...tl.children].forEach((li,k) => li.classList.toggle('on', k===i)); }
+function playMix(){ stopMulti(); audio.play().catch(()=>{}); }
+load(0);
+$('play').onclick = () => audio.paused ? playMix() : audio.pause();
+audio.onplay = () => { $('play').textContent = '❚❚'; $('hero').classList.add('playing'); };
+audio.onpause = () => { $('play').textContent = '▶'; $('hero').classList.remove('playing'); };
+audio.onended = () => { if (cur < EP.length-1) { load(cur+1); playMix(); } };
+audio.ontimeupdate = () => { const d = audio.duration || EP[cur].seconds; $('bar').firstElementChild.style.width = (100*audio.currentTime/d)+'%'; $('time').textContent = `${fmt(audio.currentTime)} / ${fmt(d)}`; };
+function seekBar(el, cb){
+  const go = e => { const r = el.getBoundingClientRect(); cb(Math.min(1, Math.max(0, (e.clientX - r.left)/r.width))); };
+  el.addEventListener('pointerdown', e => { el.setPointerCapture(e.pointerId); go(e); el.onpointermove = go; });
+  el.addEventListener('pointerup', () => el.onpointermove = null);
+}
+seekBar($('bar'), f => { const d = audio.duration || EP[cur].seconds; audio.currentTime = f*d; });
+
+// ---------- multitrack (Web Audio) ----------
+let ac = null, master, comp, mt = 0, bufs = {}, chans = [], sources = [], mStart = 0, mOff = 0, mPlaying = false, loadingTok = 0;
+function ctx(){
+  if (!ac) { ac = new (window.AudioContext||window.webkitAudioContext)(); comp = ac.createDynamicsCompressor(); comp.threshold.value = -6; comp.ratio.value = 12; comp.attack.value = .003; comp.release.value = .15; master = ac.createGain(); master.connect(comp).connect(ac.destination); }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+const tabs = $('mtabs');
+EP.forEach((t,i) => { const b = document.createElement('button'); b.className = 'tab'; b.textContent = `${i+1}. ${t.title}`; b.onclick = () => pickMulti(i); tabs.appendChild(b); });
+function pickMulti(i){
+  stopMulti(); mt = i; mOff = 0; [...tabs.children].forEach((b,k) => b.classList.toggle('on', k===i));
+  const box = $('strips'); box.innerHTML = ''; chans = [];
+  EP[i].stems.forEach((s,k) => {
+    const el = document.createElement('div'); el.className = 'strip';
+    const chips = (CHAINS[`${i+1}:${s.name}`]||[]).map(([n,d]) => `<a class="chip" href="../${String(d).padStart(2,'0')}/">${n}</a>`).join('') || '<span class="chip" style="opacity:.6">no plugins, just honest</span>';
+    el.innerHTML = `<div><div class="nm">${s.name}</div><div class="chips">${chips}</div></div>
+      <div class="ms"><button class="m" title="Mute">M</button><button class="s" title="Solo">S</button></div>
+      <input class="fader" type="range" min="0" max="1.25" step="0.01" value="1" aria-label="${s.name} level"><canvas width="64" height="14"></canvas>`;
+    const ch = {el, mute:false, solo:false, vol:1, gain:null, an:null, cv:el.querySelector('canvas')};
+    el.querySelector('.m').onclick = e => { ch.mute = !ch.mute; e.target.classList.toggle('on', ch.mute); applyGains(); };
+    el.querySelector('.s').onclick = e => { ch.solo = !ch.solo; e.target.classList.toggle('on', ch.solo); applyGains(); };
+    el.querySelector('.fader').oninput = e => { ch.vol = +e.target.value; applyGains(); };
+    chans.push(ch); box.appendChild(el);
+  });
+  $('mtime').textContent = `0:00 / ${fmt(EP[i].seconds)}`; $('mbar').firstElementChild.style.width = '0%';
+}
+function applyGains(){
+  const anySolo = chans.some(c => c.solo);
+  chans.forEach(c => { if (c.gain) c.gain.gain.setTargetAtTime((c.mute || (anySolo && !c.solo)) ? 0 : c.vol, ac.currentTime, .015); });
+}
+async function loadStems(i){
+  const tok = ++loadingTok; const t = EP[i]; const a = ctx();
+  let done = 0; $('mstatus').textContent = `Loading ${t.stems.length} stems…`;
+  const out = await Promise.all(t.stems.map(async s => {
+    if (bufs[s.web]) return bufs[s.web];
+    const r = await fetch(s.web); const ab = await r.arrayBuffer();
+    const b = await new Promise((res, rej) => a.decodeAudioData(ab, res, rej));
+    bufs[s.web] = b; done++; if (tok === loadingTok) $('mstatus').textContent = `Loading stems… ${done}/${t.stems.length}`;
+    return b;
+  }));
+  return tok === loadingTok ? out : null;
+}
+async function playMulti(){
+  audio.pause(); const a = ctx();
+  const i = mt; const bl = await loadStems(i); if (!bl || i !== mt) return;
+  sources = [];
+  const when = a.currentTime + .08;
+  bl.forEach((b,k) => {
+    const c = chans[k]; c.gain = a.createGain(); c.an = a.createAnalyser(); c.an.fftSize = 512;
+    const src = a.createBufferSource(); src.buffer = b; src.connect(c.gain); c.gain.connect(c.an); c.gain.connect(master);
+    src.start(when, Math.min(mOff, b.duration - .01)); sources.push(src);
+  });
+  applyGains(); mStart = when - mOff; mPlaying = true; $('mplay').textContent = '❚❚';
+  $('mstatus').textContent = 'Playing. Try soloing one stem.';
+  sources[0].onended = () => { if (mPlaying && a.currentTime - mStart >= EP[mt].seconds - .2) { stopMulti(); mOff = 0; } };
+}
+function stopMulti(){
+  if (!mPlaying) return;
+  mOff = ac.currentTime - mStart; mPlaying = false;
+  sources.forEach(s => { try { s.onended = null; s.stop(); } catch {} }); sources = [];
+  chans.forEach(c => { if (c.gain) c.gain.disconnect(); c.gain = null; c.an = null; });
+  $('mplay').textContent = '▶';
+}
+$('mplay').onclick = () => mPlaying ? stopMulti() : playMulti();
+seekBar($('mbar'), f => { const was = mPlaying; stopMulti(); mOff = f * EP[mt].seconds; $('mbar').firstElementChild.style.width = (f*100)+'%'; $('mtime').textContent = `${fmt(mOff)} / ${fmt(EP[mt].seconds)}`; if (was) playMulti(); });
+const tmp = new Float32Array(512);
+(function meters(){
+  if (mPlaying && ac){
+    const p = ac.currentTime - mStart, d = EP[mt].seconds;
+    $('mbar').firstElementChild.style.width = Math.min(100, 100*p/d)+'%'; $('mtime').textContent = `${fmt(p)} / ${fmt(d)}`;
+  }
+  chans.forEach(c => {
+    const g = c.cv.getContext('2d'); g.clearRect(0,0,64,14);
+    if (!c.an) return; c.an.getFloatTimeDomainData(tmp); let pk = 0; for (const v of tmp) pk = Math.max(pk, Math.abs(v));
+    const w = Math.min(64, 64 * Math.max(0, (20*Math.log10(pk+1e-6) + 48) / 48));
+    g.fillStyle = pk > .9 ? '#e0313f' : '#3fbf7f'; g.fillRect(0,0,w,14);
+  });
+  requestAnimationFrame(meters);
+})();
+pickMulti(0);
+
+// ---------- downloads ----------
+const dl = $('dl');
+EP.forEach((t,i) => {
+  const b = document.createElement('button'); b.className = 'btn';
+  b.innerHTML = `<span>${i+1}. ${t.title}<small>${t.stems.length} stems · ${t.midi.length} MIDI parts · ${t.bpm} bpm ${t.sig}</small></span><span>⬇</span>`;
+  b.onclick = () => pack(i, b); dl.appendChild(b);
+});
+const all = document.createElement('a'); all.className = 'btn gold'; all.href = '#';
+all.innerHTML = `<span>The whole EP<small>4 mixes as MP3, for the car</small></span><span>⬇</span>`;
+all.onclick = e => { e.preventDefault(); packMixes(all); }; dl.appendChild(all);
+function save(blob, name){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+async function grab(url){ const r = await fetch(url); if (!r.ok) throw new Error(url); return r.arrayBuffer(); }
+async function pack(i, btn){
+  if (!window.JSZip) { $('mstatus').textContent = 'Zip library did not load. Try again in a moment.'; return; }
+  const t = EP[i], z = new JSZip(), dir = `${String(i+1).padStart(2,'0')} ${t.title} - Stems`, sub = btn.querySelector('small'), old = sub.textContent;
+  try {
+    let n = 0; const files = [...t.stems.map((s,k) => [s.web, `${dir}/${String(i+1).padStart(2,'0')} ${t.title} - ${k+1} ${s.name} [${t.bpm} bpm].mp3`]), ...t.midi.map(m => [m, `${dir}/MIDI/${m.split('/').pop()}`]), [t.readme, `${dir}/README.txt`]];
+    for (const [u, name] of files) { z.file(name, await grab(u)); sub.textContent = `packing… ${++n}/${files.length}`; }
+    const blob = await z.generateAsync({type:'blob'}); save(blob, `Inside-Job-${String(i+1).padStart(2,'0')}-Ableton-pack.zip`);
+    sub.textContent = 'saved ✓';
+  } catch (e) { sub.textContent = 'download failed, try again'; console.warn(e); }
+  setTimeout(() => sub.textContent = old, 4000);
+}
+async function packMixes(btn){
+  if (!window.JSZip) return;
+  const z = new JSZip(), sub = btn.querySelector('small'), old = sub.textContent;
+  try { for (const t of EP) { z.file(`Inside Job/${String(t.n).padStart(2,'0')} ${t.title}.mp3`, await grab(t.mix)); sub.textContent = `packing… ${t.n}/4`; }
+    save(await z.generateAsync({type:'blob'}), 'The-Stocking-Fillers-Inside-Job.zip'); sub.textContent = 'saved ✓';
+  } catch (e) { sub.textContent = 'download failed, try again'; console.warn(e); }
+  setTimeout(() => sub.textContent = old, 4000);
+}
+
+// ---------- notes ----------
+EP.forEach((t,i) => {
+  const d = document.createElement('div'); d.className = 'panel note';
+  d.innerHTML = `<h3>${i+1}. ${t.title}</h3><div class="meta">${t.bpm} BPM · ${t.sig} · ${fmt(t.seconds)}</div><p>${NOTES[i]}</p>`;
+  $('notes').appendChild(d);
+});
+
+if (DEBUG) window.__ep = { EP, state: () => ({cur, mt, mPlaying, paused: audio.paused, loaded: Object.keys(bufs).length, anySolo: chans.some(c=>c.solo)}), pickMulti, playMulti, stopMulti, pack, packMixes, chans: () => chans };
+</script>
+</body>
+</html>
