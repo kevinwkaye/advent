@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Battle of the Bands · Day 23</title>
+<meta name="description" content="Head-to-head rhythm battle for two players: footswitch versus keyboard, played to the Inside Job EP.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0612;--text:#fff4ea;--muted:#b9a6c9;--gold:#ffd166;--p1:#ff4d6d;--p2:#3ad1ff;--panel:rgba(18,10,32,.92);--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+body{color:var(--text);font-family:"Space Grotesk",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.back{position:fixed;top:10px;left:12px;z-index:30;color:var(--muted);text-decoration:none;font-size:13px;background:rgba(0,0,0,.4);padding:4px 9px;border-radius:999px}
+.ov{position:fixed;inset:0;z-index:20;display:none;overflow-y:auto;background:radial-gradient(800px 500px at 50% 0%,rgba(255,77,109,.25),transparent 70%),radial-gradient(700px 500px at 50% 100%,rgba(58,209,255,.18),transparent 70%),rgba(10,6,18,.9);padding:48px 16px 30px}
+.ov.show{display:flex;flex-direction:column;align-items:center}
+.ov::before,.ov::after{content:"";margin:auto}
+.card{width:100%;max-width:720px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.kicker{font-family:"Space Mono";font-size:12px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+h1{font-family:"Bungee",Impact,sans-serif;font-size:clamp(36px,8vw,68px);line-height:.95;margin:6px 0 4px}
+h1 .v{color:var(--gold);font-size:.55em;vertical-align:middle}
+h2{font-family:"Bungee";font-size:22px;margin:16px 0 8px}
+p{line-height:1.5;margin:.4em 0}
+.muted{color:var(--muted)}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch;margin:12px 0}
+.side{border-radius:14px;padding:12px;border:1px solid var(--line)}
+.side.p1{background:linear-gradient(160deg,rgba(255,77,109,.22),transparent)}
+.side.p2{background:linear-gradient(200deg,rgba(58,209,255,.2),transparent)}
+.side b{font-family:"Bungee";font-size:15px;display:block}
+.side small{color:var(--muted);display:block;margin-top:4px;line-height:1.4}
+.vsx{font-family:"Bungee";align-self:center;color:var(--gold);font-size:22px}
+.keys{font-family:"Space Mono";font-size:13px;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--text);border-radius:12px;padding:10px 12px;font:inherit;cursor:pointer;text-align:left;touch-action:manipulation}
+.opt small{display:block;color:var(--muted);font-size:12px}
+.opt.on{border-color:var(--gold);background:rgba(255,209,102,.16)}
+.songs .opt{flex:1 1 150px}
+.go{display:block;width:100%;margin-top:18px;font-family:"Bungee";font-size:22px;padding:14px;border:0;border-radius:14px;background:var(--gold);color:#1a0f24;cursor:pointer;touch-action:manipulation}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--text);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer;touch-action:manipulation}
+.mid{font-size:13px;color:var(--muted)}
+.lanes{display:flex;gap:6px;margin-top:6px}
+.lanes span{width:34px;height:34px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-family:"Space Mono";font-size:12px}
+.lanes span.ok{border-color:var(--p1);background:rgba(255,77,109,.25)}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.res .side .big{font-family:"Bungee";font-size:34px;line-height:1.1}
+.verdict{font-size:18px;margin:10px 0}
+.win{font-family:"Bungee";font-size:clamp(26px,6vw,44px);margin:4px 0}
+input[type=text]{font:inherit;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);border-radius:8px;padding:6px 8px;width:100%;margin-top:6px}
+input[type=range]{accent-color:var(--gold)}
+@media (max-width:560px){.vs{grid-template-columns:1fr}.vsx{justify-self:center}.res{grid-template-columns:1fr}}
+#pause{position:fixed;top:10px;right:12px;z-index:30;display:none;border:0;border-radius:999px;background:rgba(0,0,0,.45);color:var(--text);padding:5px 11px;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<a class="back" href="../../">← calendar</a>
+<button id="pause">❚❚ pause</button>
+
+<div class="ov show" id="title">
+  <div class="card">
+    <div class="kicker">Door 23 · The Grotto, live</div>
+    <h1>Battle of the Bands <span class="v">23.12</span></h1>
+    <p class="muted">Two bands. One stage. The Inside Job EP on the PA and a crowd that only loves whoever's hitting their notes. Build a combo of 25 to sabotage the other side with a pedal they didn't ask for.</p>
+    <div class="vs">
+      <div class="side p1"><b>The Stocking Fillers</b><small>Kevin · <b style="display:inline;font-family:inherit;font-size:inherit">footswitch</b> (4 switches) or <span class="keys">A S D F</span></small></div>
+      <div class="vsx">VS</div>
+      <div class="side p2"><b id="p2band">The Mistletoe Menace</b><small id="p2how">Player 2 · keyboard <span class="keys">J K L ;</span> or arrows</small></div>
+    </div>
+
+    <h2>Opponent</h2>
+    <div class="opts" id="modes">
+      <button class="opt on" data-mode="human">Human on the keyboard<small>pass the mince pies, it's on</small></button>
+      <button class="opt" data-mode="cpu">The Elves on the Shelf (CPU)<small>small, smug, rarely miss</small></button>
+    </div>
+
+    <h2>Setlist</h2>
+    <div class="opts songs" id="songs"></div>
+
+    <h2>Difficulty</h2>
+    <div class="opts" id="diffs">
+      <button class="opt" data-d="easy">Pub gig<small>plenty of space</small></button>
+      <button class="opt on" data-d="normal">Main stage<small>proper show</small></button>
+      <button class="opt" data-d="hard">Headliner<small>every note</small></button>
+    </div>
+
+    <h2>Footswitch</h2>
+    <div class="row">
+      <button class="btn" id="midiBtn">Connect footswitch (MIDI)</button>
+      <span class="mid" id="midiStat">Not connected. A S D F work too.</span>
+    </div>
+    <div class="lanes" id="learn"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+    <p class="mid">Press your four switches left to right once to teach them. Any note, or any CC (not the expression pedal), works.</p>
+    <div class="row" style="margin-top:6px"><span class="mid">Latency nudge</span><input type="range" id="lat" min="-120" max="120" step="5" value="0"><span class="mid" id="latv">0 ms</span></div>
+
+    <button class="go" id="start">Take the stage</button>
+    <p class="mid" style="margin-top:10px" id="tally"></p>
+  </div>
+</div>
+
+<div class="ov" id="results">
+  <div class="card">
+    <div class="kicker" id="rsong">Results</div>
+    <div class="win" id="rwin">Winner</div>
+    <div class="verdict" id="rverdict"></div>
+    <div class="res">
+      <div class="side p1"><b>The Stocking Fillers</b><div class="big" id="r1s">0</div><small id="r1d"></small></div>
+      <div class="side p2"><b id="r2n">Player 2</b><div class="big" id="r2s">0</div><small id="r2d"></small></div>
+    </div>
+    <p class="mid" id="rtally"></p>
+    <button class="go" id="again">Rematch</button>
+    <button class="btn" id="menu" style="margin-top:10px;width:100%">Back to the setlist</button>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const SONGS = [
+  {id:'01', title:'Krampus Is Coming', bpm:150, len:88.2, stems:['s1','s2','s3','s4'], feat:['s2','s3'], blurb:'fuzz, fast'},
+  {id:'02', title:'Sleighride at 3AM', bpm:104, len:133.6, stems:['s1','s2','s3','s4','s5'], feat:['s5','s4'], blurb:'synthwave, long'},
+  {id:'03', title:'Tantrum in the Grotto', bpm:116, len:96.9, stems:['s1','s2','s3','s4'], feat:['s2','s3'], blurb:'funk, busy'},
+  {id:'04', title:'It Was You All Along', bpm:66, len:115.5, stems:['s1','s2','s3','s4'], feat:['s1','s2'], blurb:'waltz, gentle'},
+];
+const GAP = {easy:.62, normal:.36, hard:.2};
+const WIN = {perfect:.05, good:.095, ok:.14};
+const PTS = {perfect:300, good:150, ok:60};
+const LANEC = ['#ff4d6d','#ffd166','#5cf28f','#3ad1ff'];
+const SABS = [
+  {id:'SNOWGLOBE', door:7, txt:'fogs up the lane for'},
+  {id:'TINSEL', door:11, txt:'turns the lane to jelly for'},
+  {id:'KRAMPUS', door:14, txt:'shakes the stage under'},
+];
+let CHARTS = null;
+let cfg = {mode:'human', song:0, diff:'normal', lat:0};
+let p2name = 'The Mistletoe Menace';
+
+// ---------------- setup UI ----------------
+SONGS.forEach((s,i) => {
+  const b = document.createElement('button'); b.className = 'opt' + (i===0?' on':''); b.dataset.i = i;
+  b.innerHTML = `${i+1}. ${s.title}<small>${s.bpm} bpm · ${s.blurb}</small>`;
+  b.onclick = () => { cfg.song = i; [...$('songs').children].forEach(x => x.classList.toggle('on', x===b)); };
+  $('songs').appendChild(b);
+});
+$('modes').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cfg.mode = b.dataset.mode; [...$('modes').children].forEach(x => x.classList.toggle('on', x===b));
+  p2name = cfg.mode === 'cpu' ? 'The Elves on the Shelf' : 'The Mistletoe Menace'; $('p2band').textContent = p2name;
+  $('p2how').innerHTML = cfg.mode === 'cpu' ? 'CPU · three elves in a trench coat' : 'Player 2 · keyboard <span class="keys">J K L ;</span> or arrows'; };
+$('diffs').onclick = e => { const b = e.target.closest('.opt'); if (!b) return; cfg.diff = b.dataset.d; [...$('diffs').children].forEach(x => x.classList.toggle('on', x===b)); };
+$('lat').oninput = e => { cfg.lat = +e.target.value; $('latv').textContent = cfg.lat + ' ms'; store.set('bb.lat', cfg.lat); };
+cfg.lat = store.get('bb.lat', 0); $('lat').value = cfg.lat; $('latv').textContent = cfg.lat + ' ms';
+function tallyText(){ const t = store.get('bb.tally', {p1:0,p2:0,cpu:0}); return `All-time: Stocking Fillers ${t.p1} · Mistletoe Menace ${t.p2} · Elves ${t.cpu}`; }
+$('tally').textContent = tallyText();
+
+// ---------------- MIDI footswitch ----------------
+let midiMap = store.get('bb.midi', []);  // ids in lane order
+const lastCC = {};
+function paintLearn(){ [...$('learn').children].forEach((s,i) => s.classList.toggle('ok', !!midiMap[i])); }
+paintLearn();
+function midiPress(id){
+  let lane = midiMap.indexOf(id);
+  if (lane < 0 && midiMap.length < 4) { midiMap.push(id); store.set('bb.midi', midiMap); paintLearn(); lane = midiMap.length - 1; $('midiStat').textContent = `Learned switch ${lane+1}${midiMap.length<4?', keep going':'. All four learned.'}`; if (!game) return; }
+  if (lane >= 0) press(0, lane);
+}
+function onMidi(e){
+  const [st, d1, d2] = e.data; const t = st & 0xF0, now = performance.now();
+  if (t === 0x90 && d2 > 0) midiPress('n'+d1);
+  else if (t === 0xB0 && d1 !== 4 && d1 !== 11) {
+    const prev = lastCC[d1];
+    if (d2 >= 64) midiPress('c'+d1);
+    else if (prev && prev.v >= 64 && now - prev.t > 150) midiPress('c'+d1); // toggle-mode switch: the "off" is a real press
+    lastCC[d1] = {v:d2, t:now};
+  } else if (t === 0xC0) midiPress('p'+d1);
+}
+$('midiBtn').onclick = async () => {
+  if (!navigator.requestMIDIAccess) { $('midiStat').textContent = 'This browser has no Web MIDI. Chrome or Edge on desktop does.'; return; }
+  try {
+    const acc = await navigator.requestMIDIAccess();
+    const hook = () => { let n = 0; acc.inputs.forEach(i => { i.onmidimessage = onMidi; n++; }); $('midiStat').textContent = n ? `Connected (${n} input${n>1?'s':''}). ${midiMap.length===4?'Switches learned.':'Press switches 1 to 4.'}` : 'No MIDI inputs found. Plug it in and press again.'; };
+    hook(); acc.onstatechange = hook;
+  } catch { $('midiStat').textContent = 'MIDI permission was refused.'; }
+};
+$('learn').ondblclick = () => { midiMap = []; store.set('bb.midi', midiMap); paintLearn(); };
+$('learn').title = 'double-click to re-learn';
+
+// ---------------- audio ----------------
+let ac = null, master, stemCache = {}, srcs = [], duck = null, songStart = 0, pausedAt = null;
+function audio(){
+  if (!ac) { ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .9; const comp = ac.createDynamicsCompressor(); comp.threshold.value = -6; master.connect(comp).connect(ac.destination); }
+  if (ac.state === 'suspended') ac.resume(); return ac;
+}
+async function loadSong(s, onprog){
+  const a = audio(); let done = 0;
+  return Promise.all(s.stems.map(async k => {
+    const url = `../22/audio/${s.id}-${k}.mp3`;
+    if (!stemCache[url]) { const ab = await (await fetch(url)).arrayBuffer(); stemCache[url] = await new Promise((r,j) => a.decodeAudioData(ab, r, j)); }
+    onprog && onprog(++done, s.stems.length); return [k, stemCache[url]];
+  }));
+}
+function sfx(type){
+  if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+  if (type === 'clunk') { o.type = 'square'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(55, t+.12); g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t+.14); }
+  else if (type === 'sab') { o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(880, t+.35); g.gain.setValueAtTime(.08, t); g.gain.exponentialRampToValueAtTime(.001, t+.4); }
+  else { o.type = 'triangle'; o.frequency.setValueAtTime(type==='tick'?880:1320, t); g.gain.setValueAtTime(.1, t); g.gain.exponentialRampToValueAtTime(.001, t+.12); }
+  o.connect(g).connect(master); o.start(t); o.stop(t+.5);
+}
+function crowdRoar(amount){
+  if (!ac) return; const t = ac.currentTime, len = 1.4, b = ac.createBuffer(1, ac.sampleRate*len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i=0;i<d.length;i++){ const env = Math.sin(Math.PI*i/d.length); d[i] = (Math.random()*2-1)*env*(.6+.4*Math.sin(i/1300)); }
+  const s = ac.createBufferSource(); s.buffer = b; const f = ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value = 1100; f.Q.value = .6;
+  const g = ac.createGain(); g.gain.value = .25*amount; s.connect(f).connect(g).connect(master); s.start(t);
+}
+
+// ---------------- game state ----------------
+let game = null;
+function buildChart(song, diff){
+  const ev = CHARTS[song.id].map(e => ({t:e[0], lane:e[1], pri:e[2]}));
+  const gap = GAP[diff]; const taken = [];
+  const byPri = [...ev].sort((a,b) => b.pri - a.pri || a.t - b.t);
+  const sorted = [];
+  for (const e of byPri) {
+    if (e.t < 1) continue;
+    // binary-ish check against accepted list
+    let ok = true; for (const x of taken) if (Math.abs(x - e.t) < gap) { ok = false; break; }
+    if (ok) { taken.push(e.t); sorted.push(e); }
+  }
+  sorted.sort((a,b) => a.t - b.t);
+  // avoid the same lane 4+ times in a row on footswitch: nudge
+  let run = 0; for (let i=1;i<sorted.length;i++){ if (sorted[i].lane === sorted[i-1].lane) { if (++run >= 3) { sorted[i].lane = (sorted[i].lane + 1 + (i % 2)) % 4; run = 0; } } else run = 0; }
+  return sorted;
+}
+function mkPlayer(i, chart){ return {i, notes: chart.map(n => ({...n, state:0, dt:0})), next:0, score:0, combo:0, max:0, hits:0, perfect:0, miss:0, flash:[0,0,0,0], judge:null, judgeT:0, sab:null, sabT:0, parts:[], nextSab:25}; }
+
+async function start(){
+  const song = SONGS[cfg.song];
+  $('title').classList.remove('show'); $('results').classList.remove('show');
+  const chart = buildChart(song, cfg.diff);
+  game = {song, chart, players:[mkPlayer(0, chart), mkPlayer(1, chart)], crowd:0, phase:'loading', prog:0, banner:null, bannerT:0, cpu: cfg.mode === 'cpu', ended:false};
+  const stems = await loadSong(song, (d,n) => { game.prog = d/n; });
+  if (!game || game.song !== song) return;
+  const a = audio(); srcs = [];
+  duck = a.createGain(); duck.connect(master);
+  const t0 = a.currentTime + 3.2; songStart = t0;
+  for (const [k, buf] of stems) {
+    const s = a.createBufferSource(); s.buffer = buf; s.connect(song.feat.includes(k) ? duck : master); s.start(t0); srcs.push(s);
+  }
+  [0,1,2].forEach(k => setTimeout(() => sfx(k===2?'go':'tick'), (k*1.0+0.2)*1000));
+  game.phase = 'play'; pausedAt = null; $('pause').style.display = 'block';
+}
+function songTime(){ return ac ? ac.currentTime - songStart - cfg.lat/1000 : 0; }
+
+function press(pi, lane){
+  if (!game || game.phase !== 'play' || pausedAt !== null) return;
+  const p = game.players[pi]; if (pi === 1 && game.cpu) return;
+  p.flash[lane] = 1;
+  const t = songTime();
+  let best = null;
+  for (let k = p.next; k < p.notes.length; k++) {
+    const n = p.notes[k]; if (n.t - t > WIN.ok) break;
+    if (n.state || n.lane !== lane) continue;
+    if (Math.abs(n.t - t) <= WIN.ok) { best = n; break; }
+  }
+  if (!best) { p.score = Math.max(0, p.score - 10); sfx('clunk'); return; }
+  judgeHit(p, best, t - best.t);
+}
+function judgeHit(p, n, dt){
+  const ad = Math.abs(dt), j = ad <= WIN.perfect ? 'perfect' : ad <= WIN.good ? 'good' : 'ok';
+  n.state = 1; n.dt = dt; p.combo++; p.max = Math.max(p.max, p.combo); p.hits++; if (j === 'perfect') p.perfect++;
+  const mult = Math.min(4, 1 + Math.floor(p.combo / 10));
+  p.score += PTS[j] * mult; p.judge = j; p.judgeT = performance.now();
+  game.crowd = Math.max(-1, Math.min(1, game.crowd + (p.i === 0 ? -1 : 1) * 0.018));
+  for (let k=0;k<6;k++) p.parts.push({lane:n.lane, x:0, y:0, vx:(Math.random()-.5)*4, vy:-Math.random()*5-1, life:1});
+  if (duck) duck.gain.setTargetAtTime(1, ac.currentTime, .02);
+  if (p.combo >= p.nextSab) { p.nextSab += 25; sabotage(p); }
+}
+function sabotage(p){
+  const o = game.players[1 - p.i], s = SABS[Math.floor(Math.random()*SABS.length)];
+  o.sab = s.id; o.sabT = performance.now();
+  game.banner = `${p.i === 0 ? 'The Stocking Fillers' : p2name} stomp on ${s.id}, which ${s.txt} ${o.i === 0 ? 'The Stocking Fillers' : p2name}!`; game.bannerT = performance.now();
+  sfx('sab'); crowdRoar(.8);
+}
+function miss(p, n){
+  n.state = 2; p.combo = 0; p.miss++; p.judge = 'miss'; p.judgeT = performance.now();
+  game.crowd = Math.max(-1, Math.min(1, game.crowd + (p.i === 0 ? 1 : -1) * 0.012));
+  const other = game.players[1-p.i].notes[p.notes.indexOf(n)];
+  if (other && other.state === 2 && duck) { duck.gain.setTargetAtTime(.12, ac.currentTime, .01); setTimeout(() => duck && duck.gain.setTargetAtTime(1, ac.currentTime, .08), 260); }
+}
+function cpuStep(p, t){
+  const skill = {easy:.93, normal:.86, hard:.8}[cfg.diff];
+  for (let k = p.next; k < p.notes.length; k++) {
+    const n = p.notes[k]; if (n.t > t + .2) break; if (n.state) continue;
+    if (n.cpu === undefined) n.cpu = Math.random() < skill ? (Math.random()+Math.random()-1) * .075 : null;
+    if (n.cpu !== null && t >= n.t + n.cpu) { p.flash[n.lane] = 1; judgeHit(p, n, n.cpu); }
+  }
+}
+function update(){
+  if (!game || game.phase !== 'play' || pausedAt !== null) return;
+  const t = songTime();
+  for (const p of game.players) {
+    if (p.i === 1 && game.cpu) cpuStep(p, t);
+    while (p.next < p.notes.length && (p.notes[p.next].state || p.notes[p.next].t < t - WIN.ok)) {
+      const n = p.notes[p.next]; if (!n.state) miss(p, n); p.next++;
+    }
+    if (p.sab && performance.now() - p.sabT > 4500) p.sab = null;
+  }
+  game.crowd *= 0.9995;
+  if (t > game.song.len + 0.3 && !game.ended) finish();
+}
+function finish(){
+  if (!game || game.ended) return; game.ended = true; game.phase = 'done'; $('pause').style.display = 'none';
+  srcs.forEach(s => { try { s.stop(); } catch {} }); srcs = [];
+  const [a, b] = game.players, total = game.chart.length || 1;
+  const acc = p => Math.round(100 * p.hits / total);
+  const t = store.get('bb.tally', {p1:0,p2:0,cpu:0});
+  let win;
+  if (a.score === b.score) win = 'A DRAW';
+  else if (a.score > b.score) { win = 'THE STOCKING FILLERS WIN'; t.p1++; }
+  else { win = p2name.toUpperCase() + ' WIN'; game.cpu ? t.cpu++ : t.p2++; }
+  store.set('bb.tally', t);
+  const diff = Math.abs(a.score - b.score) / Math.max(1, Math.max(a.score, b.score));
+  const lines = diff > .3 ? ["A landslide. The losing band has been asked to load out through the back door.", "That wasn't a battle, it was a soundcheck with an audience."]
+    : diff > .08 ? ["A clear win. The crowd has already bought the T-shirt.", "Respectable. The loser keeps their amp, but not their dignity."]
+    : ["Too close to call. The judges have demanded a rematch and a mince pie.", "Decided by a single ghost note. Somebody is going to talk about this at Easter."];
+  $('rsong').textContent = `${game.song.title} · ${({easy:'Pub gig',normal:'Main stage',hard:'Headliner'})[cfg.diff]}`;
+  $('rwin').textContent = win; $('rwin').style.color = a.score > b.score ? 'var(--p1)' : a.score < b.score ? 'var(--p2)' : 'var(--gold)';
+  $('rverdict').textContent = lines[Math.floor(Math.random()*lines.length)];
+  $('r1s').textContent = a.score.toLocaleString(); $('r2s').textContent = b.score.toLocaleString(); $('r2n').textContent = p2name;
+  $('r1d').textContent = `${acc(a)}% hit · ${a.perfect} perfect · best combo ${a.max}`;
+  $('r2d').textContent = `${acc(b)}% hit · ${b.perfect} perfect · best combo ${b.max}`;
+  $('rtally').textContent = tallyText(); $('tally').textContent = tallyText();
+  crowdRoar(1.2);
+  setTimeout(() => $('results').classList.add('show'), 600);
+}
+$('start').onclick = () => { audio(); start(); };
+$('again').onclick = () => { audio(); start(); };
+$('menu').onclick = () => { game = null; $('results').classList.remove('show'); $('title').classList.add('show'); };
+$('pause').onclick = () => {
+  if (!game || game.phase !== 'play') return;
+  if (pausedAt === null) { ac.suspend(); pausedAt = 1; $('pause').textContent = '▶ resume'; }
+  else { ac.resume(); pausedAt = null; $('pause').textContent = '❚❚ pause'; }
+};
+
+// ---------------- input ----------------
+const K1 = {KeyA:0, KeyS:1, KeyD:2, KeyF:3}, K2 = {KeyJ:0, KeyK:1, KeyL:2, Semicolon:3, ArrowLeft:0, ArrowDown:1, ArrowUp:2, ArrowRight:3};
+addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code in K1) { press(0, K1[e.code]); e.preventDefault(); }
+  else if (e.code in K2) { press(1, K2[e.code]); e.preventDefault(); }
+  else if (e.code === 'Escape' && game && game.phase === 'play') $('pause').click();
+});
+
+// ---------------- render ----------------
+const cv = $('c'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, L = null;
+function layout(){
+  DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
+  cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR,0,0,DPR,0,0);
+  const narrow = W < 700;
+  if (narrow) {
+    const h = H / 2;
+    L = {narrow, hw:[{x:0, y:0, w:W, h, rot:true}, {x:0, y:h, w:W, h, rot:false}]};
+  } else {
+    const w = Math.min(420, W * 0.36);
+    L = {narrow, hw:[{x:W*0.25 - w/2, y:0, w, h:H, rot:false}, {x:W*0.75 - w/2, y:0, w, h:H, rot:false}]};
+  }
+}
+addEventListener('resize', layout); layout();
+function geom(r){ // per-highway geometry in local coords
+  const pad = L.narrow ? 14 : 10, top = L.narrow ? 76 : 70, hit = r.h - (L.narrow ? 70 : 96);
+  const lw = Math.min(90, (r.w - pad*2) / 4), x0 = (r.w - lw*4) / 2;
+  return {top, hit, lw, x0, speed: (hit - top) / 1.6};
+}
+cv.addEventListener('pointerdown', e => {
+  if (!game || game.phase !== 'play') return;
+  for (let i = 0; i < 2; i++) {
+    const r = L.hw[i]; let x = e.clientX - r.x, y = e.clientY - r.y;
+    if (x < 0 || y < 0 || x > r.w || y > r.h) continue;
+    if (r.rot) { x = r.w - x; y = r.h - y; }
+    const G = geom(r); if (y < G.top + (G.hit - G.top) * .45) return;
+    const lane = Math.floor((x - G.x0) / G.lw); if (lane >= 0 && lane < 4) press(i, lane);
+    e.preventDefault(); return;
+  }
+});
+
+const crowdSeed = Array.from({length:70}, (_,i) => ({x:Math.random(), s:.7+Math.random()*.6, ph:Math.random()*6, c:['#ffd166','#ff4d6d','#3ad1ff','#fff4ea','#b98cff'][i%5]}));
+function drawBG(t){
+  const gr = g.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#160a26'); gr.addColorStop(1,'#07040d'); g.fillStyle = gr; g.fillRect(0,0,W,H);
+  // stage lights
+  for (let k=0;k<5;k++){ const x = W*(.1+.2*k) + Math.sin(t*.0006+k)*60; const gg = g.createRadialGradient(x, -40, 10, x, H*.4, H*.7);
+    gg.addColorStop(0, ['rgba(255,77,109,.18)','rgba(255,209,102,.14)','rgba(58,209,255,.16)','rgba(185,140,255,.14)','rgba(92,242,143,.12)'][k]); gg.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle = gg; g.fillRect(0,0,W,H); }
+}
+function drawCrowd(t){
+  // crowd sways toward whoever the crowd prefers: crowd<0 → P1
+  const c = game ? game.crowd : 0, base = L.narrow ? H/2 : H - 6;
+  if (L.narrow) {
+    g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0, base-16, W, 32);
+    const mx = W/2 + c * (W/2 - 30);
+    g.fillStyle = '#ff4d6d'; g.fillRect(0, base-3, mx, 6); g.fillStyle = '#3ad1ff'; g.fillRect(mx, base-3, W-mx, 6);
+    g.font = '18px system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🎤', mx, base);
+    return;
+  }
+  const mid = W/2, cw = Math.min(260, W*0.22);
+  g.save(); g.translate(mid, 0);
+  g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 13px "Space Mono", monospace'; g.textAlign = 'center';
+  g.fillText('THE CROWD', 0, 40);
+  // meter: left = Stocking Fillers, right = player 2
+  const my = H*0.3; g.fillStyle = 'rgba(255,255,255,.1)'; g.fillRect(-cw/2, my, cw, 12);
+  g.fillStyle = c < 0 ? '#ff4d6d' : '#3ad1ff'; g.fillRect(Math.min(0, c*cw/2), my, Math.abs(c*cw/2), 12);
+  g.fillStyle = '#fff'; g.fillRect(-1, my - 4, 2, 20);
+  g.font = '22px system-ui'; g.textBaseline = 'middle'; g.fillText('🎤', c*cw/2, my + 6); g.textBaseline = 'alphabetic';
+  g.font = '700 12px "Space Mono"'; g.fillText(c < -0.05 ? '◀ LOVES THEM' : c > 0.05 ? 'LOVES THEM ▶' : 'UNDECIDED', 0, my + 40);
+  // little heads
+  for (const h of crowdSeed) {
+    const x = (h.x - .5) * cw + c * 40 * h.s, y = H*0.84 + Math.sin(t*.006*h.s + h.ph) * (4 + Math.abs(c)*10) + (h.x*30%18);
+    g.fillStyle = h.c; g.beginPath(); g.arc(x, y, 7*h.s, 0, 7); g.fill();
+    g.fillRect(x - 6*h.s, y + 6*h.s, 12*h.s, 14*h.s);
+    if (Math.abs(c) > .35 && h.ph > 3) { g.strokeStyle = h.c; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y+8); g.lineTo(x + Math.sign(c)*10, y - 10 + Math.sin(t*.02+h.ph)*4); g.stroke(); }
+  }
+  g.restore();
+}
+function drawHighway(p, r, t, st){
+  const G = geom(r), me = p.i === 0, col = me ? '#ff4d6d' : '#3ad1ff';
+  g.save(); g.translate(r.x, r.y);
+  if (r.rot) { g.translate(r.w, r.h); g.rotate(Math.PI); }
+  let shakeX = 0, shakeY = 0;
+  if (p.sab === 'KRAMPUS') { shakeX = (Math.random()-.5)*14; shakeY = (Math.random()-.5)*10; }
+  g.translate(shakeX, shakeY);
+  // lanes
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(G.x0 - 6, G.top - 10, G.lw*4 + 12, r.h - G.top);
+  for (let k=0;k<4;k++){
+    const x = G.x0 + k*G.lw; g.fillStyle = k%2 ? 'rgba(255,255,255,.035)' : 'rgba(255,255,255,.06)'; g.fillRect(x, G.top-10, G.lw, r.h - G.top);
+    if (p.flash[k] > 0) { const gg = g.createLinearGradient(0, G.hit, 0, G.top); gg.addColorStop(0, LANEC[k] + 'aa'); gg.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = p.flash[k]; g.fillStyle = gg; g.fillRect(x, G.top, G.lw, G.hit-G.top); g.globalAlpha = 1; p.flash[k] = Math.max(0, p.flash[k] - .08); }
+  }
+  // beat lines
+  if (game.phase === 'play') {
+    const spb = 60 / game.song.bpm; const first = Math.ceil((st - .2) / spb);
+    for (let b = first; b * spb < st + 1.7; b++) { const y = G.hit - (b*spb - st) * G.speed; if (y < G.top) continue; g.fillStyle = b % (game.song.id==='04'?3:4) === 0 ? 'rgba(255,255,255,.16)' : 'rgba(255,255,255,.05)'; g.fillRect(G.x0, y, G.lw*4, b % 4 === 0 ? 2 : 1); }
+  }
+  // hit line + pads
+  g.fillStyle = col; g.fillRect(G.x0 - 6, G.hit - 2, G.lw*4 + 12, 4);
+  for (let k=0;k<4;k++){
+    const cx = G.x0 + k*G.lw + G.lw/2; g.strokeStyle = LANEC[k]; g.lineWidth = 3; g.globalAlpha = .55 + .45*p.flash[k];
+    g.beginPath(); g.arc(cx, G.hit, Math.min(G.lw*.36, 24), 0, 7); g.stroke(); g.globalAlpha = 1;
+    g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '700 11px "Space Mono"'; g.textAlign = 'center';
+    if (!L.narrow) g.fillText(me ? (midiMap.length === 4 ? '⏺' + (k+1) : 'ASDF'[k]) : (game.cpu ? '' : 'JKL;'[k]), cx, G.hit + 40);
+  }
+  // notes
+  const wob = p.sab === 'TINSEL';
+  for (let k = Math.max(0, p.next - 6); k < p.notes.length; k++) {
+    const n = p.notes[k]; const dt = n.t - st; if (dt > 1.75) break;
+    if (n.state === 1) continue;
+    let y = G.hit - dt * G.speed; if (y > r.h + 20 || y < G.top - 20) continue;
+    let x = G.x0 + n.lane*G.lw + G.lw/2; if (wob) x += Math.sin(y * .03 + t*.005) * G.lw * .45;
+    const rad = Math.min(G.lw*.34, 22);
+    g.globalAlpha = n.state === 2 ? .25 : 1;
+    g.fillStyle = LANEC[n.lane]; g.beginPath(); g.roundRect ? g.roundRect(x - rad, y - rad*.62, rad*2, rad*1.24, 8) : g.rect(x - rad, y - rad*.62, rad*2, rad*1.24); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.6)'; g.fillRect(x - rad*.6, y - rad*.36, rad*1.2, 3);
+    g.globalAlpha = 1;
+  }
+  // fog
+  if (p.sab === 'SNOWGLOBE') {
+    const fg = g.createLinearGradient(0, G.top, 0, G.hit); fg.addColorStop(0, 'rgba(230,240,255,0)'); fg.addColorStop(.35, 'rgba(230,240,255,.92)'); fg.addColorStop(.85, 'rgba(230,240,255,.92)'); fg.addColorStop(1, 'rgba(230,240,255,.2)');
+    g.fillStyle = fg; g.fillRect(G.x0-6, G.top, G.lw*4+12, G.hit-G.top);
+    for (let k=0;k<30;k++){ g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(G.x0 + ((k*53 + t*.03) % (G.lw*4)), G.top + ((k*97 + t*.08) % (G.hit-G.top)), 2, 0, 7); g.fill(); }
+  }
+  // particles
+  for (const q of p.parts) { q.x += q.vx; q.y += q.vy; q.vy += .25; q.life -= .03; g.globalAlpha = Math.max(0,q.life); g.fillStyle = LANEC[q.lane]; g.fillRect(G.x0 + q.lane*G.lw + G.lw/2 + q.x*3, G.hit + q.y*3, 4, 4); }
+  g.globalAlpha = 1; p.parts = p.parts.filter(q => q.life > 0);
+  // header
+  g.textAlign = 'center'; g.fillStyle = col; g.font = `${L.narrow ? 14 : 16}px Bungee, Impact`;
+  g.fillText(me ? 'THE STOCKING FILLERS' : p2name.toUpperCase(), r.w/2, G.top - (L.narrow ? 30 : 40));
+  g.fillStyle = '#fff'; g.font = `700 ${L.narrow ? 18 : 22}px "Space Mono", monospace`;
+  g.fillText(p.score.toLocaleString(), r.w/2, G.top - (L.narrow ? 12 : 16));
+  if (p.combo >= 5) { g.font = '700 13px "Space Mono"'; g.fillStyle = '#ffd166'; g.fillText(`${p.combo} combo · x${Math.min(4, 1 + Math.floor(p.combo/10))}`, r.w/2, G.top + 12); }
+  if (p.sab) { g.font = '13px Bungee'; g.fillStyle = '#fff'; g.fillText(`${p.sab}!`, r.w/2, G.top + 32); }
+  const age = performance.now() - p.judgeT;
+  if (p.judge && age < 500) { g.globalAlpha = 1 - age/500; g.font = '20px Bungee'; g.fillStyle = {perfect:'#5cf28f', good:'#ffd166', ok:'#fff4ea', miss:'#ff4d6d'}[p.judge]; g.fillText(p.judge.toUpperCase(), r.w/2, G.hit - 60 - age*.05); g.globalAlpha = 1; }
+  g.restore();
+}
+function frame(t){
+  update();
+  drawBG(t);
+  if (game && (game.phase === 'play' || game.phase === 'done')) {
+    const st = songTime();
+    drawCrowd(t);
+    drawHighway(game.players[0], L.hw[0], t, st);
+    drawHighway(game.players[1], L.hw[1], t, st);
+    // countdown
+    if (st < 0 && game.phase === 'play') { g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.font = `${L.narrow?56:96}px Bungee`; g.fillText(st < -2.2 ? '3' : st < -1.2 ? '2' : st < -0.25 ? '1' : 'ROCK!', W/2, L.narrow ? H/2 - 60 : H/2); g.textBaseline = 'alphabetic'; }
+    // progress
+    g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(0, 0, W, 3); g.fillStyle = '#ffd166'; g.fillRect(0, 0, W * Math.max(0, Math.min(1, st / game.song.len)), 3);
+    if (game.banner && performance.now() - game.bannerT < 2600) {
+      const a = Math.min(1, (2600 - (performance.now() - game.bannerT)) / 400);
+      g.globalAlpha = a; g.fillStyle = 'rgba(0,0,0,.75)'; const by = L.narrow ? H*0.74 : 90; g.fillRect(0, by - 22, W, 40);
+      g.fillStyle = '#ffd166'; g.font = `${L.narrow ? 11 : 15}px Bungee`; g.textAlign = 'center'; g.fillText(game.banner, W/2, by + 4, W - 20); g.globalAlpha = 1;
+    }
+  } else if (game && game.phase === 'loading') {
+    g.fillStyle = '#fff'; g.font = '22px Bungee'; g.textAlign = 'center'; g.fillText('TUNING UP…', W/2, H/2 - 10);
+    g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(W/2 - 120, H/2 + 10, 240, 6); g.fillStyle = '#ffd166'; g.fillRect(W/2 - 120, H/2 + 10, 240 * game.prog, 6);
+  }
+  if (pausedAt !== null) { g.fillStyle = 'rgba(0,0,0,.55)'; g.fillRect(0,0,W,H); g.fillStyle = '#fff'; g.font = '36px Bungee'; g.textAlign = 'center'; g.fillText('PAUSED', W/2, H/2); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+fetch('charts.json').then(r => r.json()).then(c => { CHARTS = c; }).catch(() => { $('start').textContent = 'Setlist failed to load, refresh'; });
+
+if (DEBUG) window.__bb = {
+  state: () => game && ({phase:game.phase, t:songTime(), crowd:game.crowd, notes:game.chart.length, p:game.players.map(p => ({score:p.score, combo:p.combo, hits:p.hits, miss:p.miss, sab:p.sab}))}),
+  press, finish, cfg, sabotage: i => sabotage(game.players[i]),
+  autoP1(on){ this._auto = on; },
+  ready: () => !!CHARTS,
+};
+if (DEBUG) setInterval(() => { // autoplay helper for tests
+  if (!window.__bb._auto || !game || game.phase !== 'play') return; const p = game.players[0], t = songTime();
+  for (let k = p.next; k < p.notes.length; k++) { const n = p.notes[k]; if (n.t > t + .02) break; if (!n.state && Math.abs(n.t - t) < .04) press(0, n.lane); }
+}, 8);
+</script>
+</body>
+</html>
