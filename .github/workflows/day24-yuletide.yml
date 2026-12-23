@@ -1,0 +1,16 @@
+name: Day 24 · Yuletide Rig
+on:
+  push:
+    branches: [main]
+    paths: ["plugins/yuletide/**", "plugins/tantrum/Source/**", "plugins/krampus/Source/**", "plugins/tinsel/Source/**", "plugins/rewind/Source/**", "plugins/snowglobe/Source/**", "plugins/stocking/Source/**", ".github/workflows/day24-yuletide.yml", ".github/workflows/plugin-build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    uses: ./.github/workflows/plugin-build.yml
+    with:
+      dir: yuletide
+      product: YuletideRig
+      tag: day-24
+      title: "Day 24 · Yuletide Rig"
