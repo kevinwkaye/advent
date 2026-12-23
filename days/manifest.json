@@ -110,7 +110,7 @@
   {
     "day": 19,
     "title": "Feedback Loop",
-    "kind": "roguelite",
+    "kind": "Roguelite",
     "path": "days/19/"
   },
   {
@@ -122,13 +122,13 @@
   {
     "day": 21,
     "title": "The Final Hunt",
-    "kind": "puzzle",
+    "kind": "Puzzle",
     "path": "days/21/"
   },
   {
     "day": 22,
     "title": "Inside Job",
-    "kind": "music",
+    "kind": "EP",
     "path": "days/22/"
   },
   {
@@ -136,5 +136,11 @@
     "title": "Battle of the Bands",
     "kind": "2-player game",
     "path": "days/23/"
+  },
+  {
+    "day": 24,
+    "title": "Yuletide Rig",
+    "kind": "VST3 multi-FX",
+    "path": "days/24/"
   }
 ]

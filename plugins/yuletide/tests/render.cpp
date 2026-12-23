@@ -25,6 +25,27 @@ static void snap (juce::AudioProcessorEditor& ed, const juce::File& f)
 int main (int argc, char** argv)
 {
     juce::ScopedJuceInitialiser_GUI init;
+    if (argc > 4 && juce::String (argv[1]) == "--clip")
+    {
+        // --clip in.wav program out.wav : render a demo through a preset (secret unlocked)
+        juce::AudioFormatManager fm; fm.registerBasicFormats();
+        std::unique_ptr<juce::AudioFormatReader> r (fm.createReaderFor (juce::File (argv[2])));
+        if (! r) return 2;
+        const double csr = r->sampleRate; const int blk = 256; const int tail = (int) (csr * 4);
+        juce::AudioBuffer<float> all (2, (int) r->lengthInSamples + tail); all.clear();
+        r->read (&all, 0, (int) r->lengthInSamples, 0, true, true);
+        YuletideRigProcessor p; p.setPlayConfigDetails (2, 2, csr, blk); p.prepareToPlay (csr, blk);
+        p.tryUnlock (YuletideRigProcessor::phrase); p.setCurrentProgram (juce::String (argv[3]).getIntValue());
+        for (int pos = 0; pos < all.getNumSamples(); pos += blk)
+        {
+            const int n = std::min (blk, all.getNumSamples() - pos);
+            juce::AudioBuffer<float> b (all.getArrayOfWritePointers(), 2, pos, n); juce::MidiBuffer m; p.processBlock (b, m);
+        }
+        juce::WavAudioFormat wav; juce::File f (argv[4]); f.deleteFile();
+        std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (f), csr, 2, 24, {}, 0)); w->writeFromAudioSampleBuffer (all, 0, all.getNumSamples());
+        std::cout << "clip " << p.getProgramName (p.getCurrentProgram()) << " peak " << all.getMagnitude (0, all.getNumSamples()) << "\n";
+        return 0;
+    }
     const double sr = 48000.0; const int block = 256; const int len = (int) (sr * 6);
     juce::File out (argc > 1 ? argv[1] : ".");
     int fails = 0;

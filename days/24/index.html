@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yuletide Rig · Day 24</title>
+<meta name="description" content="Christmas Eve: the whole month on one pedalboard. A VST3 multi-FX that runs six of the advent plugins with a mod matrix, and one last thing that's still wrapped.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#07130e;--pine:#123826;--gold:#e8c26a;--snow:#f4f1ea;--berry:#d7263d;--muted:#a9bdb1;--line:rgba(232,194,106,.22);--panel:rgba(5,16,11,.6)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--night)}
+body{color:var(--snow);font-family:"Space Grotesk",system-ui,sans-serif;min-height:100vh;background:radial-gradient(1100px 600px at 50% -10%,#1d5a3c,transparent 70%),linear-gradient(180deg,#0d2a1d,var(--night) 50%)}
+#snowfx{position:fixed;inset:0;pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:14px 16px 80px}
+.back{color:var(--muted);text-decoration:none;font-size:14px}
+a{color:var(--gold)}
+.kicker{font-family:"Space Mono",monospace;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-top:18px}
+h1{font-family:"Fraunces",Georgia,serif;font-weight:900;font-size:clamp(54px,11vw,112px);line-height:.92;margin:6px 0 10px;letter-spacing:-.01em}
+h1 em{font-style:normal;color:var(--gold)}
+h2{font-family:"Fraunces",Georgia,serif;font-size:clamp(28px,4.5vw,40px);margin:0 0 8px}
+.tag{font-size:clamp(17px,2.6vw,22px);color:#d9e6dd;max-width:720px;margin:0 0 18px}
+p{line-height:1.6}
+.muted{color:var(--muted)}
+section{margin:34px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px}
+.shot{width:100%;display:block;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.6);border:1px solid var(--line)}
+.dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+@media (max-width:620px){.dl{grid-template-columns:1fr}}
+.dlbtn{display:block;background:var(--gold);color:#13210f;text-decoration:none;border-radius:14px;padding:14px 16px;font-weight:700;font-size:17px}
+.dlbtn small{display:block;font-weight:400;font-size:13px;opacity:.75}
+.dlbtn.alt{background:rgba(255,255,255,.07);color:var(--snow);border:1px solid var(--line)}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+
+/* presets */
+.presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:720px){.presets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pre{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--snow);border-radius:12px;padding:12px;text-align:left;position:relative;min-height:74px}
+.pre b{display:block;font-size:15px}
+.pre small{display:block;color:var(--muted);font-size:12.5px;margin-top:3px;line-height:1.35}
+.pre.on{border-color:var(--gold);background:rgba(232,194,106,.14)}
+.pre.on::after{content:"♪";position:absolute;right:10px;top:8px;color:var(--gold);animation:bob .6s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4px)}}
+.pre.locked{opacity:.55;border-style:dashed}
+.ab{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.toggle{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--snow);border-radius:999px;padding:8px 14px;font-weight:700}
+.toggle.on{background:var(--berry);border-color:var(--berry)}
+.prog{flex:1;min-width:160px;height:6px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--gold)}
+
+/* chain */
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.chain a{display:inline-block;padding:7px 11px;border-radius:9px;font-weight:700;font-size:14px;text-decoration:none;color:#fff}
+.chain span{color:var(--muted)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+@media (max-width:720px){.facts{grid-template-columns:1fr}}
+.fact h3{margin:0 0 4px;font-size:16px;color:var(--gold)}
+.fact p{margin:0;font-size:14.5px;line-height:1.5}
+code{font-family:"Space Mono";font-size:13px;background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px}
+
+/* month */
+.month{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px}
+@media (max-width:720px){.month{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.day{display:block;text-decoration:none;color:var(--snow);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;padding:8px 9px;min-height:66px}
+.day b{font-family:"Fraunces";font-size:20px;color:var(--gold);display:block;line-height:1}
+.day span{font-size:12.5px;display:block;margin-top:4px;line-height:1.25}
+.day small{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+/* the present */
+.present{position:relative;border-radius:22px;overflow:hidden;min-height:340px;border:1px solid var(--line)}
+.paper{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 18px;
+  background:repeating-linear-gradient(45deg,#b3121f 0 26px,#c8202f 26px 52px);transition:transform 1.1s cubic-bezier(.6,-.2,.7,1),opacity 1.1s}
+.paper::before,.paper::after{content:"";position:absolute;background:var(--gold);box-shadow:0 0 0 2px rgba(0,0,0,.08)}
+.paper::before{left:50%;top:0;bottom:0;width:30px;margin-left:-15px}
+.paper::after{top:50%;left:0;right:0;height:30px;margin-top:-15px}
+.paper .inner{position:relative;z-index:3;background:#fff8e6;color:#1b1b1b;border-radius:14px;padding:18px;max-width:440px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.paper .inner h3{font-family:"Fraunces";margin:0 0 4px;font-size:24px;color:#b3121f}
+.paper .inner p{margin:.2em 0 .6em;font-size:15px;line-height:1.45}
+.paper input{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:2px solid #b3121f;border-radius:10px;text-align:center;text-transform:uppercase;letter-spacing:.04em;background:#fff}
+.paper .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
+.paper button{border:0;border-radius:10px;padding:10px 16px;font-weight:700;background:#b3121f;color:#fff}
+.paper button.pocket{background:var(--gold);color:#1b1b1b}
+.paper .err{color:#b3121f;font-size:13px;min-height:1.2em;margin-top:6px}
+.present.open .paper{transform:translateY(-110%) rotate(-8deg);opacity:0;pointer-events:none}
+.present.shake .paper{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.inside{position:relative;z-index:1;padding:24px;background:radial-gradient(700px 400px at 50% 0%,rgba(232,194,106,.22),transparent 70%),#0d1a12}
+.letter{font-family:"Fraunces",Georgia,serif;font-size:clamp(17px,2.3vw,20px);line-height:1.6;max-width:680px;margin:0 auto}
+.letter p{margin:0 0 1em}
+.letter .sig{font-style:italic;color:var(--gold)}
+.phrase{font-family:"Fraunces";font-weight:900;font-size:clamp(26px,5vw,46px);line-height:1.1;text-align:center;margin:8px 0 22px;color:var(--gold)}
+.foot{margin-top:40px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="snowfx"></canvas>
+<div class="wrap">
+  <a class="back" href="../../">← back to the calendar</a>
+  <div class="kicker">Door 24 · Christmas Eve</div>
+  <h1>Yuletide <em>Rig</em></h1>
+  <p class="tag">The whole month on one board. Six of this calendar's plugins running inside one VST3, in series, each with its own stomp switch, plus a mod matrix to make them talk to each other. It fits the Pi's touchscreen exactly.</p>
+
+  <img class="shot" src="plugin.png" alt="The Yuletide Rig plugin: six pedals, a mod matrix and a gift tag" width="1600" height="960">
+  <div class="dl">
+    <a class="dlbtn" href="https://github.com/kevinwkaye/advent/releases/download/day-24/YuletideRig-Windows-x64.zip">Windows<small>VST3 + standalone · 64-bit</small></a>
+    <a class="dlbtn alt" href="https://github.com/kevinwkaye/advent/releases/download/day-24/YuletideRig-Linux-ARM64.zip">Raspberry Pi<small>Linux ARM64 · VST3 + standalone · 800×480</small></a>
+  </div>
+
+  <section class="panel">
+    <h2>Hear the presets</h2>
+    <p class="muted" style="margin:0">Real renders through the plugin, using the DI takes from the Inside Job EP. Flip to Dry to hear what went in.</p>
+    <div class="presets" id="presets"></div>
+    <div class="ab">
+      <button class="toggle" id="dry">Dry</button>
+      <div class="prog"><i id="bar"></i></div>
+      <span class="muted" id="now" style="font-size:13px">pick a preset</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>What's on the board</h2>
+    <div class="chain" id="chain"></div>
+    <div class="facts">
+      <div class="panel fact"><h3>Mod matrix</h3><p>Four slots. Sources: two LFOs, an envelope follower, a random sample and hold, and your EX-P pedal (CC 4 or 11). Any knob on the board can be a destination. A little white arc shows where a knob has been pushed.</p></div>
+      <div class="panel fact"><h3>One footswitch, your pick</h3><p>Any note or any CC at 64 or above goes to the pedal you choose: tap and hold the looper, freeze or rewind time, turn Krampus naughty, tangle the tape, or provoke a tantrum.</p></div>
+      <div class="panel fact"><h3>On the Pi</h3><p>800×480, so the standalone fills the touchscreen. Pedals that are switched off stop processing, which keeps the CPU happy. Put the looper first or last with one menu.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>The month, all of it</h2>
+    <div class="month" id="month"></div>
+  </section>
+
+  <section>
+    <h2>One last thing</h2>
+    <p class="muted">The rig has a gift tag on it. So does this page.</p>
+    <div class="present" id="present">
+      <div class="paper">
+        <div class="inner">
+          <h3>To Kevin. Do not open until you know the words.</h3>
+          <p>Eight words, hidden behind twenty doors. You pinned them together on the 21st.</p>
+          <input id="pw" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="the eight words, in order" aria-label="The eight words">
+          <div class="row">
+            <button id="open">Unwrap it</button>
+            <button class="pocket" id="pocket" style="display:none">Use the sentence in my pocket</button>
+          </div>
+          <div class="err" id="err"></div>
+        </div>
+      </div>
+      <div class="inside" id="inside" hidden>
+        <div class="phrase">THE BEST TONE WAS INSIDE YOU ALL ALONG</div>
+        <div class="letter">
+          <p>Dear Kevin,</p>
+          <p>Twenty-four doors ago an amp powered up and showed you its serial plate. Since then you've solved a crossword about knobs, outrun a sleigh, packed seven vans (one of them with a very silly number plate), escaped a rehearsal room, fixed some corrupted firmware, run a pedal company into the ground or the stars, killed zombie carolers with your voice, and been sabotaged by elves.</p>
+          <p>Along the way you picked up a fuzz with anger issues, a tape chorus, a shimmer reverb, a looper for the Pi, a synth that's had a sherry, a time machine, and a glitch pedal that takes everything personally. Tonight they all fit on one board.</p>
+          <p>But every one of them is just a box until somebody plugs a guitar into it. The tone was never in the plugins. It's in your hands, your ears, and the fact that you build your own gear just to hear what happens.</p>
+          <p>Type those eight words into the gift tag on the Yuletide Rig and it'll unwrap too: a golden board, a new preset, and a knob called Inside You that pulls the whole rig somewhere warm. Here's what it sounds like:</p>
+          <p style="text-align:center"><button class="toggle" id="secretPlay" style="font-family:'Space Grotesk'">▶ It Was You All Along</button></p>
+          <p>Happy Christmas. Go and play something.</p>
+          <p class="sig">From the Advent Workshop</p>
+        </div>
+        <img class="shot" src="plugin-unwrapped.png" alt="The Yuletide Rig after unwrapping: a golden board with the Inside You knob" style="max-width:720px;margin:20px auto 0" width="1600" height="960">
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Twenty-four doors. One guitarist. Thanks for opening every one.</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const store = { get(k,d){ try{ const v=localStorage.getItem(k); return v===null?d:JSON.parse(v);}catch{return d;} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v));}catch{} } };
+const DEBUG = new URLSearchParams(location.search).has('debug');
+const PHRASE = 'THEBESTTONEWASINSIDEYOUALLALONG';
+const PRESETS = [
+  ['The Whole Month', 'Fuzz, tape chorus, an octave-up cloud and a shimmer, with the EX-P on the fuzz', 'clean'],
+  ['Krampus Is Coming', 'Octave fuzz, a small room, expression on the fuzz', 'riff'],
+  ['Sleighride at 3AM', 'Tape vibrato and big shimmer, an LFO breathing on the depth', 'clean'],
+  ['Tantrum in the Grotto', "Tantrum on Surprise Me. Play loud, see what happens", 'funk'],
+  ['Ice Cave', 'Rewind an octave up, randomised by the minute, into a huge Snowglobe', 'clean'],
+  ['Boxing Day Hangover', 'Seasick vibrato, a tape-stop tantrum, the past an octave down', 'funk'],
+  ['Brussels Sprout Fuzz', 'Everything on Krampus maxed, the envelope opening the tone', 'riff'],
+  ['Midnight Mass', 'Six seconds of the past, reversed and frozen into the verb', 'clean'],
+  ['??? still wrapped', 'Something for later', 'clean'],
+];
+let unwrapped = store.get('advent.unwrapped', false);
+
+// ---------- audio ----------
+const audio = new Audio(); audio.preload = 'none';
+let cur = -1, dry = false;
+const box = $('presets');
+PRESETS.forEach((p,i) => {
+  const b = document.createElement('button'); b.className = 'pre'; b.dataset.i = i;
+  b.innerHTML = `<b>${p[0]}</b><small>${p[1]}</small>`;
+  b.onclick = () => play(i);
+  box.appendChild(b);
+});
+function paintPresets(){
+  [...box.children].forEach((b,i) => {
+    b.classList.toggle('on', i === cur && !audio.paused);
+    if (i === 8) { b.classList.toggle('locked', !unwrapped); b.innerHTML = unwrapped ? '<b>It Was You All Along</b><small>The secret preset, with Inside You all the way up</small>' : '<b>??? still wrapped</b><small>Unwrap the present at the bottom of the page</small>'; }
+  });
+}
+function src(i){ return dry ? `audio/di_${PRESETS[i][2]}.mp3` : `audio/p${i}.mp3`; }
+function play(i){
+  if (i === 8 && !unwrapped) { $('present').scrollIntoView({behavior:'smooth', block:'center'}); return; }
+  if (cur === i && !audio.paused) { audio.pause(); return; }
+  const t = (cur >= 0 && PRESETS[cur][2] === PRESETS[i][2]) ? audio.currentTime : 0;
+  cur = i; audio.src = src(i);
+  audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = t; } catch {} }, {once:true});
+  audio.play().catch(()=>{});
+  $('now').textContent = (dry ? 'Dry: ' : '') + (i === 8 ? 'It Was You All Along' : PRESETS[i][0]);
+}
+$('dry').onclick = () => { dry = !dry; $('dry').classList.toggle('on', dry); $('dry').textContent = dry ? 'Dry (on)' : 'Dry';
+  if (cur >= 0) { const t = audio.currentTime, was = !audio.paused; audio.src = src(cur); audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = t; } catch {} }, {once:true}); if (was) audio.play().catch(()=>{}); $('now').textContent = (dry ? 'Dry: ' : '') + PRESETS[cur][0]; } };
+audio.onplay = audio.onpause = paintPresets;
+audio.ontimeupdate = () => { $('bar').style.width = (100 * audio.currentTime / (audio.duration || 1)) + '%'; };
+paintPresets();
+
+// ---------- chain ----------
+const CH = [['Tantrum',3,'#6b2fb3'],['Krampus',14,'#a3121c'],['Tinsel',11,'#1f8a7e'],['Rewind',20,'#163f47'],['Snowglobe',7,'#2f6fc4'],['Stocking',18,'#b3121f']];
+$('chain').innerHTML = '<span>guitar →</span> ' + CH.map(([n,d,c]) => `<a href="../${String(d).padStart(2,'0')}/" style="background:${c}">${n}</a>`).join(' <span>→</span> ') + ' <span>→ amp</span>';
+
+// ---------- the month ----------
+fetch('../manifest.json').then(r => r.json()).then(m => {
+  const L = Array.isArray(m) ? m : m.days;
+  $('month').innerHTML = L.filter(e => e.day <= 24).map(e => `<a class="day" href="../../${e.path}"><b>${e.day}</b><span>${e.title}</span><small>${e.kind}</small></a>`).join('');
+}).catch(() => {});
+
+// ---------- the present ----------
+const norm = s => (s || '').toUpperCase().replace(/[^A-Z]/g, '');
+const pocket = store.get('hunt.phrase', null);
+if (pocket && norm(pocket) === PHRASE) $('pocket').style.display = '';
+function unwrap(animate = true){
+  unwrapped = true; store.set('advent.unwrapped', true);
+  $('inside').hidden = false;
+  if (!animate) { $('present').classList.add('open'); paintPresets(); return; }
+  requestAnimationFrame(() => $('present').classList.add('open'));
+  chime(); burst(); paintPresets();
+}
+function tryOpen(val){
+  if (norm(val) === PHRASE) return unwrap();
+  const p = $('present'); p.classList.remove('shake'); void p.offsetWidth; p.classList.add('shake');
+  const n = norm(val).length;
+  $('err').textContent = !n ? 'It needs words.' : 'Not quite. Eight words, in the order you found them. Door 21 has them pinned.';
+}
+$('open').onclick = () => tryOpen($('pw').value);
+$('pw').addEventListener('keydown', e => { if (e.key === 'Enter') tryOpen($('pw').value); });
+$('pocket').onclick = () => { $('pw').value = pocket; tryOpen(pocket); };
+$('secretPlay').onclick = () => { if (dry) $('dry').click(); play(8); };
+if (unwrapped) unwrap(false);
+
+let ac = null;
+function chime(){
+  try { ac = ac || new (window.AudioContext||window.webkitAudioContext)(); } catch { return; }
+  const t = ac.currentTime;
+  [74, 78, 81, 86, 90, 93].forEach((m,i) => {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.value = 440 * Math.pow(2, (m-69)/12);
+    g.gain.setValueAtTime(0, t + i*.09); g.gain.linearRampToValueAtTime(.12, t + i*.09 + .01); g.gain.exponentialRampToValueAtTime(.0008, t + i*.09 + 2.2);
+    o.connect(g).connect(ac.destination); o.start(t + i*.09); o.stop(t + i*.09 + 2.4);
+  });
+}
+
+// ---------- snow + burst ----------
+const cv = $('snowfx'), g = cv.getContext('2d'); let W, H, flakes = [], bits = [];
+function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+addEventListener('resize', size); size();
+for (let i = 0; i < 90; i++) flakes.push({x:Math.random()*W, y:Math.random()*H, r:Math.random()*2+.6, v:Math.random()*.6+.25, d:Math.random()*6});
+function burst(){ const cols = ['#e8c26a','#d7263d','#f4f1ea','#4fd18b']; for (let i = 0; i < 180; i++) bits.push({x:W/2, y:H*.55, vx:(Math.random()-.5)*14, vy:-Math.random()*13-3, r:Math.random()*6, s:(Math.random()-.5)*.3, c:cols[i%4], life:1}); }
+(function tick(t){
+  g.clearRect(0,0,W,H);
+  g.fillStyle = 'rgba(255,255,255,.75)';
+  for (const f of flakes){ f.y += f.v; f.x += Math.sin(t/1600 + f.d) * .3; if (f.y > H) { f.y = -4; f.x = Math.random()*W; } g.beginPath(); g.arc(f.x, f.y, f.r, 0, 7); g.fill(); }
+  for (const b of bits){ b.x += b.vx; b.y += b.vy; b.vy += .3; b.r += b.s; b.life -= .007; g.save(); g.globalAlpha = Math.max(0,b.life); g.translate(b.x,b.y); g.rotate(b.r); g.fillStyle = b.c; g.fillRect(-5,-2.5,10,5); g.restore(); }
+  bits = bits.filter(b => b.life > 0 && b.y < H + 20);
+  requestAnimationFrame(tick);
+})(0);
+
+if (DEBUG) window.__xmas = { state: () => ({unwrapped, cur, paused: audio.paused, dry, src: audio.src}), tryOpen, play };
+</script>
+</body>
+</html>
